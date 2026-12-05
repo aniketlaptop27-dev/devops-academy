@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:05.300
+Clicking around a cloud console is slow, error prone and impossible to review.
+
+2
+00:00:05.300 --> 00:00:07.502
+Infrastructure as code fixes that.
+
+3
+00:00:07.502 --> 00:00:11.322
+In this video, you'll meet Terraform and its core workflow.
+
+4
+00:00:11.772 --> 00:00:14.951
+Infrastructure lives in text files, versioned in Git.
+
+5
+00:00:15.301 --> 00:00:18.735
+Changes are reviewed in pull requests, like any other code.
+
+6
+00:00:19.085 --> 00:00:24.099
+And the same code builds identical development, staging and production environments.
+
+7
+00:00:24.549 --> 00:00:29.452
+This example uses the local provider, so it creates a file on your machine.
+
+8
+00:00:29.452 --> 00:00:31.348
+No cloud account and no cost.
+
+9
+00:00:31.348 --> 00:00:34.682
+A resource block has a type, a name, and arguments.
+
+10
+00:00:35.132 --> 00:00:36.806
+Init downloads providers.
+
+11
+00:00:36.806 --> 00:00:41.227
+Plan previews exactly what will change, and apply makes it happen.
+
+12
+00:00:41.227 --> 00:00:44.777
+Destroy removes everything the configuration manages.
+
+13
+00:00:44.777 --> 00:00:49.532
+The plan is the superpower: you see the impact before anything changes.
+
+14
+00:00:49.982 --> 00:00:52.201
+You describe the end state, not the steps.
+
+15
+00:00:52.551 --> 00:00:56.220
+Run apply twice, and the second run reports no changes.
+
+16
+00:00:56.570 --> 00:01:00.365
+In a plan, a minus slash plus means destroy and recreate.
+
+17
+00:01:00.365 --> 00:01:02.629
+On a database, that is a red flag.
+
+18
+00:01:03.079 --> 00:01:11.847
+To recap: infrastructure as code makes infrastructure reviewable and repeatable, and Terraform's plan shows you every change before it happens.
+

@@ -1,0 +1,434 @@
+course: linux-fundamentals
+modules:
+  - slug: getting-around
+    title: Getting around the terminal
+    summary: The shell, the filesystem and the commands you will type every day.
+    lessons:
+      - slug: the-shell
+        title: The shell and your first commands
+        minutes: 20
+        summary: What a shell is, how commands are structured, and how to get help.
+        terms:
+          - term: Shell
+            definition: The program that reads the commands you type and runs them. Bash is the most common.
+          - term: Prompt
+            definition: The text before your cursor, such as student@server:~$, showing user, host and current directory.
+          - term: Flag (option)
+            definition: A modifier that changes how a command behaves, such as -l in ls -l.
+          - term: Argument
+            definition: The thing a command acts on, such as a file name.
+        resources:
+          - title: Ubuntu — The Linux command line for beginners
+            url: https://ubuntu.com/tutorials/command-line-for-beginners
+          - title: GNU Bash manual
+            url: https://www.gnu.org/software/bash/manual/bash.html
+          - title: Linux man pages online
+            url: https://man7.org/linux/man-pages/
+        content: |
+          ## What you are looking at
+
+          When you open a terminal you see a **prompt** like this:
+
+          ```text
+          student@devops-lab:~$
+          ```
+
+          - `student` — the user you are logged in as
+          - `devops-lab` — the machine's hostname
+          - `~` — your current directory (`~` is shorthand for your home folder)
+          - `$` — you are a normal user (`#` means root, the all-powerful administrator)
+
+          The program reading what you type is the **shell**, usually **Bash**.
+
+          ## The shape of a command
+
+          ```text
+          command  -flags  arguments
+          ls       -l -a   /etc
+          ```
+
+          Short flags can be combined: `ls -la` is the same as `ls -l -a`. Long flags use two dashes: `ls --all`.
+
+          ## Ten commands to start with
+
+          | Command | What it does |
+          | --- | --- |
+          | `pwd` | Print working directory — where am I? |
+          | `ls` | List files. `ls -la` shows hidden files and details |
+          | `cd dir` | Change directory. `cd ..` goes up, `cd ~` goes home, `cd -` goes back |
+          | `mkdir name` | Make a directory. `mkdir -p a/b/c` makes parents too |
+          | `touch file` | Create an empty file (or update its timestamp) |
+          | `cat file` | Print a file's contents |
+          | `echo text` | Print text |
+          | `whoami` | Show the current user |
+          | `clear` | Clear the screen (or press Ctrl+L) |
+          | `history` | Show commands you have run |
+
+          Try them in order:
+
+          ```bash
+          pwd
+          mkdir -p practice/notes
+          cd practice
+          touch notes/day1.txt
+          ls -la notes
+          echo "Learning Linux" > notes/day1.txt
+          cat notes/day1.txt
+          ```
+
+          ## Getting help without the internet
+
+          - `man ls` — the manual page. Press `/` to search, `q` to quit.
+          - `ls --help` — a shorter summary for most commands.
+          - `type cd` — tells you whether something is a built-in, an alias or a program.
+
+          ## Keyboard shortcuts that save hours
+
+          - **Tab** — auto-complete file and command names. Press twice to see options.
+          - **↑ / ↓** — scroll through previous commands.
+          - **Ctrl+C** — stop the running command.
+          - **Ctrl+R** — search your command history.
+          - **Ctrl+A / Ctrl+E** — jump to the start / end of the line.
+
+          ## Absolute and relative paths
+
+          An **absolute path** starts at the root `/` and works from anywhere: `/home/student/practice`.
+
+          A **relative path** starts from where you are: `practice/notes`, `../other`.
+
+          `.` means "this directory" and `..` means "the parent directory".
+
+          > Practise these in the Playground: the "Navigate the filesystem" exercise checks that you ended up in the right place.
+      - slug: filesystem
+        title: The Linux filesystem
+        minutes: 20
+        summary: One tree starting at /, and what lives where.
+        terms:
+          - term: Root directory (/)
+            definition: The top of the single filesystem tree that everything else hangs from.
+          - term: Home directory
+            definition: Your personal folder, usually /home/username, shown as ~.
+          - term: Hidden file
+            definition: A file whose name starts with a dot, such as .bashrc. ls only shows it with -a.
+        resources:
+          - title: Filesystem Hierarchy Standard
+            url: https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html
+        content: |
+          ## One tree, no drive letters
+
+          Windows has `C:\` and `D:\`. Linux has a single tree that starts at `/` (root). Extra disks are **mounted** somewhere inside it, for example `/mnt/data`.
+
+          ```text
+          /
+          ├── bin, usr/bin   programs (ls, cat, git…)
+          ├── etc            system configuration files
+          ├── home           users' home directories
+          │   └── student
+          ├── root           the root user's home
+          ├── var            changing data: logs, caches, databases
+          │   └── log        log files (syslog, nginx, auth.log)
+          ├── tmp            temporary files, cleared on reboot
+          ├── opt            optional third-party software
+          ├── proc, sys      virtual files describing the kernel and hardware
+          └── dev            devices (disks, terminals)
+          ```
+
+          As a DevOps engineer you will spend most time in:
+
+          - **`/etc`** — configuration: `/etc/nginx/nginx.conf`, `/etc/ssh/sshd_config`, `/etc/hosts`.
+          - **`/var/log`** — where to look first when something breaks.
+          - **`/home`** and **`/opt`** — where applications and scripts are often deployed.
+
+          ## Looking at files
+
+          ```bash
+          cat /etc/os-release      # which Linux distribution is this?
+          less /var/log/syslog     # scroll through a long file (q to quit)
+          head -n 5 /etc/passwd    # first 5 lines
+          tail -n 20 /var/log/syslog
+          tail -f /var/log/syslog  # follow new lines as they arrive (Ctrl+C to stop)
+          wc -l /etc/passwd        # count lines
+          ```
+
+          ## Finding things
+
+          ```bash
+          find /etc -name "*.conf"          # files by name
+          find . -type d -name logs         # directories called logs below here
+          grep -r "Listen" /etc/apache2     # files containing text
+          grep -n "error" app.log           # matching lines with line numbers
+          grep -i "error" app.log | wc -l   # count matches, ignoring case
+          ```
+
+          The `|` (pipe) sends one command's output into the next. Pipes are how small Linux tools combine into powerful ones.
+
+          ## Copying, moving and deleting
+
+          ```bash
+          cp config.yml config.yml.bak     # copy a file
+          cp -r site/ site-backup/         # copy a directory
+          mv old.txt new.txt               # rename
+          mv report.txt ~/reports/         # move
+          rm file.txt                      # delete a file
+          rm -r old-folder                 # delete a folder and its contents
+          ```
+
+          > ⚠️ `rm` does not use a recycle bin. `rm -rf` deletes without asking. Double-check the path — especially when it contains a variable or `*`.
+
+          ## Writing to files
+
+          ```bash
+          echo "hello" > file.txt    # create or overwrite
+          echo "world" >> file.txt   # append
+          ls -la > listing.txt       # save any command's output
+          ```
+      - slug: permissions-and-users
+        title: Permissions, users and sudo
+        minutes: 25
+        summary: Read rwx permissions, change them with chmod, and understand root.
+        terms:
+          - term: Owner, group, others
+            definition: The three classes of users that each get their own read, write and execute permissions.
+          - term: chmod
+            definition: Changes a file's permissions, e.g. chmod 755 script.sh.
+          - term: sudo
+            definition: Runs one command with administrator (root) privileges after checking you are allowed to.
+        resources:
+          - title: chmod manual page
+            url: https://man7.org/linux/man-pages/man1/chmod.1.html
+          - title: Ubuntu — Managing users (server docs)
+            url: https://documentation.ubuntu.com/server/how-to/security/user-management/
+        content: |
+          ## Reading `ls -l`
+
+          ```text
+          -rwxr-xr--  1 deploy  devs  2048 Jan 12 09:30 deploy.sh
+          │└┬┘└┬┘└┬┘     │       │
+          │ │  │  │      owner   group
+          │ │  │  └── others: r-- (read only)
+          │ │  └───── group:  r-x (read, execute)
+          │ └──────── owner:  rwx (read, write, execute)
+          └────────── type: - file, d directory, l link
+          ```
+
+          | Letter | On a file | On a directory |
+          | --- | --- | --- |
+          | `r` | read the contents | list the names inside |
+          | `w` | change the contents | create/delete files inside |
+          | `x` | run it as a program | enter it with `cd` |
+
+          ## Changing permissions with numbers
+
+          Each permission has a value: **r = 4, w = 2, x = 1**. Add them per class:
+
+          | Number | Meaning | Typical use |
+          | --- | --- | --- |
+          | `755` | rwx r-x r-x | scripts and directories |
+          | `644` | rw- r-- r-- | normal files |
+          | `600` | rw- --- --- | private files such as SSH keys |
+          | `700` | rwx --- --- | private directories |
+
+          ```bash
+          chmod 755 deploy.sh
+          chmod +x deploy.sh        # add execute for everyone
+          chmod 600 ~/.ssh/id_ed25519
+          ```
+
+          A classic beginner error: `./deploy.sh` → `Permission denied`. The fix is `chmod +x deploy.sh`.
+
+          ## Ownership
+
+          ```bash
+          sudo chown deploy:devs app.log   # change owner and group
+          sudo chown -R www-data /var/www  # recursively
+          ```
+
+          ## Users, groups and root
+
+          ```bash
+          whoami                 # current user
+          id                     # your user id and groups
+          sudo adduser alice     # create a user (Ubuntu)
+          sudo usermod -aG docker alice   # add alice to the docker group
+          ```
+
+          **root** can do anything, including deleting the whole system. Good practice:
+
+          - Log in as a normal user and use `sudo` only for the one command that needs it.
+          - Never run `chmod 777` to "fix" a permission problem — it lets anyone modify the file. Find out which user needs access and grant exactly that.
+          - Disable direct root login over SSH on servers.
+
+          ## Why this matters in DevOps
+
+          Most "it works locally but fails on the server" problems are permissions: the service runs as `www-data` but the file belongs to `root`; the deploy key is `644` so SSH refuses it; the script is not executable. Reading `ls -l` output quickly is a real job skill.
+  - slug: running-systems
+    title: Running systems
+    summary: Processes, services, packages, SSH and logs.
+    lessons:
+      - slug: processes-and-services
+        title: Processes, services and packages
+        minutes: 25
+        summary: See what is running, control services with systemctl, and install software with apt.
+        terms:
+          - term: Process
+            definition: A running program, identified by a PID (process ID).
+          - term: systemd
+            definition: The service manager on most modern Linux systems; you control it with systemctl.
+          - term: Daemon
+            definition: A background process that provides a service, such as sshd or nginx.
+        resources:
+          - title: systemctl manual page
+            url: https://man7.org/linux/man-pages/man1/systemctl.1.html
+          - title: Ubuntu Server — Package management
+            url: https://documentation.ubuntu.com/server/how-to/software/package-management/
+        content: |
+          ## Seeing what is running
+
+          ```bash
+          ps aux                 # every process, with user, CPU and memory
+          ps aux | grep nginx    # find a specific one
+          top                    # live view (q to quit); htop is a friendlier version
+          ```
+
+          Each process has a **PID**. To stop one:
+
+          ```bash
+          kill 1234        # ask politely (SIGTERM)
+          kill -9 1234     # force (SIGKILL) — last resort, no clean-up
+          ```
+
+          ## Services with systemd
+
+          Long-running programs (web servers, databases, SSH) are managed as **services**:
+
+          ```bash
+          systemctl status nginx         # is it running? recent log lines
+          sudo systemctl start nginx
+          sudo systemctl stop nginx
+          sudo systemctl restart nginx   # after changing config
+          sudo systemctl enable nginx    # start automatically on boot
+          journalctl -u nginx -n 50      # last 50 log lines for the service
+          journalctl -u nginx -f         # follow logs live
+          ```
+
+          A healthy status shows `Active: active (running)`. `failed` means look at the logs.
+
+          ## Installing software with apt (Ubuntu/Debian)
+
+          ```bash
+          sudo apt update                # refresh the list of available packages
+          sudo apt install -y nginx      # install
+          sudo apt upgrade               # upgrade installed packages
+          sudo apt remove nginx          # uninstall
+          apt list --installed | grep nginx
+          ```
+
+          Other distributions use `dnf` (Fedora, RHEL) or `apk` (Alpine, common in containers). The idea is identical.
+
+          ## Disk, memory and uptime
+
+          ```bash
+          df -h        # disk space per filesystem (h = human-readable)
+          du -sh *     # size of each item in this folder
+          free -h      # memory
+          uptime       # how long it has been running, and load average
+          ```
+
+          **Full disks** are one of the most common production incidents. `df -h` should be one of your first checks, followed by `du -sh /var/log/*` to find what grew.
+
+          ## A troubleshooting routine
+
+          When "the website is down":
+
+          1. `systemctl status nginx` — is the service running?
+          2. `journalctl -u nginx -n 50` — what did it log?
+          3. `df -h` and `free -h` — out of disk or memory?
+          4. `ss -tuln` — is anything listening on port 80/443?
+          5. `curl -I http://localhost` — does it answer locally?
+
+          This order — service, logs, resources, network — solves most problems.
+      - slug: ssh
+        title: SSH and remote servers
+        minutes: 20
+        summary: Log in to servers securely with keys and copy files between machines.
+        terms:
+          - term: SSH
+            definition: Secure Shell — an encrypted protocol for logging in to and running commands on remote machines.
+          - term: Key pair
+            definition: A private key you keep secret and a public key you put on servers; together they replace passwords.
+          - term: known_hosts
+            definition: A file recording servers you have connected to, so SSH can warn you if one changes unexpectedly.
+        resources:
+          - title: OpenSSH manual pages
+            url: https://www.openssh.com/manual.html
+          - title: GitHub — Connecting with SSH
+            url: https://docs.github.com/en/authentication/connecting-to-github-with-ssh
+        content: |
+          ## Connecting
+
+          ```bash
+          ssh student@203.0.113.10
+          ssh -i ~/.ssh/lab-key.pem ubuntu@203.0.113.10   # with a specific key file
+          ```
+
+          The first time, SSH shows the server's fingerprint and asks you to confirm. It then stores it in `~/.ssh/known_hosts`. If the fingerprint later changes, SSH refuses to connect — that protects you from impostor servers.
+
+          ## Keys instead of passwords
+
+          ```bash
+          ssh-keygen -t ed25519 -C "you@example.com"
+          ```
+
+          This creates:
+
+          - `~/.ssh/id_ed25519` — your **private key**. Never share it, never commit it. Permissions must be `600`.
+          - `~/.ssh/id_ed25519.pub` — your **public key**. Safe to share.
+
+          Put the public key on a server:
+
+          ```bash
+          ssh-copy-id student@203.0.113.10
+          ```
+
+          It is appended to `~/.ssh/authorized_keys` on the server. Now you log in without a password. The same public key can be added to GitHub to push code over SSH.
+
+          ## A config file saves typing
+
+          `~/.ssh/config`:
+
+          ```text
+          Host lab
+            HostName 203.0.113.10
+            User ubuntu
+            IdentityFile ~/.ssh/lab-key.pem
+          ```
+
+          Now `ssh lab` is enough.
+
+          ## Copying files
+
+          ```bash
+          scp app.tar.gz lab:/tmp/                 # local → remote
+          scp lab:/var/log/nginx/error.log .       # remote → local
+          rsync -avz ./site/ lab:/var/www/site/    # sync a folder efficiently
+          ```
+
+          ## Hardening a server (what real teams do)
+
+          In `/etc/ssh/sshd_config`:
+
+          ```text
+          PasswordAuthentication no
+          PermitRootLogin no
+          ```
+
+          Then `sudo systemctl restart ssh`. **Before** you do this, confirm that key login works in a second terminal — otherwise you can lock yourself out.
+
+          ## Common errors
+
+          | Error | Usual cause |
+          | --- | --- |
+          | `Permission denied (publickey)` | Wrong user, wrong key, or the key is not in `authorized_keys` |
+          | `UNPROTECTED PRIVATE KEY FILE!` | Key permissions too open — run `chmod 600` on it |
+          | `Connection timed out` | Firewall or cloud security group is blocking port 22 |
+          | `REMOTE HOST IDENTIFICATION HAS CHANGED` | Server was rebuilt — or something is wrong. Verify before removing the old entry |

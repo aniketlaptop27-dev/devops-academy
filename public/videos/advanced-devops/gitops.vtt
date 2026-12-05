@@ -1,0 +1,46 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:07.681
+With GitOps, a Git repository describes everything that should run, and an agent in the cluster keeps reality in sync.
+
+2
+00:00:07.681 --> 00:00:09.445
+Let's see why teams love it.
+
+3
+00:00:09.895 --> 00:00:15.143
+A configuration repository holds the Kubernetes manifests for each environment.
+
+4
+00:00:15.493 --> 00:00:19.845
+When CI builds a new image, it opens a pull request that bumps the tag.
+
+5
+00:00:20.195 --> 00:00:24.781
+Argo CD, running inside the cluster, notices the change and applies it.
+
+6
+00:00:25.231 --> 00:00:28.261
+Every change is a commit, with an author and a review.
+
+7
+00:00:28.611 --> 00:00:30.701
+Rolling back is just a git revert.
+
+8
+00:00:31.051 --> 00:00:37.238
+CI never needs cluster credentials, and manual changes in the cluster are detected and reverted.
+
+9
+00:00:37.688 --> 00:00:43.234
+An Application points Argo CD at a repository path and a destination namespace.
+
+10
+00:00:43.234 --> 00:00:48.077
+Automated sync with self heal keeps the cluster exactly matching Git.
+
+11
+00:00:48.527 --> 00:00:56.357
+To recap: GitOps makes deployments auditable, reversible and safer, with Argo CD keeping clusters in sync with Git.
+

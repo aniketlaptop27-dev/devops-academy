@@ -1,0 +1,320 @@
+course: git-and-github
+modules:
+  - slug: git-basics
+    title: Git basics
+    lessons:
+      - slug: why-version-control
+        title: Repositories, commits and the staging area
+        minutes: 25
+        summary: How Git records history, and the add–commit cycle.
+        terms:
+          - term: Repository
+            definition: A project folder whose full history Git tracks, stored in a hidden .git directory.
+          - term: Commit
+            definition: A saved snapshot of your files with a message, an author and a unique ID.
+          - term: Staging area
+            definition: The set of changes you have chosen (with git add) to go into the next commit.
+          - term: Working tree
+            definition: The files as they are on disk right now.
+        resources:
+          - title: Pro Git book (free, official)
+            url: https://git-scm.com/book/en/v2
+          - title: Git reference documentation
+            url: https://git-scm.com/docs
+        content: |
+          ## Why Git
+
+          Git records every change to a project: who changed what, when and why. You can go back to any earlier version, work on several features at once, and combine work from many people safely. In DevOps, **everything** goes in Git: application code, pipelines, Dockerfiles, Terraform, Kubernetes manifests and documentation.
+
+          ## First-time setup
+
+          ```bash
+          git config --global user.name "Your Name"
+          git config --global user.email "you@example.com"
+          git config --global init.defaultBranch main
+          ```
+
+          ## Three places your changes live
+
+          ```mermaid
+          flowchart LR
+            W[Working tree] -- git add --> S[Staging area]
+            S -- git commit --> R[(Repository history)]
+            R -- git checkout / restore --> W
+          ```
+
+          1. You edit files in the **working tree**.
+          2. `git add` puts selected changes into the **staging area**.
+          3. `git commit` saves the staged snapshot into **history**.
+
+          Staging lets you commit related changes together even if you edited several things.
+
+          ## The everyday cycle
+
+          ```bash
+          mkdir my-app && cd my-app
+          git init                       # start a repository
+          echo "# My App" > README.md
+          git status                     # README.md is "untracked"
+          git add README.md              # stage it
+          git commit -m "Add README"     # save a snapshot
+          git log --oneline              # see history
+          ```
+
+          `git status` is the command you will run most. Read it every time — it tells you what is staged, modified and untracked, and suggests the next command.
+
+          ## Seeing changes
+
+          ```bash
+          git diff               # unstaged changes
+          git diff --staged      # what will go into the next commit
+          git log --oneline --graph --all
+          git show <commit-id>   # one commit in detail
+          ```
+
+          ## Writing good commit messages
+
+          - Use the imperative: "Add health check endpoint", not "added stuff".
+          - Keep the first line under ~70 characters.
+          - One logical change per commit — easier to review and to revert.
+
+          ## Undoing things safely
+
+          ```bash
+          git restore file.txt              # discard unstaged edits to a file
+          git restore --staged file.txt     # unstage, keep the edit
+          git commit --amend                # fix the last commit message (before pushing)
+          git revert <commit-id>            # create a new commit that undoes an old one
+          ```
+
+          `git revert` is the safe way to undo something already pushed, because it does not rewrite shared history.
+
+          ## Ignoring files
+
+          Create `.gitignore` so generated files and secrets are never committed:
+
+          ```text
+          node_modules/
+          .env
+          *.log
+          .terraform/
+          *.tfstate
+          ```
+      - slug: branches-and-merging
+        title: Branches, merging and conflicts
+        minutes: 25
+        summary: Work on features in parallel and bring them back together.
+        terms:
+          - term: Branch
+            definition: A movable pointer to a commit, letting you develop independently of main.
+          - term: Merge
+            definition: Combining the history of one branch into another.
+          - term: Fast-forward
+            definition: A merge where main had no new commits, so Git simply moves the pointer forward.
+          - term: Merge conflict
+            definition: When two branches changed the same lines differently and Git needs you to choose.
+        resources:
+          - title: Pro Git — Branching in a nutshell
+            url: https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell
+        content: |
+          ## Branches are cheap
+
+          A branch is just a label pointing at a commit. Creating one is instant.
+
+          ```bash
+          git branch                     # list branches; * marks the current one
+          git switch -c feature/login    # create and switch (older: git checkout -b)
+          # ...edit, add, commit...
+          git switch main                # go back
+          git merge feature/login        # bring the work in
+          git branch -d feature/login    # delete the merged branch
+          ```
+
+          ```mermaid
+          gitGraph
+            commit id: "init"
+            commit id: "readme"
+            branch feature/login
+            checkout feature/login
+            commit id: "login form"
+            commit id: "validation"
+            checkout main
+            merge feature/login
+          ```
+
+          ## Fast-forward vs merge commit
+
+          - If `main` has not moved since you branched, Git **fast-forwards** — it just moves `main` to your latest commit.
+          - If both branches have new commits, Git creates a **merge commit** with two parents.
+
+          ## Resolving a conflict
+
+          If both branches changed the same line, `git merge` stops:
+
+          ```text
+          CONFLICT (content): Merge conflict in config.yml
+          ```
+
+          The file now contains markers:
+
+          ```text
+          <<<<<<< HEAD
+          replicas: 2
+          =======
+          replicas: 3
+          >>>>>>> feature/scale
+          ```
+
+          1. Edit the file to the correct final content and delete the markers.
+          2. `git add config.yml`
+          3. `git commit` to finish the merge.
+
+          Conflicts are normal. Small, frequent merges keep them small.
+
+          ## Branching strategies
+
+          - **Trunk-based development** — short-lived branches (hours to a couple of days) merged into `main` frequently. Favoured by teams with strong CI.
+          - **GitHub flow** — branch → pull request → review → merge to `main` → deploy.
+          - **Git flow** — long-lived `develop` and `release` branches. Heavier; less common for web services today.
+
+          Whichever you use, **protect `main`**: require pull requests and passing CI before merging.
+  - slug: github-collaboration
+    title: Collaborating on GitHub
+    lessons:
+      - slug: remotes-and-pull-requests
+        title: Remotes, pull requests and code review
+        minutes: 25
+        summary: Push to GitHub, open pull requests and work in a team.
+        terms:
+          - term: Remote
+            definition: A copy of the repository on another machine, usually GitHub, named origin by default.
+          - term: Pull request (PR)
+            definition: A request to merge one branch into another, with discussion, review and CI checks.
+          - term: Fork
+            definition: Your own copy of someone else's repository on GitHub.
+        resources:
+          - title: GitHub Docs — Get started
+            url: https://docs.github.com/en/get-started
+          - title: GitHub Docs — About pull requests
+            url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
+          - title: GitHub Docs — About protected branches
+            url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+        content: |
+          ## Connecting to GitHub
+
+          Create an empty repository on GitHub, then:
+
+          ```bash
+          git remote add origin git@github.com:you/my-app.git
+          git push -u origin main      # -u remembers the upstream for next time
+          ```
+
+          Or start from an existing repository:
+
+          ```bash
+          git clone git@github.com:you/my-app.git
+          ```
+
+          ## Staying in sync
+
+          ```bash
+          git pull               # fetch + merge the remote branch into yours
+          git fetch              # download without merging
+          git push               # upload your commits
+          ```
+
+          If `git push` is rejected with "fetch first", someone else pushed. Run `git pull`, resolve any conflict, then push.
+
+          ## Authentication
+
+          GitHub does not accept account passwords for Git. Use either:
+
+          - **SSH keys** (add your public key in *Settings → SSH and GPG keys*), or
+          - **HTTPS with a personal access token** or the GitHub CLI / Git Credential Manager.
+
+          ## The pull-request workflow
+
+          ```bash
+          git switch -c feature/health-endpoint
+          # edit, add, commit
+          git push -u origin feature/health-endpoint
+          ```
+
+          Then on GitHub, open a **pull request** into `main`:
+
+          1. Describe *what* changed and *why*; link the issue.
+          2. CI runs automatically and reports ✅ or ❌.
+          3. Teammates review, comment and approve.
+          4. Merge (squash, merge commit or rebase — teams pick one).
+          5. Delete the branch.
+
+          ## Reviewing well
+
+          - Review small PRs quickly — big PRs get rubber-stamped.
+          - Comment on behaviour and risk, not style that a linter could catch.
+          - Ask questions instead of giving orders: "What happens if this list is empty?"
+
+          ## Protecting main
+
+          In repository settings, add a **branch protection rule** (or ruleset) for `main`: require a pull request, require status checks to pass, and block force pushes. This turns your CI into a real safety net.
+
+          ## Never commit secrets
+
+          If you accidentally push a password or key, assume it is compromised: **revoke and rotate it immediately**. Deleting the file in a later commit does not remove it from history. Use `.gitignore` for `.env` files and keep secrets in GitHub Actions secrets or a secrets manager.
+      - slug: github-features
+        title: Issues, README and GitHub for your portfolio
+        minutes: 15
+        summary: Use GitHub like a professional and make your projects easy to evaluate.
+        terms:
+          - term: README
+            definition: The front page of a repository explaining what it is and how to use it.
+          - term: Issue
+            definition: A tracked item of work — a bug, task or idea — that can be linked to pull requests.
+        resources:
+          - title: GitHub Docs — About READMEs
+            url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+          - title: GitHub Docs — Managing your profile README
+            url: https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme
+        content: |
+          ## Issues and project boards
+
+          Track work as **issues**. Reference them in commits and PRs: `Fixes #12` in a PR description closes issue 12 when merged. GitHub Projects gives you a board (To do / In progress / Done) on top of issues.
+
+          ## A README recruiters actually read
+
+          Hiring managers often open your GitHub before the interview. Each project README should answer, in order:
+
+          1. **What is it?** One or two sentences.
+          2. **Architecture** — a diagram (Mermaid renders on GitHub).
+          3. **Tech stack** — Docker, GitHub Actions, Terraform, AWS…
+          4. **How to run it** — exact commands that work on a fresh machine.
+          5. **How it is deployed / CI/CD** — what the pipeline does.
+          6. **What I learned / challenges** — this is where you stand out.
+
+          ~~~markdown
+          # Flask app on Kubernetes with GitOps
+
+          A small Python API deployed to a local Kubernetes cluster via a GitHub Actions pipeline.
+
+          ## Architecture
+          ```mermaid
+          flowchart LR
+            Dev --> GitHub --> Actions --> Registry --> Cluster
+          ```
+
+          ## Run locally
+          ```bash
+          docker compose up --build
+          ```
+          ~~~
+
+          ## Make your profile work for you
+
+          - Pin your 4–6 best repositories.
+          - Add a profile README (a repository named exactly like your username) with a short intro and links.
+          - Prefer fewer, finished projects with good READMEs over many half-finished ones.
+          - Keep commit history clean and meaningful — it shows how you work.
+
+          ## GitHub Actions preview
+
+          The `.github/workflows/` folder in a repository holds YAML files that GitHub runs automatically. You will build pipelines there in the CI/CD course. Even a simple "lint and test on every push" workflow makes a portfolio project look professional.

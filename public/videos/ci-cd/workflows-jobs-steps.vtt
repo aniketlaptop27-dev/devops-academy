@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.097
+GitHub Actions runs automation straight from your repository.
+
+2
+00:00:04.097 --> 00:00:07.439
+In this video, you'll read and write a real workflow.
+
+3
+00:00:07.889 --> 00:00:10.980
+Workflows live in dot github slash workflows.
+
+4
+00:00:10.980 --> 00:00:14.827
+On says when it runs: pushes to main, and pull requests.
+
+5
+00:00:14.827 --> 00:00:17.987
+Permissions keeps the automatic token minimal.
+
+6
+00:00:17.987 --> 00:00:24.444
+Each job runs on a fresh runner, and steps either use a reusable action or run shell commands.
+
+7
+00:00:24.894 --> 00:00:27.753
+Jobs run in parallel unless you say otherwise.
+
+8
+00:00:28.103 --> 00:00:32.753
+Needs makes one job wait for another, so build only runs if test passes.
+
+9
+00:00:33.103 --> 00:00:37.775
+A matrix runs the same job across several versions or operating systems.
+
+10
+00:00:38.225 --> 00:00:42.108
+YAML uses spaces only, and indentation must be consistent.
+
+11
+00:00:42.458 --> 00:00:47.343
+Quote values like three point ten, or YAML turns them into the number three point one.
+
+12
+00:00:47.693 --> 00:00:50.888
+When a workflow is invalid, GitHub tells you the line.
+
+13
+00:00:50.888 --> 00:00:51.597
+Start there.
+
+14
+00:00:52.047 --> 00:00:55.994
+The Actions tab shows every run, job and step, with full logs.
+
+15
+00:00:56.344 --> 00:00:58.648
+Failed steps are expanded automatically.
+
+16
+00:00:58.998 --> 00:01:02.689
+And required status checks stop broken code from being merged.
+
+17
+00:01:03.139 --> 00:01:10.307
+To recap: events trigger workflows, jobs run on runners, steps run in order, and required checks keep main healthy.
+

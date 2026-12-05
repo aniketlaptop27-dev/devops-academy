@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.875
+Docker runs containers on one machine.
+
+2
+00:00:02.875 --> 00:00:09.644
+Real services need many copies across many machines, automatic restarts and zero downtime updates.
+
+3
+00:00:09.644 --> 00:00:11.578
+That's what Kubernetes does.
+
+4
+00:00:12.028 --> 00:00:17.383
+You declare what you want: for example, three copies of this image, reachable on port eighty.
+
+5
+00:00:17.733 --> 00:00:22.106
+Controllers constantly compare what you asked for with what is actually running.
+
+6
+00:00:22.456 --> 00:00:26.637
+If a node dies, its Pods are recreated somewhere else, automatically.
+
+7
+00:00:27.087 --> 00:00:29.086
+The A P I server is the front door.
+
+8
+00:00:29.086 --> 00:00:30.799
+Every command goes through it.
+
+9
+00:00:31.149 --> 00:00:34.392
+etcd is the database that stores the cluster state.
+
+10
+00:00:34.742 --> 00:00:39.819
+The scheduler picks a node for each Pod, and the controller manager runs the control loops.
+
+11
+00:00:40.269 --> 00:00:43.619
+On every node, the kubelet starts and watches containers.
+
+12
+00:00:43.969 --> 00:00:46.145
+Kube proxy handles Service networking.
+
+13
+00:00:46.495 --> 00:00:48.901
+For learning, use minikube or kind.
+
+14
+00:00:48.901 --> 00:00:53.919
+In production, managed services like E K S run the control plane for you.
+
+15
+00:00:54.369 --> 00:00:56.701
+Start a local cluster with minikube.
+
+16
+00:00:56.701 --> 00:01:00.004
+kubectl get nodes and get pods show what's running.
+
+17
+00:01:00.004 --> 00:01:06.870
+kubectl explain documents every field of every resource, so use it whenever you forget the YAML structure.
+
+18
+00:01:07.320 --> 00:01:15.747
+To recap: Kubernetes keeps reality matching your declared state, using a control plane and worker nodes, and you talk to it with kubectl.
+

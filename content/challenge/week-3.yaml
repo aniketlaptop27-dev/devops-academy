@@ -1,0 +1,548 @@
+days:
+- day: 15
+  minutes: 60
+  quizCourses:
+  - cloud-and-aws
+  objectives:
+  - Explain IaaS, PaaS, SaaS and serverless
+  - Describe regions and availability zones
+  - Apply the shared responsibility model
+  - Set up a safe AWS practice account
+  terms:
+  - term: Region
+    definition: A geographic group of AWS data centres.
+  - term: Availability zone
+    definition: An isolated data centre (or group) within a region.
+  - term: Shared responsibility
+    definition: AWS secures the cloud; you secure what you put in it.
+  notes: |
+    ## Cloud in one sentence
+
+    Rent compute, storage and networking on demand through an API, pay for what you use, and create or delete it in minutes.
+
+    ## Service models
+
+    IaaS (EC2 — you manage the OS), PaaS (App Runner — you manage the app), SaaS (GitHub — you just use it), serverless (Lambda — you write functions).
+
+    ## Regions and AZs
+
+    Production runs in **at least two AZs** so a single data-centre failure doesn't cause an outage.
+
+    ## Shared responsibility
+
+    AWS secures the hardware and facilities. **You** secure identities, network rules, data encryption and patching. Most cloud breaches are customer misconfigurations: public buckets, leaked keys, open databases.
+
+    ## Safe practice account checklist
+
+    1. Create an AWS account (the free tier covers most labs).
+    2. Turn on **MFA** for the root user, then stop using root.
+    3. Create an admin identity for yourself (IAM Identity Center or an IAM user with MFA).
+    4. Create a **budget alert** (e.g. $5) in Billing.
+    5. Tag everything you create with `Project=devops-academy`, and delete it after each lab.
+
+    > No AWS account? The concepts, quizzes and Terraform `local` examples still work. Read along and do the labs later.
+  demonstration: |
+    Install the AWS CLI and confirm who you are:
+
+    ```bash
+    aws configure sso          # or: aws configure (access key) for a practice IAM user
+    aws sts get-caller-identity
+    # { "Account": "123456789012", "Arn": "arn:aws:iam::123456789012:user/you" }
+    aws ec2 describe-regions --query "Regions[].RegionName" --output table
+    ```
+  commands:
+  - command: aws sts get-caller-identity
+    explanation: Show which identity the CLI is using.
+  - command: aws ec2 describe-regions --output table
+    explanation: List regions.
+  - command: aws configure list
+    explanation: Show where CLI credentials come from.
+  assignment: |
+    1. Create (or prepare) a practice AWS account with root MFA and a budget alert.
+    2. Install the AWS CLI and run `aws sts get-caller-identity`.
+    3. In your notes, list three things that are **your** responsibility under the shared responsibility model.
+  checklist:
+  - Enabled MFA on the root user (or read the guide if no account)
+  - Created a budget/billing alarm
+  - Installed the AWS CLI and checked my identity
+  - Wrote shared-responsibility notes
+  summary: You understand what the cloud is, how AWS is organised, and how to practise safely without surprise bills.
+  resources:
+  - title: AWS — What is cloud computing?
+    url: https://aws.amazon.com/what-is-cloud-computing/
+  - title: AWS Free Tier
+    url: https://aws.amazon.com/free/
+  - title: AWS — Shared responsibility model
+    url: https://aws.amazon.com/compliance/shared-responsibility-model/
+- day: 16
+  minutes: 80
+  quizCourses:
+  - cloud-and-aws
+  objectives:
+  - Use IAM roles and least-privilege policies
+  - Launch and connect to an EC2 instance
+  - Store objects in S3
+  - Explain VPCs, subnets and security groups
+  terms:
+  - term: IAM role
+    definition: An identity assumed by services or people to get temporary credentials.
+  - term: Security group
+    definition: A stateful firewall attached to an instance.
+  - term: S3 bucket
+    definition: A container for objects in Amazon S3.
+  notes: |
+    ## IAM
+
+    Users/identities are for people; **roles** are for services. Policies grant actions on resources. Follow **least privilege** and prefer roles over long-lived access keys — an EC2 instance should get S3 access via an instance role, not a key file.
+
+    ## EC2
+
+    An instance = AMI (image) + instance type (`t3.micro`) + subnet + security group + key pair. **User data** runs a script at first boot.
+
+    ## S3
+
+    Object storage for backups, static sites, artifacts and Terraform state. Keep **Block Public Access** on.
+
+    ## VPC
+
+    Your private network, e.g. `10.0.0.0/16`, split into **public** subnets (route to an internet gateway) and **private** subnets (outbound via NAT only). Security groups allow inbound traffic you explicitly open: 443 from anywhere for a web server, 22 only from your IP.
+
+    > Cost: a `t3.micro` is free-tier eligible; NAT gateways and Elastic IPs are not. Terminate everything after the lab.
+  demonstration: |
+    Launching a web server from the CLI (eu-west-1 example; get a current Ubuntu AMI ID from the console or SSM):
+
+    ```bash
+    aws ec2 create-security-group --group-name web-sg --description "web"
+    aws ec2 authorize-security-group-ingress --group-name web-sg --protocol tcp --port 80 --cidr 0.0.0.0/0
+    aws ec2 run-instances --image-id <ubuntu-ami> --instance-type t3.micro \
+      --security-groups web-sg --user-data '#!/bin/bash
+    apt-get update -y && apt-get install -y nginx' \
+      --tag-specifications 'ResourceType=instance,Tags=[{Key=Project,Value=devops-academy}]'
+    # a minute later:
+    curl -I http://<public-ip>
+    aws ec2 terminate-instances --instance-ids <id>
+    ```
+  commands:
+  - command: aws s3 mb s3://<unique-name>
+    explanation: Create a bucket.
+  - command: aws s3 cp file.txt s3://<bucket>/
+    explanation: Upload a file.
+  - command: aws ec2 describe-instances --output table
+    explanation: List instances.
+  - command: aws ec2 terminate-instances --instance-ids <id>
+    explanation: Delete an instance.
+  assignment: |
+    1. Launch a `t3.micro` with nginx installed by user data, reach it over HTTP, then **terminate** it.
+    2. Create an S3 bucket, upload a file, list it, then delete the bucket.
+    3. Draw (on paper or as a Mermaid diagram in your repo) a VPC with a public and a private subnet, a load balancer and two app servers.
+  checklist:
+  - Launched and reached an EC2 web server (or completed the lab walkthrough)
+  - Terminated the instance afterwards
+  - Used S3 from the CLI and deleted the bucket
+  - Drew a VPC diagram
+  summary: You have used the four services behind almost every AWS architecture — IAM, EC2, S3 and VPC — and cleaned up after yourself.
+  resources:
+  - title: IAM best practices
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+  - title: Amazon EC2 User Guide
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+  - title: Amazon VPC User Guide
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html
+- day: 17
+  minutes: 60
+  quizCourses:
+  - terraform
+  objectives:
+  - Explain Infrastructure as Code and declarative tools
+  - Run the Terraform init → plan → apply → destroy workflow
+  - Read a Terraform plan
+  terms:
+  - term: Infrastructure as Code
+    definition: Managing infrastructure through versioned code instead of manual clicks.
+  - term: Provider
+    definition: A Terraform plugin for an API.
+  - term: Plan
+    definition: A preview of what Terraform will change.
+  notes: |
+    ## Why IaC
+
+    Manual console clicks are slow, inconsistent and invisible to code review. With IaC you write the desired infrastructure in files, review changes in pull requests and apply them the same way every time.
+
+    ## Terraform workflow
+
+    ```bash
+    terraform init      # download providers
+    terraform fmt       # format
+    terraform validate  # syntax check
+    terraform plan      # preview
+    terraform apply     # make changes
+    terraform destroy   # remove everything managed
+    ```
+
+    ## Declarative and idempotent
+
+    You describe the end state. Run `apply` twice and the second run says **No changes**.
+
+    ## Reading a plan
+
+    `+` create, `~` update in place, `-/+` replace, `-` destroy. A replacement of a database is a red flag — always read the plan.
+
+    Start with the **local** provider (it writes files, costs nothing) before touching AWS.
+  demonstration: |
+    ```hcl
+    terraform {
+      required_providers {
+        local = { source = "hashicorp/local", version = "~> 2.5" }
+      }
+    }
+    resource "local_file" "motd" {
+      filename = "${path.module}/motd.txt"
+      content  = "Managed by Terraform\n"
+    }
+    ```
+
+    ```bash
+    terraform init && terraform plan     # Plan: 1 to add
+    terraform apply -auto-approve
+    cat motd.txt
+    terraform apply                      # No changes.
+    ```
+
+    Edit the content, run `plan` again and read the `-/+` replacement.
+  commands:
+  - command: terraform init
+    explanation: Prepare the working directory.
+  - command: terraform plan
+    explanation: Preview changes.
+  - command: terraform apply
+    explanation: Apply changes.
+  - command: terraform destroy
+    explanation: Destroy managed resources.
+  assignment: |
+    1. Install Terraform.
+    2. Create a `terraform/day17` folder with the local_file example, apply it, change it, plan again and destroy it.
+    3. Add `.terraform/` and `*.tfstate*` to `.gitignore`, then commit only the `.tf` files.
+    4. Complete the Terraform Playground exercises.
+  checklist:
+  - Installed Terraform
+  - Ran init, plan, apply and destroy
+  - Saw that a second apply makes no changes
+  - Committed .tf files without state
+  - Completed a Terraform Playground exercise
+  summary: You know why IaC matters and can run the core Terraform workflow safely.
+  resources:
+  - title: Terraform documentation
+    url: https://developer.hashicorp.com/terraform/docs
+  - title: Terraform — Get started tutorials
+    url: https://developer.hashicorp.com/terraform/tutorials
+- day: 18
+  minutes: 80
+  quizCourses:
+  - terraform
+  objectives:
+  - Use providers, resources, variables, outputs and data sources
+  - Manage state safely with a remote backend
+  - Organise code with modules
+  terms:
+  - term: State
+    definition: Terraform’s record of which real resources your code manages.
+  - term: Remote backend
+    definition: Shared, locked storage for state such as S3.
+  - term: Module
+    definition: A reusable folder of Terraform code.
+  notes: |
+    ## Building blocks
+
+    - `provider "aws" { region = var.region }`
+    - `resource "aws_s3_bucket" "logs" { ... }`
+    - `variable "region" { default = "eu-west-1" }`
+    - `output "bucket" { value = aws_s3_bucket.logs.bucket }`
+    - `data "aws_ami" "ubuntu" { ... }` looks up existing information.
+
+    References like `aws_security_group.web.id` create dependencies automatically.
+
+    ## State
+
+    `terraform.tfstate` maps code to real IDs and may contain secrets. **Never commit it.** Teams use a remote backend (S3 with locking) so everyone shares one state and two applies can't collide.
+
+    ## Modules
+
+    Put reusable pieces in `modules/<name>` with `variables.tf` and `outputs.tf`, and call them per environment with different inputs. Same code, consistent environments.
+
+    ## In CI
+
+    `fmt -check`, `validate` and `plan` on PRs; `apply` on merge.
+  demonstration: |
+    ```hcl
+    variable "project" { default = "devops-academy" }
+
+    resource "random_pet" "suffix" {}
+
+    resource "aws_s3_bucket" "artifacts" {
+      bucket = "${var.project}-artifacts-${random_pet.suffix.id}"
+      tags   = { Project = var.project }
+    }
+
+    output "bucket_name" { value = aws_s3_bucket.artifacts.bucket }
+    ```
+
+    ```bash
+    terraform init && terraform apply
+    terraform state list
+    terraform output bucket_name
+    terraform destroy
+    ```
+  commands:
+  - command: terraform state list
+    explanation: List resources in state.
+  - command: terraform output
+    explanation: Show outputs.
+  - command: terraform plan -refresh-only
+    explanation: Detect drift without changing anything.
+  - command: terraform fmt -check
+    explanation: Fail if code is not formatted (useful in CI).
+  assignment: |
+    1. Write Terraform that creates an S3 bucket with variables for the project name and an output for the bucket name (AWS account) — or a set of local files from a variable list (no account).
+    2. Move the code into a `modules/bucket` module and call it twice with different names.
+    3. Add a GitHub Actions job that runs `terraform fmt -check` and `terraform validate`.
+    4. Destroy any cloud resources.
+  checklist:
+  - Used variables, outputs and references
+  - Created and used a module
+  - Added fmt/validate to CI
+  - Destroyed all cloud resources
+  summary: You can write structured, reusable Terraform and understand how teams manage state safely.
+  resources:
+  - title: Terraform — State
+    url: https://developer.hashicorp.com/terraform/language/state
+  - title: Terraform — Modules
+    url: https://developer.hashicorp.com/terraform/language/modules
+  - title: Terraform AWS provider
+    url: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
+- day: 19
+  minutes: 60
+  quizCourses:
+  - ansible
+  objectives:
+  - Explain configuration management and agentless automation
+  - Write an inventory
+  - Run ad-hoc commands with modules
+  terms:
+  - term: Configuration management
+    definition: Keeping servers in a defined, consistent state.
+  - term: Inventory
+    definition: The hosts Ansible manages, in groups.
+  - term: Module
+    definition: A unit of work such as apt, copy or service.
+  notes: |
+    ## Terraform creates, Ansible configures
+
+    Ansible logs in over **SSH**, runs modules, and leaves nothing installed. It's ideal for installing packages, templating config files, managing users and restarting services across many servers.
+
+    ## Inventory
+
+    ```ini
+    [web]
+    web1 ansible_host=203.0.113.11
+    web2 ansible_host=203.0.113.12
+
+    [all:vars]
+    ansible_user=ubuntu
+    ```
+
+    ## Ad-hoc commands
+
+    ```bash
+    ansible all -i inventory.ini -m ping
+    ansible web -i inventory.ini -a "uptime"
+    ansible web -i inventory.ini -m apt -a "name=nginx state=present" --become
+    ```
+
+    ## Idempotency again
+
+    Run the apt command twice: `changed` then `ok`. Modules describe desired state.
+
+    > No servers? Use `localhost ansible_connection=local` in your inventory to practise on your own machine (WSL works).
+  demonstration: |
+    ```ini
+    # inventory.ini
+    [local]
+    localhost ansible_connection=local
+    ```
+
+    ```bash
+    ansible local -i inventory.ini -m ping                 # pong
+    ansible local -i inventory.ini -m setup -a "filter=ansible_distribution*"
+    ansible local -i inventory.ini -m file -a "path=/tmp/ansible-demo state=directory"
+    ansible local -i inventory.ini -m file -a "path=/tmp/ansible-demo state=directory"   # ok, not changed
+    ```
+  commands:
+  - command: ansible all -i inventory.ini -m ping
+    explanation: Check connectivity.
+  - command: ansible web -i inventory.ini -a "df -h"
+    explanation: Run a command on a group.
+  - command: ansible-inventory -i inventory.ini --graph
+    explanation: Show inventory groups.
+  assignment: |
+    1. Install Ansible (`python3 -m pip install --user ansible`).
+    2. Create an inventory with a `local` group and run `ping`, `setup` and a `file` module command.
+    3. Observe idempotency by running the same module twice.
+    4. Commit the inventory to `devops-30-days/ansible/`.
+  checklist:
+  - Installed Ansible
+  - Wrote an inventory
+  - Ran ping and two other modules
+  - Saw changed vs ok on repeated runs
+  summary: You understand where Ansible fits next to Terraform and can run modules against hosts.
+  resources:
+  - title: Ansible — Getting started
+    url: https://docs.ansible.com/ansible/latest/getting_started/index.html
+  - title: Ansible — Inventory guide
+    url: https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html
+- day: 20
+  minutes: 80
+  quizCourses:
+  - ansible
+  objectives:
+  - Write a playbook with tasks, variables and handlers
+  - Use templates to render configuration
+  - Organise automation into roles
+  terms:
+  - term: Playbook
+    definition: A YAML file mapping hosts to tasks.
+  - term: Handler
+    definition: A task run only when notified by a change.
+  - term: Role
+    definition: A reusable bundle of tasks, handlers, templates and defaults.
+  notes: |
+    ## A playbook
+
+    ```yaml
+    - name: Configure web servers
+      hosts: web
+      become: true
+      vars:
+        site_title: DevOps Academy
+      tasks:
+        - name: Install nginx
+          ansible.builtin.apt: { name: nginx, state: present, update_cache: true }
+        - name: Deploy home page
+          ansible.builtin.template:
+            src: templates/index.html.j2
+            dest: /var/www/html/index.html
+          notify: Reload nginx
+      handlers:
+        - name: Reload nginx
+          ansible.builtin.service: { name: nginx, state: reloaded }
+    ```
+
+    - `become: true` uses sudo.
+    - The handler runs only if the template changed.
+    - `--check --diff` previews changes.
+
+    ## Roles
+
+    `ansible-galaxy role init roles/nginx` creates `tasks/`, `handlers/`, `templates/`, `defaults/`. Playbooks then list `roles: [nginx]`.
+
+    ## Secrets
+
+    Use **Ansible Vault** to encrypt variable files that contain passwords.
+  demonstration: |
+    ```bash
+    ansible-playbook -i inventory.ini site.yml --check --diff
+    ansible-playbook -i inventory.ini site.yml
+    # PLAY RECAP: changed=2
+    ansible-playbook -i inventory.ini site.yml
+    # PLAY RECAP: changed=0  ← idempotent
+    ```
+  commands:
+  - command: ansible-playbook -i inventory.ini site.yml
+    explanation: Run a playbook.
+  - command: ansible-playbook site.yml --check --diff
+    explanation: Dry run with diffs.
+  - command: ansible-galaxy role init roles/nginx
+    explanation: Scaffold a role.
+  - command: ansible-vault create secrets.yml
+    explanation: Create an encrypted variables file.
+  assignment: |
+    1. Write `site.yml` that installs nginx and deploys a templated home page with your name (use a VM, an EC2 instance or WSL with `ansible_connection=local`).
+    2. Add a handler to reload nginx and prove it only runs when the template changes.
+    3. Refactor into a role.
+    4. Commit the playbook and role.
+  checklist:
+  - Wrote and ran a playbook
+  - Used a template and a handler
+  - Second run reported changed=0
+  - Refactored into a role and committed it
+  summary: You can configure servers repeatably with playbooks and roles — and combine them with Terraform for full automation.
+  resources:
+  - title: Ansible — Playbook guide
+    url: https://docs.ansible.com/ansible/latest/playbook_guide/index.html
+  - title: Ansible — Roles
+    url: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html
+- day: 21
+  minutes: 90
+  quizCourses:
+  - cloud-and-aws
+  - terraform
+  - ansible
+  objectives:
+  - Review cloud, Terraform and Ansible
+  - Complete the Week 3 project milestone
+  - Pass the Week 3 assessment
+  terms:
+  - term: Provisioning vs configuration
+    definition: Creating infrastructure (Terraform) versus configuring what runs on it (Ansible).
+  notes: |
+    ## Week 3 recap
+
+    - Cloud models, regions/AZs and shared responsibility.
+    - IAM least privilege, EC2, S3 and VPC networking.
+    - Terraform: declarative IaC, plan/apply, variables, outputs, state and modules.
+    - Ansible: inventories, modules, playbooks, handlers, templates and roles.
+
+    ## Project milestone
+
+    Add an `infra/` folder to `devops-30-days` with Terraform that creates a server (or local resources), and an `ansible/` folder that configures it. Document the flow:
+
+    ```mermaid
+    flowchart LR
+      TF[terraform apply] --> VM[server with public IP]
+      VM --> AN[ansible-playbook] --> NG[nginx serving your page]
+    ```
+
+    Explain in the README how to create **and destroy** everything, and what it costs.
+
+    ## Assessment
+
+    Fifteen questions across this week's topics, 25 minutes, 70% to pass.
+  demonstration: |
+    Passing a Terraform output into Ansible:
+
+    ```bash
+    IP=$(terraform -chdir=infra output -raw public_ip)
+    echo "[web]
+    $IP ansible_user=ubuntu" > ansible/inventory.ini
+    ansible-playbook -i ansible/inventory.ini ansible/site.yml
+    ```
+  commands:
+  - command: terraform -chdir=infra output -raw public_ip
+    explanation: Read an output from another folder.
+  - command: ansible-playbook -i ansible/inventory.ini ansible/site.yml
+    explanation: Configure the new server.
+  - command: terraform -chdir=infra destroy
+    explanation: Clean up.
+  assignment: |
+    1. Complete the milestone: Terraform + Ansible in your repository with a README covering create, configure, verify and destroy.
+    2. Make sure no cloud resources are left running.
+    3. Take the **Week 3 assessment**.
+  checklist:
+  - Terraform and Ansible code committed with a README
+  - All cloud resources destroyed
+  - Passed the Week 3 assessment (70%+)
+  summary: Three weeks done. You can create infrastructure from code and configure it automatically — the heart of modern operations.
+  resources:
+  - title: Terraform tutorials
+    url: https://developer.hashicorp.com/terraform/tutorials
+  - title: Ansible documentation
+    url: https://docs.ansible.com/

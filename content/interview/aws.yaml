@@ -1,0 +1,34 @@
+category: aws
+label: AWS
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is the shared responsibility model?
+  answer: |
+    AWS secures the cloud (hardware, facilities, hypervisor, managed service internals); customers secure what they run in it — IAM, network configuration, data encryption, OS patching and application security.
+  followUps: []
+- level: BEGINNER
+  scenario: false
+  question: What is the difference between a security group and a network ACL?
+  answer: |
+    Security groups are stateful, attached to ENIs/instances, allow-rules only. NACLs are stateless, attached to subnets, support allow and deny, and are evaluated in rule order.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How should an application on EC2 access S3?
+  answer: |
+    Through an IAM role attached as an instance profile with a least-privilege policy; the SDK obtains temporary credentials automatically. Never store access keys on the instance.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: Design a highly available web application on AWS.
+  answer: |
+    VPC across at least two AZs; public subnets with an Application Load Balancer; private subnets with an Auto Scaling group (or ECS/EKS); a Multi-AZ RDS database in private subnets; S3 + CloudFront for static assets; Route 53 health checks; CloudWatch alarms; IaC for everything.
+  followUps:
+  - How would you handle a region outage?
+- level: ADVANCED
+  scenario: true
+  question: Your AWS bill doubled this month. How do you investigate?
+  answer: |
+    Use Cost Explorer grouped by service, region and tags; look for idle or oversized resources (NAT gateway data, unattached EBS, old snapshots, forgotten instances), data transfer spikes and log ingestion. Add budgets/alerts, enforce tagging, right-size and schedule non-prod resources.
+  followUps: []

@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.791
+A Dockerfile is the recipe for an image.
+
+2
+00:00:02.791 --> 00:00:08.954
+In this video, you'll write one the way experienced teams do: fast to rebuild, small, and secure.
+
+3
+00:00:09.404 --> 00:00:19.010
+Start from a small official base, set the working directory, install dependencies, copy the code, switch to a non root user, and set the start command.
+
+4
+00:00:19.010 --> 00:00:23.527
+Run happens at build time, and C M D happens when the container starts.
+
+5
+00:00:23.977 --> 00:00:27.881
+Every instruction creates a layer, and unchanged layers are reused.
+
+6
+00:00:28.231 --> 00:00:32.497
+Copy the requirements file and install before copying the rest of the code.
+
+7
+00:00:32.847 --> 00:00:36.154
+Then editing your code does not reinstall every package.
+
+8
+00:00:36.604 --> 00:00:40.593
+Compile or bundle the app in a build stage, with all the tools it needs.
+
+9
+00:00:40.943 --> 00:00:44.613
+Copy only the finished output into a slim runtime stage.
+
+10
+00:00:44.963 --> 00:00:49.357
+The result is smaller, faster to pull, and has far fewer vulnerabilities.
+
+11
+00:00:49.807 --> 00:00:51.535
+Run as a non root user.
+
+12
+00:00:51.885 --> 00:00:55.365
+Never copy a dot E N V file or keys into an image.
+
+13
+00:00:55.365 --> 00:00:57.731
+Anyone who pulls it can read them.
+
+14
+00:00:58.081 --> 00:01:02.838
+Use a docker ignore file, and scan images for known vulnerabilities in CI.
+
+15
+00:01:03.288 --> 00:01:11.011
+To recap: order your Dockerfile for caching, use multi stage builds, and keep images small, non root and secret free.
+

@@ -1,0 +1,576 @@
+days:
+- day: 1
+  minutes: 60
+  quizCourses:
+  - devops-fundamentals
+  objectives:
+  - Explain what DevOps is and the problem it solves
+  - Describe each stage of the DevOps lifecycle
+  - Tell continuous integration, delivery and deployment apart
+  - Get a terminal ready for the rest of the challenge
+  terms:
+  - term: DevOps
+    definition: A culture and set of practices where the people who build software and the people who run it share responsibility for delivering it quickly and reliably.
+  - term: CI/CD
+    definition: Continuous integration and continuous delivery/deployment — automatically building, testing and releasing every change.
+  - term: SDLC
+    definition: Software Development Life Cycle — the phases from requirements to maintenance that every piece of software goes through.
+  notes: |
+    ## Welcome
+
+    For the next 30 days you will learn the core of DevOps in about an hour a day. Each day has notes, a short demonstration, commands to know, an assignment, a checklist and a quiz. Days build on each other, so if you are in **sequential mode** you'll unlock them in order.
+
+    ## What DevOps is
+
+    DevOps is a way of working that removes the wall between **development** (building features) and **operations** (running systems). Instead of developers handing releases to a separate team, one team owns the software from commit to production, supported by automation.
+
+    Three ideas sit at its heart:
+
+    1. **Small, frequent changes** — easier to test, review and roll back.
+    2. **Automation** — builds, tests, deployments and infrastructure are code.
+    3. **Feedback** — monitoring and users tell you quickly whether a change worked.
+
+    ## The lifecycle
+
+    **Plan → Code → Build → Test → Release → Deploy → Operate → Monitor**, then back to Plan. Every week of this challenge maps to part of that loop: Linux and Git (code), Docker and CI/CD (build, test, release), cloud and IaC (deploy), Kubernetes and monitoring (operate, monitor).
+
+    ## CI, continuous delivery and continuous deployment
+
+    - **CI** — every push is built and tested automatically.
+    - **Continuous delivery** — every passing build is ready to release with one approval.
+    - **Continuous deployment** — every passing build goes to production automatically.
+
+    Read the full lessons in **DevOps Fundamentals** in the Course Library for diagrams and examples.
+  demonstration: |
+    Picture a developer fixing a typo on a checkout page:
+
+    1. She creates a branch, edits one file and pushes.
+    2. CI builds the app and runs the tests in a few minutes.
+    3. A teammate reviews and approves the pull request.
+    4. The pipeline builds a container image, deploys it to staging, runs smoke tests and then deploys to production.
+    5. Dashboards confirm error rates are unchanged.
+
+    From idea to users in about 30 minutes — with no late-night manual deployment. That is the outcome you are learning to build.
+  commands:
+  - command: whoami
+    explanation: Shows which user you are logged in as.
+  - command: pwd
+    explanation: Prints the directory you are in.
+  - command: uname -a
+    explanation: Shows the kernel and system information.
+  assignment: |
+    1. Set up a practice terminal: WSL on Windows (`wsl --install` in an admin PowerShell), Terminal on macOS, or your Linux desktop.
+    2. Run `whoami`, `pwd` and `uname -a` and note the results.
+    3. In your own words, write three sentences explaining DevOps to a friend who works outside tech. Save them as a note in **Notes & Bookmarks**.
+  checklist:
+  - Read today’s notes and the DevOps Fundamentals lessons
+  - Set up a terminal (WSL, macOS Terminal or Linux)
+  - Ran whoami, pwd and uname -a
+  - Wrote a three-sentence explanation of DevOps as a note
+  summary: DevOps joins building and running software into one responsibility, powered by automation and fast feedback. You now know the lifecycle you will work through over the next 29 days.
+  resources:
+  - title: AWS — What is DevOps?
+    url: https://aws.amazon.com/devops/what-is-devops/
+  - title: DORA research program
+    url: https://dora.dev/
+  - title: Microsoft — Install WSL
+    url: https://learn.microsoft.com/en-us/windows/wsl/install
+- day: 2
+  minutes: 60
+  quizCourses:
+  - linux-fundamentals
+  objectives:
+  - Read a shell prompt and the structure of a command
+  - Navigate the filesystem with absolute and relative paths
+  - Create, view and organise files and directories
+  terms:
+  - term: Shell
+    definition: The program that interprets your commands — usually Bash.
+  - term: Absolute path
+    definition: A path starting at / that works from anywhere, e.g. /home/student/app.
+  - term: Relative path
+    definition: A path starting from the current directory, e.g. app/config or ../logs.
+  notes: |
+    ## Why Linux first
+
+    Almost every server, container and CI runner you will touch runs Linux. Comfort in the terminal is the foundation for everything else in DevOps.
+
+    ## The prompt
+
+    `student@devops-lab:~$` tells you the **user**, the **host**, the **current directory** (`~` = home) and that you are a normal user (`$`, versus `#` for root).
+
+    ## Command structure
+
+    `command -flags arguments` — e.g. `ls -la /etc`. Combine short flags (`-la`), use `--help` or `man command` for help, and press **Tab** to auto-complete.
+
+    ## Moving around
+
+    - `pwd` — where am I?
+    - `ls`, `ls -la` — what is here (including hidden files)?
+    - `cd dir`, `cd ..`, `cd ~`, `cd -` — move around.
+
+    ## Creating and viewing
+
+    - `mkdir -p a/b/c` creates nested folders.
+    - `touch file` creates an empty file.
+    - `echo "text" > file` writes; `>>` appends.
+    - `cat`, `less`, `head`, `tail` view files.
+
+    Practise in the **Playground → Linux** exercises — they check your work automatically.
+  demonstration: |
+    ```bash
+    pwd                              # /home/student
+    mkdir -p devops-practice/notes
+    cd devops-practice
+    touch notes/day2.txt
+    echo "Linux day 2" > notes/day2.txt
+    ls -la notes
+    cat notes/day2.txt               # Linux day 2
+    cd ..                            # back to /home/student
+    ```
+
+    Notice how `cd devops-practice` used a **relative** path, while `/home/student/devops-practice` would work from anywhere.
+  commands:
+  - command: ls -la
+    explanation: List all files, including hidden ones, with details.
+  - command: mkdir -p projects/app
+    explanation: Create a directory and any missing parents.
+  - command: cd ..
+    explanation: Move up one directory.
+  - command: echo "hi" >> notes.txt
+    explanation: Append a line to a file.
+  - command: cat notes.txt
+    explanation: Print a file.
+  assignment: |
+    In your terminal (or the Playground):
+
+    1. Create `~/devops-practice/{scripts,notes,configs}` — tip: `mkdir -p ~/devops-practice/scripts ~/devops-practice/notes ~/devops-practice/configs`.
+    2. Create `notes/day2.md` containing three commands you learned and what they do.
+    3. Use `ls -la` to show the structure, then `cat` the file.
+    4. Complete the first two **Linux** Playground exercises.
+  checklist:
+  - Read today’s notes
+  - Created the devops-practice folder structure
+  - Wrote notes/day2.md with three commands
+  - Passed at least two Linux Playground exercises
+  summary: You can now move around the Linux filesystem confidently, create files and folders, and read files — the skills you will use every single day.
+  resources:
+  - title: Ubuntu — Command line for beginners
+    url: https://ubuntu.com/tutorials/command-line-for-beginners
+  - title: GNU Bash manual
+    url: https://www.gnu.org/software/bash/manual/bash.html
+- day: 3
+  minutes: 60
+  quizCourses:
+  - linux-fundamentals
+  objectives:
+  - Explain the main directories in the Linux filesystem
+  - Read and change file permissions
+  - Understand users, groups and sudo
+  terms:
+  - term: /etc
+    definition: Directory holding system configuration files.
+  - term: /var/log
+    definition: Directory where most log files live.
+  - term: chmod
+    definition: Command to change file permissions, e.g. chmod 644 file.
+  - term: sudo
+    definition: Runs one command with administrator privileges.
+  notes: |
+    ## The filesystem tree
+
+    Everything hangs off `/`. The directories you will visit most:
+
+    | Path | Contains |
+    | --- | --- |
+    | `/etc` | configuration (`/etc/nginx`, `/etc/ssh/sshd_config`) |
+    | `/var/log` | logs — your first stop when something breaks |
+    | `/home/<user>` | personal files |
+    | `/opt` | third-party apps |
+    | `/tmp` | temporary files |
+
+    ## Permissions
+
+    `ls -l` shows something like `-rwxr-xr--`: the owner can read/write/execute, the group can read/execute, others can only read.
+
+    Numbers: **r=4, w=2, x=1**. So `755` = rwx r-x r-x (scripts, folders) and `644` = rw- r-- r-- (normal files). Private keys must be `600`.
+
+    `chmod +x script.sh` makes a script executable — without it you get `Permission denied`.
+
+    ## Users and sudo
+
+    Work as a normal user and use `sudo` for the single command that needs root. Never "fix" permissions with `chmod 777` — find out which user needs access and grant exactly that.
+  demonstration: |
+    ```bash
+    ls -l /etc/hostname
+    # -rw-r--r-- 1 root root 11 Jan 12 09:30 /etc/hostname
+
+    echo 'echo "hello from a script"' > hello.sh
+    ./hello.sh          # Permission denied
+    chmod +x hello.sh
+    ./hello.sh          # hello from a script
+    ls -l hello.sh      # -rwxr-xr-x ...
+
+    chmod 600 hello.sh  # owner read/write only
+    ls -l hello.sh      # -rw-------
+    ```
+  commands:
+  - command: ls -l
+    explanation: Show permissions, owner, group, size and date.
+  - command: chmod 755 deploy.sh
+    explanation: Owner rwx; group and others r-x.
+  - command: chmod +x script.sh
+    explanation: Add execute permission.
+  - command: sudo chown www-data:www-data /var/www/site
+    explanation: Change owner and group.
+  - command: id
+    explanation: Show your user ID and groups.
+  assignment: |
+    1. Explore: `ls /etc`, `ls /var/log`, `cat /etc/os-release`.
+    2. Create `~/devops-practice/scripts/hello.sh` that echoes a greeting. Run it, see the error, fix it with `chmod`, and run it again.
+    3. In your notes, explain what `644`, `755` and `600` mean and when to use each.
+  checklist:
+  - Explored /etc and /var/log
+  - Created hello.sh and made it executable
+  - Explained 644, 755 and 600 in my notes
+  - Completed the permissions Playground exercise
+  summary: You know where Linux keeps configuration and logs, how to read and change permissions, and why least privilege matters.
+  resources:
+  - title: Filesystem Hierarchy Standard
+    url: https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html
+  - title: chmod manual page
+    url: https://man7.org/linux/man-pages/man1/chmod.1.html
+- day: 4
+  minutes: 70
+  quizCourses:
+  - linux-fundamentals
+  objectives:
+  - Inspect and stop processes
+  - Manage services with systemctl and read their logs
+  - Install software with apt
+  - Connect to a server with SSH keys
+  terms:
+  - term: Process
+    definition: A running program with a PID.
+  - term: systemd
+    definition: The service manager on most Linux systems, controlled with systemctl.
+  - term: SSH key pair
+    definition: A private key you keep and a public key you place on servers to log in without passwords.
+  notes: |
+    ## Processes
+
+    `ps aux` lists processes; `top`/`htop` show them live. Stop one with `kill PID` (graceful) or, as a last resort, `kill -9 PID`.
+
+    ## Services
+
+    ```bash
+    systemctl status nginx
+    sudo systemctl restart nginx
+    sudo systemctl enable nginx
+    journalctl -u nginx -n 50
+    ```
+
+    `Active: active (running)` is healthy; `failed` means read the journal.
+
+    ## Packages
+
+    `sudo apt update` refreshes package lists, `sudo apt install -y nginx` installs, `apt remove` uninstalls.
+
+    ## Resources
+
+    `df -h` (disk), `free -h` (memory), `uptime` (load). Full disks are a top cause of outages.
+
+    ## SSH
+
+    Generate a key with `ssh-keygen -t ed25519`, copy the public key to a server with `ssh-copy-id user@host`, and log in with `ssh user@host`. Keep private keys at `600` and never share them.
+
+    A reliable troubleshooting order: **service status → logs → disk/memory → listening ports → curl locally**.
+  demonstration: |
+    ```bash
+    sudo apt update && sudo apt install -y nginx
+    systemctl status nginx          # active (running)
+    curl -I http://localhost        # HTTP/1.1 200 OK
+    sudo systemctl stop nginx
+    curl -I http://localhost        # Connection refused
+    journalctl -u nginx -n 5        # shows it was stopped
+    sudo systemctl start nginx
+    ```
+
+    This stop/start experiment is the quickest way to learn what "Connection refused" looks like.
+  commands:
+  - command: ps aux | grep nginx
+    explanation: Find nginx processes.
+  - command: systemctl status nginx
+    explanation: Check a service.
+  - command: journalctl -u nginx -f
+    explanation: Follow a service’s logs.
+  - command: df -h
+    explanation: Disk space per filesystem.
+  - command: ssh-keygen -t ed25519
+    explanation: Create an SSH key pair.
+  assignment: |
+    On your Linux machine or WSL:
+
+    1. Install nginx, confirm it runs with `systemctl status` and `curl -I http://localhost`.
+    2. Stop it, observe the curl error, read `journalctl -u nginx`, start it again.
+    3. Create an SSH key pair with `ssh-keygen -t ed25519` and add the **public** key to your GitHub account (Settings → SSH and GPG keys). You'll use it on Day 6.
+
+    (No Linux machine yet? Do the systemctl Playground exercise and the SSH lesson instead.)
+  checklist:
+  - Installed and checked a service with systemctl
+  - Read service logs with journalctl
+  - Checked disk and memory with df -h and free -h
+  - Created an SSH key and added the public key to GitHub
+  summary: You can see what is running, control services, install software and log in to servers securely — the daily bread of operations work.
+  resources:
+  - title: systemctl manual page
+    url: https://man7.org/linux/man-pages/man1/systemctl.1.html
+  - title: GitHub — Connecting with SSH
+    url: https://docs.github.com/en/authentication/connecting-to-github-with-ssh
+- day: 5
+  minutes: 70
+  quizCourses:
+  - computer-networking
+  objectives:
+  - Explain IP addresses, CIDR and ports
+  - Describe how DNS resolves a name
+  - Read HTTP requests, responses and status codes
+  - Use curl, dig and ss to investigate connections
+  terms:
+  - term: IP address
+    definition: A numeric address identifying a machine on a network.
+  - term: Port
+    definition: A number identifying a service on a machine, e.g. 443 for HTTPS.
+  - term: DNS
+    definition: The system translating names into IP addresses.
+  - term: Status code
+    definition: A three-digit HTTP result such as 200, 404 or 502.
+  notes: |
+    ## Addresses and ports
+
+    An **IP** gets you to a machine; a **port** gets you to a program on it. Private ranges (`10.x`, `172.16–31.x`, `192.168.x`) are used inside networks; `127.0.0.1` is the local machine. `10.0.0.0/16` describes 65,536 addresses; `/24` is 256.
+
+    Common ports: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 5432 PostgreSQL.
+
+    ## DNS
+
+    Your machine asks a resolver "what is the IP of github.com?" and gets an **A record**. Records are cached for their **TTL**, so changes take time to spread.
+
+    ## HTTP
+
+    A request has a method (`GET`, `POST`…), a path and headers. Responses have a status: **2xx** success, **3xx** redirect, **4xx** client error, **5xx** server error. A **502** from a load balancer means the app behind it didn't answer properly.
+
+    ## Your toolbox
+
+    `ip a`, `ip route`, `ss -tuln`, `ping`, `dig`, `nslookup`, `curl -I`, `curl -v`.
+
+    "Connection refused" = reached the host, nothing listening. "Timed out" = packets dropped (firewall, security group, wrong IP).
+  demonstration: |
+    ```bash
+    dig example.com +short            # 93.184.215.14 (or similar)
+    curl -I https://example.com       # HTTP/2 200 + headers
+    curl -s -o /dev/null -w "%{http_code}\n" https://example.com/nope   # 404
+    ss -tuln                          # what is listening locally
+    ```
+
+    Then follow a request by hand: name → IP (`dig`) → port (`ss` on the server) → HTTP response (`curl -v`).
+  commands:
+  - command: ip a
+    explanation: Show network interfaces and addresses.
+  - command: ss -tuln
+    explanation: List listening TCP/UDP ports.
+  - command: dig github.com +short
+    explanation: Resolve a name to an IP.
+  - command: curl -I https://example.com
+    explanation: Show response headers only.
+  - command: curl -v https://example.com
+    explanation: Show the full request/response, including TLS.
+  assignment: |
+    1. Find your machine's IP address and default gateway (`ip a`, `ip route`).
+    2. Look up the IPs of three websites with `dig +short`.
+    3. Use `curl -I` to find the status code and server header of each site.
+    4. Write a short note: the difference between "connection refused" and "connection timed out", and what you would check for each.
+  checklist:
+  - Found my IP and gateway
+  - Resolved three domains with dig
+  - Checked status codes with curl -I
+  - Wrote a note on refused vs timed-out
+  - Completed a Networking Playground exercise
+  summary: You understand how machines find and talk to each other, and you have a toolkit to debug "it can’t connect" problems layer by layer.
+  resources:
+  - title: Cloudflare — What is DNS?
+    url: https://www.cloudflare.com/learning/dns/what-is-dns/
+  - title: MDN — HTTP overview
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+  - title: MDN — HTTP status codes
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+- day: 6
+  minutes: 70
+  quizCourses:
+  - git-and-github
+  objectives:
+  - Initialise a repository and make commits
+  - Create and merge branches
+  - Push to GitHub and open a pull request
+  terms:
+  - term: Commit
+    definition: A saved snapshot of the project with a message.
+  - term: Branch
+    definition: An independent line of development.
+  - term: Pull request
+    definition: A request to merge a branch, with review and CI checks.
+  notes: |
+    ## The everyday loop
+
+    ```bash
+    git init
+    git status
+    git add .
+    git commit -m "Describe the change"
+    git log --oneline
+    ```
+
+    Read `git status` constantly — it tells you what is untracked, modified and staged.
+
+    ## Branches
+
+    ```bash
+    git switch -c feature/readme
+    # edit, add, commit
+    git switch main
+    git merge feature/readme
+    ```
+
+    If both branches changed the same lines you get a **conflict**: edit the file, remove the markers, `git add`, `git commit`.
+
+    ## GitHub
+
+    Create an empty repo on GitHub, then `git remote add origin git@github.com:you/repo.git` and `git push -u origin main`. For teamwork, push a branch and open a **pull request** — CI runs and teammates review before merging.
+
+    Use a `.gitignore` for `.env`, `node_modules`, logs and Terraform state. Never commit secrets.
+  demonstration: |
+    ```bash
+    mkdir devops-30-days && cd devops-30-days
+    git init
+    echo "# 30 Days of DevOps" > README.md
+    git add README.md && git commit -m "Add README"
+    git switch -c day6/notes
+    echo "Day 6: Git basics" > day6.md
+    git add . && git commit -m "Add day 6 notes"
+    git switch main && git merge day6/notes     # Fast-forward
+    git log --oneline --graph
+    ```
+  commands:
+  - command: git status
+    explanation: Show the state of the working tree and staging area.
+  - command: git add .
+    explanation: Stage all changes.
+  - command: git commit -m "msg"
+    explanation: Record a snapshot.
+  - command: git switch -c feature/x
+    explanation: Create and switch to a branch.
+  - command: git push -u origin main
+    explanation: Upload and set the upstream branch.
+  assignment: |
+    1. Create a GitHub repository called `devops-30-days`. You will add to it for the rest of the challenge.
+    2. Clone it (using the SSH key from Day 4), add a README describing your goals, commit and push.
+    3. Create a branch `day6/learning-log`, add `learning-log.md` with notes from days 1–6, push it and open a **pull request**. Merge it yourself.
+    4. Pass the Git Playground exercises.
+  checklist:
+  - Created the devops-30-days repository on GitHub
+  - Pushed a README from my machine
+  - Opened and merged a pull request
+  - Passed the Git Playground exercises
+  summary: Your work now lives in Git with a full history, and you have practised the branch → pull request → merge flow used by every DevOps team.
+  resources:
+  - title: Pro Git book
+    url: https://git-scm.com/book/en/v2
+  - title: GitHub Docs — About pull requests
+    url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
+- day: 7
+  minutes: 90
+  quizCourses:
+  - python-and-bash-automation
+  - linux-fundamentals
+  objectives:
+  - Write Bash scripts with variables, conditions and loops
+  - Make scripts fail safely and return exit codes
+  - Schedule a script with cron
+  - Pass the Week 1 assessment
+  terms:
+  - term: Shebang
+    definition: 'The #! line choosing a script’s interpreter.'
+  - term: Exit code
+    definition: 0 for success, non-zero for failure.
+  - term: cron
+    definition: The scheduler for recurring commands.
+  notes: |
+    ## Scripts turn commands into tools
+
+    ```bash
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    THRESHOLD="${1:-80}"
+    usage=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+
+    if (( usage >= THRESHOLD )); then
+      echo "WARNING: disk at ${usage}%" >&2
+      exit 1
+    fi
+    echo "OK: disk at ${usage}%"
+    ```
+
+    - `set -euo pipefail` stops on errors and undefined variables.
+    - `${1:-80}` is the first argument with a default.
+    - Always quote variables: `"$FILE"`.
+    - Return `exit 0`/`exit 1` so other tools know what happened.
+
+    ## Scheduling
+
+    `crontab -e` and add `*/15 * * * * /home/you/devops-practice/scripts/disk-check.sh >> /tmp/disk.log 2>&1` to run every 15 minutes. Use absolute paths in cron.
+
+    ## Week 1 review
+
+    This week: DevOps concepts, the terminal, filesystem and permissions, processes and services, networking, Git and GitHub, and now Bash. Today's **Week 1 assessment** has 15 questions from those topics — 70% to pass. Review your notes and use the **AI Mentor** to quiz yourself if you're unsure.
+
+    **Project milestone:** your `devops-30-days` repository should now contain a README, your learning log and today's script.
+  demonstration: |
+    ```bash
+    cat > disk-check.sh <<'SCRIPT'
+    #!/usr/bin/env bash
+    set -euo pipefail
+    usage=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+    echo "Disk usage: ${usage}%"
+    [[ $usage -lt 80 ]] || { echo "Above threshold" >&2; exit 1; }
+    SCRIPT
+    chmod +x disk-check.sh
+    ./disk-check.sh; echo "exit code: $?"
+    ```
+  commands:
+  - command: chmod +x script.sh && ./script.sh
+    explanation: Make a script executable and run it.
+  - command: echo $?
+    explanation: Show the last exit code.
+  - command: crontab -e
+    explanation: Edit your scheduled jobs.
+  - command: shellcheck script.sh
+    explanation: Lint a shell script for common bugs.
+  assignment: |
+    1. Write `scripts/system-report.sh` that prints the hostname, uptime, disk usage of `/` and memory usage, and exits with code 1 if disk usage is above a threshold passed as the first argument (default 80).
+    2. Run it with different thresholds and check `$?`.
+    3. Commit it to your `devops-30-days` repository with a short README section explaining how to use it.
+    4. Take the **Week 1 assessment** below.
+  checklist:
+  - Wrote system-report.sh with a threshold argument
+  - Verified exit codes with $?
+  - Committed the script and README section to GitHub
+  - Passed the Week 1 assessment (70%+)
+  summary: You can automate checks with Bash and have finished Week 1 — the Linux, networking and Git foundation everything else builds on.
+  resources:
+  - title: GNU Bash manual
+    url: https://www.gnu.org/software/bash/manual/bash.html
+  - title: ShellCheck
+    url: https://www.shellcheck.net/
+  - title: crontab.guru
+    url: https://crontab.guru/

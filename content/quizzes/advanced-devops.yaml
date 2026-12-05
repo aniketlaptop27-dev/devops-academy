@@ -1,0 +1,161 @@
+course: advanced-devops
+questions:
+- type: MCQ
+  topic: GitOps
+  difficulty: BEGINNER
+  prompt: What is the core idea of GitOps?
+  options:
+  - CI pushes directly to production with admin keys
+  - Git holds the desired state and an agent in the cluster syncs it
+  - Developers SSH into nodes
+  - Using GitHub for issues only
+  correct: 1
+  explanation: Git is the single source of truth.
+- type: MCQ
+  topic: GitOps
+  difficulty: BEGINNER
+  prompt: How do you roll back a GitOps-managed deployment?
+  options:
+  - kubectl delete everything
+  - Revert the commit in the config repository
+  - Restart the cluster
+  - Edit Pods by hand
+  correct: 1
+  explanation: The agent syncs the reverted state.
+- type: TRUE_FALSE
+  topic: GitOps
+  difficulty: INTERMEDIATE
+  prompt: With Argo CD self-heal enabled, a manual kubectl edit to a managed resource will be reverted to match Git.
+  correct: 0
+  explanation: Drift is corrected automatically.
+- type: MULTI_SELECT
+  topic: GitOps
+  difficulty: INTERMEDIATE
+  prompt: Which are benefits of pull-based GitOps? (choose all that apply)
+  options:
+  - Audit trail of every change
+  - No cluster credentials stored in CI
+  - No need for code review
+  - Drift detection
+  correct:
+  - 0
+  - 1
+  - 3
+  explanation: Reviews still matter — they happen on pull requests.
+- type: MCQ
+  topic: Helm
+  difficulty: BEGINNER
+  prompt: What is a Helm chart?
+  options:
+  - A monitoring graph
+  - A package of templated Kubernetes manifests with configurable values
+  - A Terraform module
+  - A Docker image
+  correct: 1
+  explanation: Charts are installed as releases.
+- type: COMMAND
+  topic: Helm
+  difficulty: INTERMEDIATE
+  prompt: Roll back the Helm release `my-redis` to revision 1.
+  accepted:
+  - helm rollback my-redis 1
+  explanation: Helm tracks release history.
+- type: MCQ
+  topic: Autoscaling
+  difficulty: BEGINNER
+  prompt: What does a HorizontalPodAutoscaler change?
+  options:
+  - Node instance types
+  - The number of Pod replicas based on metrics
+  - Container images
+  - Namespaces
+  correct: 1
+  explanation: HPA scales replicas; cluster autoscalers scale nodes.
+- type: SCENARIO
+  topic: Autoscaling
+  difficulty: ADVANCED
+  prompt: An HPA targeting 70% CPU never scales. Pods have no resource requests set. Why?
+  options:
+  - HPA only works on Fridays
+  - CPU utilisation is calculated relative to requests, so without requests HPA cannot compute it
+  - Too many replicas
+  - The Service is ClusterIP
+  correct: 1
+  explanation: Set requests and install metrics-server.
+- type: MCQ
+  topic: Service mesh
+  difficulty: INTERMEDIATE
+  prompt: Which capability is typical of a service mesh?
+  options:
+  - Building images
+  - Mutual TLS, retries and traffic splitting between services
+  - Provisioning VPCs
+  - Writing Dockerfiles
+  correct: 1
+  explanation: Implemented by sidecar or node proxies.
+- type: MCQ
+  topic: SRE
+  difficulty: BEGINNER
+  prompt: During an incident, what should usually come first?
+  options:
+  - Finding the root cause
+  - Mitigating impact (e.g. roll back) to restore service
+  - Writing the postmortem
+  - Assigning blame
+  correct: 1
+  explanation: Restore service first, investigate after.
+- type: MCQ
+  topic: SRE
+  difficulty: BEGINNER
+  prompt: What is a blameless postmortem focused on?
+  options:
+  - Who made the mistake
+  - Systemic causes and concrete improvements
+  - Hiding the incident
+  - Punishment
+  correct: 1
+  explanation: Blame discourages honesty.
+- type: MCQ
+  topic: SRE
+  difficulty: BEGINNER
+  prompt: What is toil?
+  options:
+  - Creative engineering work
+  - Manual, repetitive operational work that could be automated
+  - Writing tests
+  - Code review
+  correct: 1
+  explanation: SRE teams work to reduce it.
+- type: MCQ
+  topic: Chaos
+  difficulty: INTERMEDIATE
+  prompt: What is chaos engineering?
+  options:
+  - Deploying without tests
+  - Deliberately injecting controlled failures to verify resilience
+  - Random code changes
+  - Deleting backups
+  correct: 1
+  explanation: Find weaknesses before real outages do.
+- type: MCQ
+  topic: FinOps
+  difficulty: BEGINNER
+  prompt: Which practice helps attribute cloud costs to teams?
+  options:
+  - Consistent resource tagging
+  - Using the root account
+  - Disabling billing alerts
+  - Larger instances
+  correct: 0
+  explanation: Tags enable cost allocation reports.
+- type: MCQ
+  topic: Kustomize
+  difficulty: INTERMEDIATE
+  prompt: How does Kustomize differ from Helm?
+  options:
+  - It is a monitoring tool
+  - It patches plain YAML with overlays instead of using templates
+  - It only works on AWS
+  - It replaces kubectl
+  correct: 1
+  explanation: Both manage environment differences.

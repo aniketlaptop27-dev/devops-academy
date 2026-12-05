@@ -1,0 +1,54 @@
+category: NETWORKING
+exercises:
+- slug: net-my-address
+  title: Find your IP address and route
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Inspect this machine's network configuration.
+  description: Show this machine's network interfaces and addresses, then show its routing table. What is the default gateway?
+  hint: ip a for addresses, ip route for routes.
+  expectedCommand: |-
+    ip a
+    ip route
+  validation:
+  - type: outputContains
+    text: 10.0.2.15
+  - type: outputContains
+    text: default via 10.0.2.2
+  explanation: '`ip a` lists interfaces (`lo` is loopback, `eth0` the network card). The `default via` route is the gateway used for everything outside the local network.'
+- slug: net-dns
+  title: Resolve a domain name
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Use DNS tools to find an IP address.
+  description: Find the IP address of `github.com` with `dig` (or `nslookup`), then check that the host responds with `ping`.
+  hint: dig github.com, then ping github.com.
+  expectedCommand: |-
+    dig github.com
+    ping github.com
+  validation:
+  - type: commandUsed
+    pattern: ^(dig|nslookup) github\.com
+    label: Resolved github.com
+  - type: outputContains
+    text: 140.82.121.4
+  - type: commandUsed
+    pattern: '^ping '
+    label: Pinged the host
+  explanation: DNS turns names into addresses. When something "can't connect", checking name resolution is the first layer to rule out.
+- slug: net-http
+  title: Check a web server
+  kind: terminal
+  difficulty: INTERMEDIATE
+  objective: Find what is listening and test it with curl.
+  description: List the listening ports on this machine, then fetch only the HTTP headers from the local web server at `http://localhost`.
+  hint: ss -tuln lists listening ports; curl -I fetches headers.
+  expectedCommand: |-
+    ss -tuln
+    curl -I http://localhost
+  validation:
+  - type: outputContains
+    text: 0.0.0.0:80
+  - type: outputContains
+    text: HTTP/1.1 200 OK
+  explanation: Seeing `0.0.0.0:80` in `ss` proves something listens on port 80 on all interfaces. `curl -I` confirms it answers — the core of most connectivity debugging.

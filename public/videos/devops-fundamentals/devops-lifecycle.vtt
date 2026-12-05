@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:07.205
+In this video, we'll walk around the DevOps lifecycle, the loop every change goes through, and see where automation fits.
+
+2
+00:00:07.655 --> 00:00:11.047
+The lifecycle is usually drawn as an infinity symbol.
+
+3
+00:00:11.397 --> 00:00:18.223
+Work is planned in small pieces, written on a branch in Git, built into an artifact, and tested automatically.
+
+4
+00:00:18.573 --> 00:00:24.269
+A tested artifact gets a version number and is deployed, first to staging and then to production.
+
+5
+00:00:24.619 --> 00:00:26.696
+Then we keep it running and watch it.
+
+6
+00:00:26.696 --> 00:00:30.849
+What we learn from monitoring feeds the next plan, so the loop never ends.
+
+7
+00:00:31.299 --> 00:00:33.411
+You'll hear three closely related terms.
+
+8
+00:00:33.761 --> 00:00:39.798
+Continuous integration means every push is built and tested automatically, so problems show up in minutes.
+
+9
+00:00:40.148 --> 00:00:45.972
+Continuous delivery means every passing build is ready to release, usually with one approval click.
+
+10
+00:00:46.322 --> 00:00:52.359
+Continuous deployment goes one step further: every passing build goes to production automatically.
+
+11
+00:00:52.809 --> 00:00:55.360
+Here's the shape of a typical pipeline.
+
+12
+00:00:55.360 --> 00:00:59.806
+A push triggers continuous integration, which produces one artifact.
+
+13
+00:00:59.806 --> 00:01:04.056
+That same artifact is deployed to staging and then to production.
+
+14
+00:01:04.056 --> 00:01:09.876
+Building once and deploying many times means what you tested is exactly what you release.
+
+15
+00:01:10.326 --> 00:01:14.145
+A developer fixes a typo on the checkout page and pushes a branch.
+
+16
+00:01:14.495 --> 00:01:19.252
+Continuous integration builds the app and runs all the tests in about six minutes.
+
+17
+00:01:19.602 --> 00:01:26.740
+A teammate approves, the pipeline deploys to staging and production, and dashboards confirm error rates stay flat.
+
+18
+00:01:26.740 --> 00:01:29.245
+About thirty minutes from idea to users.
+
+19
+00:01:29.695 --> 00:01:39.000
+To recap: changes flow through eight stages in a loop, pipelines automate most of it, and the same artifact moves from staging to production.
+
+20
+00:01:39.000 --> 00:01:40.980
+Next, we'll map out the tools.
+

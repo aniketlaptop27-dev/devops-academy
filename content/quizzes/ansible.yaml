@@ -1,0 +1,165 @@
+course: ansible
+questions:
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: How does Ansible connect to Linux servers?
+  options:
+  - Through an agent installed on each server
+  - Over SSH, agentless
+  - Through a VPN only
+  - Via email
+  correct: 1
+  explanation: Ansible only needs SSH and Python on managed hosts.
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: How does Ansible's role typically differ from Terraform's?
+  options:
+  - They are identical
+  - Terraform provisions infrastructure; Ansible configures software on servers
+  - Ansible only works in AWS
+  - Terraform runs playbooks
+  correct: 1
+  explanation: Many teams use both together.
+- type: MCQ
+  topic: Inventory
+  difficulty: BEGINNER
+  prompt: What is an inventory?
+  options:
+  - A list of packages
+  - The list of hosts (and groups) Ansible manages
+  - A playbook
+  - A log file
+  correct: 1
+  explanation: Inventories can be INI or YAML, static or dynamic.
+- type: COMMAND
+  topic: Ad-hoc
+  difficulty: BEGINNER
+  prompt: Check connectivity to all hosts in `inventory.ini` with the ping module.
+  accepted:
+  - ansible all -i inventory.ini -m ping
+  - ansible -i inventory.ini all -m ping
+  explanation: It checks SSH and Python and replies pong.
+- type: TRUE_FALSE
+  topic: Ad-hoc
+  difficulty: INTERMEDIATE
+  prompt: Ansible's ping module sends ICMP packets like the Linux ping command.
+  correct: 1
+  explanation: It logs in over SSH and runs a tiny module.
+- type: MCQ
+  topic: Idempotency
+  difficulty: BEGINNER
+  prompt: You run a playbook twice without changes. What should the second run show?
+  options:
+  - changed for every task
+  - changed=0 — tasks report ok
+  - failed
+  - unreachable
+  correct: 1
+  explanation: Idempotent modules only act when needed.
+- type: CONFIG
+  topic: Playbooks
+  difficulty: INTERMEDIATE
+  prompt: 'What does `become: true` do in this play?'
+  code: |-
+    - hosts: web
+      become: true
+      tasks:
+        - ansible.builtin.apt:
+            name: nginx
+            state: present
+  language: yaml
+  options:
+  - Runs tasks with privilege escalation (sudo)
+  - Makes the host a controller
+  - Skips the play
+  - Installs Python
+  correct: 0
+  explanation: Installing packages requires root.
+- type: MCQ
+  topic: Handlers
+  difficulty: BEGINNER
+  prompt: When does a handler run?
+  options:
+  - Always, at the start
+  - Only when notified by a task that changed something
+  - Only on failure
+  - Never
+  correct: 1
+  explanation: Handlers avoid unnecessary restarts.
+- type: MCQ
+  topic: Templates
+  difficulty: BEGINNER
+  prompt: Which templating language does Ansible use?
+  options:
+  - Go templates
+  - Jinja2
+  - Mustache
+  - ERB
+  correct: 1
+  explanation: Jinja2 renders variables like {{ site_title }}.
+- type: COMMAND
+  topic: Running
+  difficulty: INTERMEDIATE
+  prompt: Run `site.yml` against `inventory.ini` as a dry run that shows diffs.
+  accepted:
+  - ansible-playbook -i inventory.ini site.yml --check --diff
+  - ansible-playbook site.yml -i inventory.ini --check --diff
+  - ansible-playbook -i inventory.ini site.yml --diff --check
+  explanation: --check predicts changes; --diff shows file differences.
+- type: MCQ
+  topic: Variables
+  difficulty: INTERMEDIATE
+  prompt: Where would you put variables that apply to every host in the `web` group?
+  options:
+  - host_vars/web.yml
+  - group_vars/web.yml
+  - web.cfg
+  - roles/web.txt
+  correct: 1
+  explanation: group_vars/<group> applies to all hosts in that group.
+- type: MCQ
+  topic: Roles
+  difficulty: BEGINNER
+  prompt: What is a role?
+  options:
+  - A user permission
+  - A standard folder structure bundling tasks, handlers, templates and defaults for reuse
+  - An inventory group
+  - A cloud IAM role
+  correct: 1
+  explanation: Roles make automation reusable.
+- type: MCQ
+  topic: Secrets
+  difficulty: BEGINNER
+  prompt: How do you keep passwords used by playbooks safe in Git?
+  options:
+  - Base64 encode them
+  - Ansible Vault
+  - Put them in comments
+  - Use a public gist
+  correct: 1
+  explanation: Vault encrypts variable files.
+- type: SCENARIO
+  topic: Troubleshooting
+  difficulty: INTERMEDIATE
+  prompt: PLAY RECAP shows `unreachable=1` for web2. What is the most likely issue?
+  options:
+  - A task syntax error
+  - SSH connection problems (host down, wrong IP/user/key, firewall)
+  - Too many handlers
+  - Jinja2 error
+  correct: 1
+  explanation: Unreachable means Ansible could not log in.
+- type: MCQ
+  topic: Facts
+  difficulty: BEGINNER
+  prompt: What are Ansible facts?
+  options:
+  - Comments in playbooks
+  - Information gathered from hosts, like OS and memory
+  - Vault passwords
+  - Inventory groups
+  correct: 1
+  explanation: Facts can drive conditions with when:.

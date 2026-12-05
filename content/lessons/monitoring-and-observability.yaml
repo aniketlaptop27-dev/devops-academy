@@ -1,0 +1,204 @@
+course: monitoring-and-observability
+modules:
+  - slug: observability-basics
+    title: Observability basics
+    lessons:
+      - slug: metrics-logs-traces
+        title: Metrics, logs and traces
+        minutes: 20
+        summary: The three signals, the golden signals, and what to alert on.
+        terms:
+          - term: Metric
+            definition: A number measured over time, such as requests per second or CPU usage.
+          - term: Log
+            definition: A timestamped record of an event, ideally structured (JSON) so it can be searched.
+          - term: Trace
+            definition: The path of one request through several services, with timing for each step.
+          - term: SLO
+            definition: Service level objective — a target such as "99.9% of requests succeed over 30 days".
+        resources:
+          - title: Google SRE book — Monitoring distributed systems
+            url: https://sre.google/sre-book/monitoring-distributed-systems/
+          - title: OpenTelemetry documentation
+            url: https://opentelemetry.io/docs/
+        content: |
+          ## Monitoring vs observability
+
+          **Monitoring** answers known questions: "is CPU above 90%?" **Observability** is having enough data to answer questions you didn't know you'd need to ask: "why are checkout requests from one region slow since 14:05?"
+
+          ## The three signals
+
+          | Signal | Answers | Tools |
+          | --- | --- | --- |
+          | Metrics | *Is* something wrong? How much? | Prometheus, CloudWatch |
+          | Logs | *What* happened, in detail? | Loki, Elasticsearch, CloudWatch Logs |
+          | Traces | *Where* in the chain is it slow or failing? | Jaeger, Tempo, OpenTelemetry |
+
+          ## The four golden signals
+
+          From Google's SRE practice — monitor these for every user-facing service:
+
+          1. **Latency** — how long requests take (watch percentiles like p95/p99, not just the average).
+          2. **Traffic** — requests per second.
+          3. **Errors** — rate of failed requests (5xx).
+          4. **Saturation** — how full the system is: CPU, memory, disk, queue length.
+
+          ## Alert on symptoms, not causes
+
+          Bad alert: "CPU above 80%" — CPU can be high while users are perfectly happy.
+
+          Good alert: "more than 2% of requests failing for 5 minutes" or "p95 latency above 1 s for 10 minutes" — users are affected.
+
+          Every alert should be **actionable** and link to a **runbook** explaining what to check. Alerts that fire constantly get ignored — that's called alert fatigue.
+
+          ## SLIs, SLOs and error budgets
+
+          - **SLI** (indicator): the measurement, e.g. the percentage of successful requests.
+          - **SLO** (objective): the target, e.g. 99.9% over 30 days.
+          - **Error budget**: the allowed failure — 0.1% of requests, about 43 minutes of full downtime per month. If you've spent it, slow down risky releases.
+      - slug: prometheus
+        title: Prometheus and PromQL
+        minutes: 30
+        summary: How Prometheus scrapes metrics, and how to query them.
+        terms:
+          - term: Scrape
+            definition: Prometheus periodically fetching metrics over HTTP from a /metrics endpoint.
+          - term: Exporter
+            definition: A program that exposes metrics for something that doesn't natively, e.g. node_exporter for Linux hosts.
+          - term: PromQL
+            definition: Prometheus's query language for selecting and aggregating time series.
+          - term: Counter / gauge
+            definition: A counter only increases (total requests); a gauge goes up and down (memory in use).
+        resources:
+          - title: Prometheus — Overview
+            url: https://prometheus.io/docs/introduction/overview/
+          - title: Prometheus — Querying basics
+            url: https://prometheus.io/docs/prometheus/latest/querying/basics/
+          - title: Prometheus — Alerting rules
+            url: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+        content: |
+          ## Pull-based collection
+
+          ```mermaid
+          flowchart LR
+            P[Prometheus] -->|scrape /metrics every 15s| A[app]
+            P -->|scrape| N[node_exporter]
+            P --> TSDB[(time-series DB)]
+            P -->|alerts| AM[Alertmanager] --> Slack[Slack / email]
+            G[Grafana] -->|PromQL| P
+          ```
+
+          An endpoint looks like:
+
+          ```text
+          # HELP http_requests_total Total HTTP requests
+          # TYPE http_requests_total counter
+          http_requests_total{method="GET",status="200"} 10432
+          http_requests_total{method="GET",status="500"} 17
+          ```
+
+          ## Configuration
+
+          `prometheus.yml`:
+
+          ```yaml
+          global:
+            scrape_interval: 15s
+          scrape_configs:
+            - job_name: node
+              static_configs:
+                - targets: ["node-exporter:9100"]
+            - job_name: app
+              static_configs:
+                - targets: ["app:8000"]
+          ```
+
+          Open `http://localhost:9090/targets` — every target should be **UP**.
+
+          ## PromQL essentials
+
+          ```promql
+          up                                              # 1 if a target is reachable
+          rate(http_requests_total[5m])                   # requests per second
+          sum by (status) (rate(http_requests_total[5m])) # per status code
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(http_requests_total[5m]))          # error ratio
+          100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)   # CPU %
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))  # p95 latency
+          ```
+
+          Always wrap counters in `rate()` — the raw total only ever grows.
+
+          ## An alerting rule
+
+          ```yaml
+          groups:
+            - name: app
+              rules:
+                - alert: HighErrorRate
+                  expr: |
+                    sum(rate(http_requests_total{status=~"5.."}[5m]))
+                      / sum(rate(http_requests_total[5m])) > 0.02
+                  for: 5m
+                  labels:
+                    severity: page
+                  annotations:
+                    summary: "More than 2% of requests are failing"
+          ```
+
+          `for: 5m` avoids paging on a single blip. Alertmanager handles routing, grouping and silencing.
+      - slug: grafana
+        title: Grafana dashboards and alerts
+        minutes: 25
+        summary: Turn metrics into dashboards people actually use.
+        terms:
+          - term: Data source
+            definition: A connection from Grafana to a backend such as Prometheus or Loki.
+          - term: Panel
+            definition: One visualisation on a dashboard, driven by a query.
+          - term: Dashboard variable
+            definition: A drop-down (e.g. instance or namespace) that filters every panel at once.
+        resources:
+          - title: Grafana documentation
+            url: https://grafana.com/docs/grafana/latest/
+          - title: Grafana — Alerting
+            url: https://grafana.com/docs/grafana/latest/alerting/
+        content: |
+          ## Running Grafana locally
+
+          ```yaml
+          # compose.yaml (excerpt)
+          services:
+            grafana:
+              image: grafana/grafana:11.2.0
+              ports: ["3000:3000"]
+          ```
+
+          Open `http://localhost:3000`, sign in (first login asks you to change the default password), then **Connections → Data sources → Prometheus** with URL `http://prometheus:9090`.
+
+          ## Designing a useful dashboard
+
+          Put the golden signals at the top, one row per service:
+
+          | Panel | Query idea | Visualisation |
+          | --- | --- | --- |
+          | Requests/s | `sum(rate(http_requests_total[5m]))` | time series |
+          | Error % | 5xx ratio × 100 | stat with thresholds (green < 1, red > 2) |
+          | p95 latency | `histogram_quantile(0.95, …)` | time series |
+          | CPU / memory | node_exporter metrics | gauge |
+
+          Tips:
+
+          - Use **variables** (`$instance`, `$namespace`) instead of copying dashboards.
+          - Show units (seconds, %, req/s) and sensible thresholds.
+          - A dashboard should answer "is everything OK?" in five seconds.
+          - Import community dashboards (e.g. Node Exporter Full) as a starting point, then trim them.
+          - Store dashboards as JSON in Git or provision them from files so they're reproducible.
+
+          ## Grafana alerting
+
+          Grafana can evaluate queries and send notifications to email, Slack, PagerDuty and more. Teams typically use **either** Prometheus Alertmanager **or** Grafana alerting as the main path — pick one to avoid duplicate pages.
+
+          ## Logs next to metrics
+
+          Add **Loki** as a data source and you can jump from a spike on a graph to the logs from the same minute — a huge time-saver in incidents.

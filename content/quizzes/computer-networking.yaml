@@ -1,0 +1,165 @@
+course: computer-networking
+questions:
+- type: MCQ
+  topic: IP
+  difficulty: BEGINNER
+  prompt: Which of these is a private IPv4 address?
+  options:
+  - 8.8.8.8
+  - 10.0.1.25
+  - 142.250.183.14
+  - 1.1.1.1
+  correct: 1
+  explanation: 10.0.0.0/8 is a private range.
+- type: MCQ
+  topic: IP
+  difficulty: BEGINNER
+  prompt: What does 127.0.0.1 refer to?
+  options:
+  - The router
+  - The local machine (localhost)
+  - Google DNS
+  - The default gateway
+  correct: 1
+  explanation: 127.0.0.1 is the loopback address.
+- type: MCQ
+  topic: CIDR
+  difficulty: INTERMEDIATE
+  prompt: How many addresses are in a /24 network?
+  options:
+  - '16'
+  - '256'
+  - '1024'
+  - 65,536
+  correct: 1
+  explanation: 32 − 24 = 8 host bits → 2⁸ = 256.
+- type: FILL_BLANK
+  topic: Ports
+  difficulty: BEGINNER
+  prompt: HTTPS uses TCP port ____ by default.
+  accepted:
+  - '443'
+  explanation: HTTP is 80, HTTPS is 443.
+- type: FILL_BLANK
+  topic: Ports
+  difficulty: BEGINNER
+  prompt: SSH listens on TCP port ____ by default.
+  accepted:
+  - '22'
+  explanation: SSH defaults to port 22.
+- type: MCQ
+  topic: Protocols
+  difficulty: BEGINNER
+  prompt: Which protocol is connection-based and guarantees ordered delivery?
+  options:
+  - UDP
+  - TCP
+  - ICMP
+  - ARP
+  correct: 1
+  explanation: TCP is reliable and ordered; UDP is not.
+- type: MCQ
+  topic: DNS
+  difficulty: BEGINNER
+  prompt: What does DNS do?
+  options:
+  - Encrypts traffic
+  - Translates names like github.com into IP addresses
+  - Assigns IP addresses to laptops
+  - Blocks malicious traffic
+  correct: 1
+  explanation: DNS is the internet's phone book.
+- type: MCQ
+  topic: DNS
+  difficulty: BEGINNER
+  prompt: Which DNS record type maps a name to an IPv4 address?
+  options:
+  - CNAME
+  - MX
+  - A
+  - TXT
+  correct: 2
+  explanation: A records map to IPv4; AAAA to IPv6.
+- type: TRUE_FALSE
+  topic: DNS
+  difficulty: BEGINNER
+  prompt: After changing a DNS record, some users may still see the old value until the TTL expires.
+  correct: 0
+  explanation: Resolvers cache records for the TTL.
+- type: MCQ
+  topic: HTTP
+  difficulty: BEGINNER
+  prompt: What does an HTTP 404 status mean?
+  options:
+  - Server error
+  - Not found
+  - Unauthorized
+  - Redirect
+  correct: 1
+  explanation: 4xx are client errors; 404 means the resource does not exist.
+- type: SCENARIO
+  topic: HTTP
+  difficulty: INTERMEDIATE
+  prompt: Users see "502 Bad Gateway" from your load balancer. What is the most likely cause?
+  options:
+  - The user's browser is outdated
+  - The app behind the proxy/load balancer is down or not responding
+  - DNS is misconfigured
+  - The certificate is valid
+  correct: 1
+  explanation: 502 means the proxy could not get a valid response from the upstream app.
+- type: COMMAND
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: Show only the HTTP response headers for https://example.com using curl.
+  accepted:
+  - curl -I https://example.com
+  - curl --head https://example.com
+  - curl -sI https://example.com
+  explanation: '`curl -I` sends a HEAD request and prints headers.'
+- type: COMMAND
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: List the TCP and UDP ports this Linux machine is listening on (numeric).
+  accepted:
+  - ss -tuln
+  - ss -tulpn
+  - sudo ss -tulpn
+  - netstat -tuln
+  explanation: '`ss -tuln` shows listening sockets.'
+- type: SCENARIO
+  topic: Troubleshooting
+  difficulty: INTERMEDIATE
+  prompt: '`curl` from your laptop to a cloud server times out, but `curl localhost` on the server works. What should you check first?'
+  options:
+  - The app code
+  - The firewall / cloud security group rules
+  - DNS TTL
+  - Your browser cache
+  correct: 1
+  explanation: Timeouts with a working local response point to traffic being dropped on the way in.
+- type: MCQ
+  topic: Troubleshooting
+  difficulty: INTERMEDIATE
+  prompt: What does "Connection refused" usually mean?
+  options:
+  - The packet was dropped by a firewall
+  - The machine was reached but nothing is listening on that port
+  - DNS failed
+  - The certificate expired
+  correct: 1
+  explanation: Refused = active rejection from the host; timeout = dropped packets.
+- type: MULTI_SELECT
+  topic: Security
+  difficulty: INTERMEDIATE
+  prompt: Which ports should normally NOT be open to 0.0.0.0/0? (choose all that apply)
+  options:
+  - 5432 (PostgreSQL)
+  - 443 (HTTPS) on a public web server
+  - 22 (SSH)
+  - 3306 (MySQL)
+  correct:
+  - 0
+  - 2
+  - 3
+  explanation: Databases and SSH should be restricted to specific sources.

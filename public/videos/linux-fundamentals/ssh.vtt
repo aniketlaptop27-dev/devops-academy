@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.564
+S S H, the secure shell, is how you log in to almost every server.
+
+2
+00:00:04.564 --> 00:00:11.557
+In this video, you'll connect with keys instead of passwords, copy files, and avoid the most common errors.
+
+3
+00:00:12.007 --> 00:00:13.647
+Generate a key pair once.
+
+4
+00:00:13.647 --> 00:00:19.290
+You get a private key, which you never share, and a public key, which goes on servers.
+
+5
+00:00:19.290 --> 00:00:24.999
+S S H copy I D installs the public key, and from then on you log in without a password.
+
+6
+00:00:25.449 --> 00:00:29.310
+Your private key never leaves your machine and never goes into Git.
+
+7
+00:00:29.660 --> 00:00:34.396
+Its permissions must be six zero zero, or S S H refuses to use it.
+
+8
+00:00:34.746 --> 00:00:36.794
+The public key is safe to share.
+
+9
+00:00:36.794 --> 00:00:40.250
+You can also add it to GitHub to push code over S S H.
+
+10
+00:00:40.700 --> 00:00:45.466
+S C P copies files, and R sync efficiently syncs whole folders.
+
+11
+00:00:45.466 --> 00:00:51.367
+Add a host entry to your S S H config file, and you can simply type S S H lab.
+
+12
+00:00:51.817 --> 00:00:58.622
+Permission denied, public key, usually means the wrong user, the wrong key, or the key is missing on the server.
+
+13
+00:00:58.972 --> 00:01:04.540
+A timeout usually means a firewall or cloud security group is blocking port twenty two.
+
+14
+00:01:04.890 --> 00:01:09.361
+And a changed host key means the server was rebuilt, or something is wrong.
+
+15
+00:01:09.361 --> 00:01:10.970
+Verify before you trust it.
+
+16
+00:01:11.420 --> 00:01:18.765
+To recap: use key pairs, protect the private key, and use S C P, R sync and the config file to work quickly.
+
+17
+00:01:18.765 --> 00:01:24.817
+Before disabling password logins on a server, always test key login in a second terminal.
+

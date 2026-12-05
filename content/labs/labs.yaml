@@ -1,0 +1,826 @@
+labs:
+- number: 1
+  slug: devops-workstation
+  course: devops-fundamentals
+  title: Set up a DevOps workstation
+  difficulty: BEGINNER
+  tools:
+  - WSL / Linux / macOS
+  - Git
+  - VS Code
+  objective: Prepare a Linux terminal, Git and an editor so you can do every lab and project in the academy.
+  theory: |
+    A consistent workstation saves hours later. On Windows, WSL gives you a real Ubuntu shell; on macOS and Linux you already have one. You will install Git, configure your identity and verify everything works.
+  prerequisites:
+  - A computer with admin rights
+  - About 30 minutes
+  steps:
+  - title: Get a Linux shell
+    instruction: 'Windows: open PowerShell **as Administrator** and install WSL, then restart and open Ubuntu from the Start menu. macOS/Linux: open your Terminal.'
+    commands:
+    - wsl --install
+    hint: If virtualisation is disabled, enable it in your BIOS/UEFI settings.
+  - title: Install Git and basic tools
+    instruction: Inside Ubuntu (or Linux) install Git and curl. On macOS install Git with Homebrew or the Xcode command-line tools.
+    commands:
+    - sudo apt update
+    - sudo apt install -y git curl
+  - title: Configure Git
+    instruction: Set your name, email and default branch.
+    commands:
+    - git config --global user.name "Your Name"
+    - git config --global user.email "you@example.com"
+    - git config --global init.defaultBranch main
+    - git config --list
+  - title: Verify
+    instruction: Check the versions of your tools.
+    commands:
+    - git --version
+    - curl --version | head -1
+    - uname -a
+    expectedOutput: |-
+      git version 2.x
+      curl 8.x ...
+      Linux ...
+  commonErrors:
+  - error: 'WslRegisterDistribution failed with error: 0x80370102'
+    cause: Virtualisation is disabled.
+    fix: Enable virtualisation (VT-x / AMD-V) in BIOS and the "Virtual Machine Platform" Windows feature.
+  - error: 'sudo: unable to resolve host'
+    cause: Hostname not in /etc/hosts.
+    fix: Add the hostname to /etc/hosts or ignore — it is harmless.
+  troubleshooting: |
+    If a command is "not found", close and reopen the terminal so PATH updates. On WSL, keep projects inside the Linux filesystem (`~/projects`) rather than `/mnt/c` for much better performance.
+  submission: |
+    Add a note in **Notes & Bookmarks** with the output of `git --version` and `uname -a`.
+  checklist:
+  - Linux shell available
+  - Git installed and configured
+  - Versions verified
+- number: 2
+  slug: linux-server-basics
+  course: linux-fundamentals
+  title: Administer a Linux server
+  difficulty: BEGINNER
+  tools:
+  - Ubuntu
+  - systemd
+  - nginx
+  - SSH
+  objective: Install a web server, manage it with systemd, read its logs and secure SSH access.
+  theory: |
+    Most DevOps incidents start with the same questions: is the service running, what do the logs say, and is the machine out of resources? This lab practises that routine on a real system.
+  prerequisites:
+  - Lab 1 complete
+  - An Ubuntu machine (WSL works for most steps; a VM or cloud instance for SSH hardening)
+  steps:
+  - title: Install nginx
+    instruction: Install and check the service.
+    commands:
+    - sudo apt update && sudo apt install -y nginx
+    - systemctl status nginx --no-pager
+    - curl -I http://localhost
+    expectedOutput: |-
+      Active: active (running)
+      HTTP/1.1 200 OK
+  - title: Break and fix it
+    instruction: Stop the service, see the error, read the logs, start it again.
+    commands:
+    - sudo systemctl stop nginx
+    - curl -I http://localhost
+    - journalctl -u nginx -n 10 --no-pager
+    - sudo systemctl start nginx
+    expectedOutput: 'curl: (7) Failed to connect to localhost port 80: Connection refused'
+    hint: On WSL without systemd, use `sudo service nginx stop|start` instead.
+  - title: Inspect resources
+    instruction: Check disk, memory and listening ports.
+    commands:
+    - df -h
+    - free -h
+    - ss -tuln
+  - title: Create a deploy user
+    instruction: Create a user with a home directory and give it ownership of the web root.
+    commands:
+    - sudo adduser --disabled-password --gecos "" deploy
+    - sudo chown -R deploy:deploy /var/www/html
+    - ls -ld /var/www/html
+  - title: Use SSH keys
+    instruction: Generate a key pair and (on a VM/server) copy it across, then disable password login after testing key login in a second terminal.
+    commands:
+    - ssh-keygen -t ed25519 -C "lab2"
+    - ssh-copy-id deploy@<server-ip>
+    - sudo sed -i "s/^#\?PasswordAuthentication.*/PasswordAuthentication no/" /etc/ssh/sshd_config
+    - sudo systemctl restart ssh
+    hint: Always confirm key login works before restarting SSH with passwords disabled.
+  commonErrors:
+  - error: Job for nginx.service failed
+    cause: Configuration error or port 80 already in use.
+    fix: Run `sudo nginx -t` to test config and `sudo ss -tulpn | grep :80` to find the conflict.
+  - error: Permission denied (publickey)
+    cause: Wrong user, key not in authorized_keys, or bad permissions on ~/.ssh.
+    fix: Use `ssh -v`, check `~/.ssh` is 700 and `authorized_keys` is 600.
+  troubleshooting: |
+    Follow the routine: `systemctl status` → `journalctl -u` → `df -h`/`free -h` → `ss -tuln` → `curl localhost`.
+  submission: |
+    Save the output of `systemctl status nginx` and `ss -tuln` in a note, and write two sentences on what each told you.
+  checklist:
+  - nginx installed and serving
+  - Stopped, diagnosed and restarted the service
+  - Checked resources and ports
+  - Created a user and used SSH keys
+- number: 3
+  slug: network-troubleshooting
+  course: computer-networking
+  title: Trace and debug a web request
+  difficulty: BEGINNER
+  tools:
+  - dig
+  - curl
+  - ss
+  - ufw
+  objective: Follow a request from name to response and debug a blocked port.
+  theory: |
+    Networking problems are solved layer by layer: DNS, reachability, port, service, application. You will practise each layer with real tools.
+  prerequisites:
+  - Lab 2 complete (nginx installed)
+  steps:
+  - title: Resolve names
+    instruction: Look up records for a public domain.
+    commands:
+    - dig example.com +short
+    - dig example.com MX +short
+    - cat /etc/hosts
+  - title: Read an HTTP conversation
+    instruction: Use verbose curl and note the TLS handshake, request and response.
+    commands:
+    - curl -v https://example.com -o /dev/null
+  - title: Find listening services
+    instruction: Check what listens locally and on which interface.
+    commands:
+    - sudo ss -tulpn
+  - title: Block and unblock with a firewall
+    instruction: On a VM (not WSL), enable UFW allowing SSH, block HTTP, test, then allow it.
+    commands:
+    - sudo ufw allow 22/tcp
+    - sudo ufw enable
+    - curl -I --max-time 5 http://<vm-ip>
+    - sudo ufw allow 80/tcp
+    - curl -I http://<vm-ip>
+    hint: Test from another machine — local requests may bypass the firewall rules.
+  commonErrors:
+  - error: Could not resolve host
+    cause: DNS failure or typo.
+    fix: Check the spelling, `/etc/resolv.conf` and try `dig @1.1.1.1 name`.
+  - error: Connection timed out
+    cause: Firewall or security group dropping packets.
+    fix: Check `ufw status` and cloud security groups.
+  troubleshooting: |
+    Write down at which layer each test succeeded or failed — it tells you exactly where to look.
+  submission: |
+    Create a note with your layer-by-layer checklist and the commands you used for each layer.
+  checklist:
+  - Resolved DNS records
+  - Read a verbose curl output
+  - Identified listening ports
+  - Blocked and unblocked a port with a firewall
+- number: 4
+  slug: git-team-workflow
+  course: git-and-github
+  title: Team workflow on GitHub
+  difficulty: BEGINNER
+  tools:
+  - Git
+  - GitHub
+  objective: Practise branches, pull requests, a merge conflict and branch protection on a real repository.
+  theory: |
+    Teams protect `main` and merge through reviewed pull requests. Conflicts are normal; resolving them calmly is a core skill.
+  prerequisites:
+  - A GitHub account with an SSH key added
+  steps:
+  - title: Create and clone
+    instruction: Create a repository `git-lab` on GitHub with a README, then clone it.
+    commands:
+    - git clone git@github.com:<you>/git-lab.git
+    - cd git-lab
+  - title: Feature branch and PR
+    instruction: Create a branch, commit, push and open a pull request on GitHub.
+    commands:
+    - git switch -c feature/about
+    - echo "About this project" > ABOUT.md
+    - git add . && git commit -m "Add ABOUT"
+    - git push -u origin feature/about
+  - title: Create a conflict
+    instruction: Edit the same README line on two branches and merge both.
+    commands:
+    - git switch main && git pull
+    - git switch -c change-a && sed -i "1s/.*/# Git Lab A/" README.md && git commit -am "Title A"
+    - git switch main && git switch -c change-b && sed -i "1s/.*/# Git Lab B/" README.md && git commit -am "Title B"
+    - git switch main && git merge change-a && git merge change-b
+    expectedOutput: 'CONFLICT (content): Merge conflict in README.md'
+  - title: Resolve it
+    instruction: Edit README.md, keep the title you want, remove the markers, then finish the merge.
+    commands:
+    - git status
+    - git add README.md
+    - git commit
+    - git log --oneline --graph
+  - title: Protect main
+    instruction: 'On GitHub: Settings → Branches (or Rules) → add a rule for `main` requiring a pull request before merging.'
+    commands: []
+  commonErrors:
+  - error: 'rejected: fetch first'
+    cause: Remote has commits you do not have.
+    fix: '`git pull`, resolve conflicts, then push.'
+  - error: Permission denied (publickey)
+    cause: SSH key not added to GitHub.
+    fix: Add `~/.ssh/id_ed25519.pub` in GitHub settings; test with `ssh -T git@github.com`.
+  troubleshooting: |
+    `git status` always explains the current state and suggests the next command. Read it before doing anything else.
+  submission: |
+    Paste your repository link into a note, along with a screenshot description of the merged PR and the conflict you resolved.
+  checklist:
+  - Opened and merged a PR
+  - Created and resolved a merge conflict
+  - Protected main
+- number: 5
+  slug: automation-scripts
+  course: python-and-bash-automation
+  title: Automate checks with Bash and Python
+  difficulty: INTERMEDIATE
+  tools:
+  - Bash
+  - Python
+  - cron
+  objective: Write a Bash health check and a Python URL checker, then schedule one with cron.
+  theory: |
+    Automation starts small: a script that checks something and exits non-zero when it is wrong can be run by cron, CI or Kubernetes.
+  prerequisites:
+  - Lab 2 complete
+  - Python 3.10+
+  steps:
+  - title: Bash disk check
+    instruction: Create `disk-check.sh` with `set -euo pipefail`, a threshold argument and an exit code.
+    commands:
+    - nano disk-check.sh
+    - chmod +x disk-check.sh
+    - ./disk-check.sh 90; echo "exit=$?"
+  - title: Lint it
+    instruction: Install and run ShellCheck; fix every warning.
+    commands:
+    - sudo apt install -y shellcheck
+    - shellcheck disk-check.sh
+  - title: Python URL checker
+    instruction: Create a virtual environment and write `check_urls.py` that checks URLs with a timeout and exits 1 if any fail.
+    commands:
+    - python3 -m venv .venv && source .venv/bin/activate
+    - pip install requests
+    - python check_urls.py https://example.com https://example.com/missing; echo "exit=$?"
+  - title: Schedule
+    instruction: Run the disk check every 10 minutes with cron and log the output.
+    commands:
+    - crontab -e
+    - '# */10 * * * * /home/<you>/disk-check.sh 90 >> /tmp/disk-check.log 2>&1'
+    - tail -f /tmp/disk-check.log
+    hint: Cron needs absolute paths.
+  commonErrors:
+  - error: '/usr/bin/env: ‘bash\r’: No such file or directory'
+    cause: Windows line endings.
+    fix: Run `sed -i "s/\r$//" script.sh` or set your editor to LF.
+  - error: 'ModuleNotFoundError: No module named requests'
+    cause: Virtual environment not activated.
+    fix: '`source .venv/bin/activate` then `pip install requests`.'
+  troubleshooting: |
+    Run scripts with `bash -x script.sh` to print each command as it executes.
+  submission: |
+    Commit both scripts to your `devops-30-days` repository with usage instructions in the README.
+  checklist:
+  - Bash script with exit codes
+  - ShellCheck clean
+  - Python checker with timeouts
+  - Cron job running
+- number: 6
+  slug: containerise-an-app
+  course: docker-and-containerization
+  title: Containerise and compose an app
+  difficulty: INTERMEDIATE
+  tools:
+  - Docker
+  - Docker Compose
+  objective: Build an image for a small web app, run it with Redis via Compose, and shrink the image.
+  theory: |
+    This lab ties together Dockerfiles, layer caching, non-root users, volumes, networks and Compose.
+  prerequisites:
+  - Docker installed (`docker run hello-world` works)
+  steps:
+  - title: Create the app
+    instruction: Create a Flask app that counts visits in Redis.
+    commands:
+    - mkdir compose-lab && cd compose-lab
+    - printf "flask==3.0.3\nredis==5.0.8\n" > requirements.txt
+    hint: 'app.py: connect with redis.Redis(host=os.environ.get("REDIS_HOST","localhost")) and INCR a key on each request.'
+  - title: Write the Dockerfile
+    instruction: Use python:3.12-slim, install requirements before copying code, run as a non-root user, expose 5000.
+    commands:
+    - docker build -t visits:1.0 .
+    - docker image ls visits
+  - title: Compose it
+    instruction: 'Write compose.yaml with `web` (build: .) and `redis` (image: redis:7) and a named volume for Redis data.'
+    commands:
+    - docker compose up -d --build
+    - curl http://localhost:5000
+    - curl http://localhost:5000
+    expectedOutput: |-
+      Visits: 1
+      Visits: 2
+  - title: Prove persistence
+    instruction: Recreate the stack and check the count continues.
+    commands:
+    - docker compose down
+    - docker compose up -d
+    - curl http://localhost:5000
+  - title: Clean up
+    instruction: Remove everything including volumes.
+    commands:
+    - docker compose down -v
+    - docker system df
+  commonErrors:
+  - error: ModuleNotFoundError inside the container
+    cause: requirements.txt not copied/installed before running.
+    fix: Check the COPY and RUN order and rebuild with --no-cache.
+  - error: 'redis.exceptions.ConnectionError: localhost:6379'
+    cause: App uses localhost instead of the service name.
+    fix: Set REDIS_HOST=redis in compose.yaml.
+  troubleshooting: |
+    `docker compose logs -f web` shows Python tracebacks; `docker compose exec web sh` lets you look inside.
+  submission: |
+    Commit the app, Dockerfile and compose.yaml, and record the final image size in your README.
+  checklist:
+  - Image built with good practices
+  - Two-service stack running
+  - Data persisted across restarts
+  - Everything cleaned up
+- number: 7
+  slug: github-actions-pipeline
+  course: ci-cd
+  title: Build a CI/CD pipeline with GitHub Actions
+  difficulty: INTERMEDIATE
+  tools:
+  - GitHub Actions
+  - Docker
+  - GHCR
+  objective: Create a pipeline that lints, tests, builds and publishes a container image, with a gated deployment job.
+  theory: |
+    A good pipeline fails fast, builds once, and only publishes from main. Environments add human approval before production.
+  prerequisites:
+  - Lab 6 app pushed to a GitHub repository
+  steps:
+  - title: Add tests
+    instruction: Add a pytest test for a pure function in your app.
+    commands:
+    - pip install pytest
+    - pytest -q
+  - title: CI workflow
+    instruction: Create `.github/workflows/ci.yml` with lint (ruff) and test jobs on push and pull_request.
+    commands:
+    - git add .github && git commit -m "Add CI" && git push
+  - title: Publish the image
+    instruction: 'Add an `image` job (needs: test, only on main) that logs in to GHCR with GITHUB_TOKEN and pushes `ghcr.io/<you>/<repo>:${{ github.sha }}`. Grant `packages: write`.'
+    commands: []
+  - title: Gate deployment
+    instruction: Create a `production` environment with yourself as required reviewer, and a `deploy` job using it that echoes the image tag.
+    commands: []
+  - title: Protect main
+    instruction: Require the test job to pass before merging.
+    commands: []
+  commonErrors:
+  - error: 'denied: installation not allowed to Write organization package'
+    cause: 'Missing `packages: write` permission.'
+    fix: 'Add `permissions: packages: write` to the workflow or job.'
+  - error: Invalid workflow file
+    cause: YAML indentation or a wrong key.
+    fix: Check the line GitHub reports; validate YAML locally.
+  troubleshooting: |
+    Use `workflow_dispatch:` to re-run manually, and expand failed steps in the Actions tab for full logs.
+  submission: |
+    Link your repository and a successful run in a note.
+  checklist:
+  - Lint and test jobs
+  - Image pushed to GHCR
+  - Approval-gated deploy job
+  - Required status check on main
+- number: 8
+  slug: aws-web-server
+  course: cloud-and-aws
+  title: Launch a secure web server on AWS
+  difficulty: INTERMEDIATE
+  tools:
+  - AWS CLI
+  - EC2
+  - IAM
+  - S3
+  objective: Launch an EC2 instance with nginx via user data, give it an IAM role to read from S3, then clean everything up.
+  theory: |
+    Roles instead of keys, security groups instead of open ports, and tags plus clean-up instead of surprise bills.
+  prerequisites:
+  - AWS practice account with MFA and a budget alert
+  - AWS CLI configured
+  steps:
+  - title: Check your identity
+    instruction: Make sure the CLI uses your practice account.
+    commands:
+    - aws sts get-caller-identity
+  - title: Security group
+    instruction: Allow HTTP from anywhere and SSH from your IP only.
+    commands:
+    - aws ec2 create-security-group --group-name lab8-web --description "lab8"
+    - aws ec2 authorize-security-group-ingress --group-name lab8-web --protocol tcp --port 80 --cidr 0.0.0.0/0
+    - aws ec2 authorize-security-group-ingress --group-name lab8-web --protocol tcp --port 22 --cidr $(curl -s https://checkip.amazonaws.com)/32
+  - title: Launch with user data
+    instruction: Launch a t3.micro Ubuntu instance with user data installing nginx, tagged Project=devops-academy.
+    commands:
+    - aws ec2 run-instances --image-id <ubuntu-ami> --instance-type t3.micro --security-groups lab8-web --user-data file://install-nginx.sh --tag-specifications "ResourceType=instance,Tags=[{Key=Project,Value=devops-academy}]"
+    - curl -I http://<public-ip>
+  - title: S3 with a role
+    instruction: Create a bucket, upload a file, and attach an instance profile with a read-only S3 policy; read the file from the instance without any keys.
+    commands:
+    - aws s3 mb s3://lab8-<unique>
+    - aws s3 cp index.html s3://lab8-<unique>/
+  - title: Clean up
+    instruction: Terminate the instance, delete the bucket and security group.
+    commands:
+    - aws ec2 terminate-instances --instance-ids <id>
+    - aws s3 rb s3://lab8-<unique> --force
+    - aws ec2 delete-security-group --group-name lab8-web
+  commonErrors:
+  - error: UnauthorizedOperation
+    cause: Your IAM identity lacks permission.
+    fix: Check with get-caller-identity; use an admin identity in your practice account.
+  - error: 'curl: connection timed out'
+    cause: Security group missing port 80 or nginx still installing.
+    fix: Wait 1–2 minutes; check the security group inbound rules.
+  troubleshooting: |
+    Use the EC2 console "Get system log" to see user-data output if nginx never appears.
+  submission: |
+    Write a note listing every resource you created and confirming each one is deleted.
+  checklist:
+  - Instance served nginx
+  - Read S3 via an IAM role, no keys
+  - All resources deleted
+  - No unexpected charges in billing
+- number: 9
+  slug: terraform-infrastructure
+  course: terraform
+  title: Provision infrastructure with Terraform
+  difficulty: INTERMEDIATE
+  tools:
+  - Terraform
+  - AWS
+  objective: Recreate Lab 8 as code with variables, outputs, a module and remote state.
+  theory: |
+    The same infrastructure, now reviewable, repeatable and destroyable with one command.
+  prerequisites:
+  - Terraform installed
+  - Lab 8 understood
+  steps:
+  - title: Start local
+    instruction: Warm up with the local provider and practise the workflow.
+    commands:
+    - terraform init
+    - terraform plan
+    - terraform apply
+    - terraform destroy
+  - title: AWS resources
+    instruction: Write variables.tf, main.tf (security group + instance with user data) and outputs.tf (public_ip).
+    commands:
+    - terraform fmt && terraform validate
+    - terraform plan -out=tfplan
+    - terraform apply tfplan
+    - curl -I http://$(terraform output -raw public_ip)
+  - title: Refactor into a module
+    instruction: Move the instance and security group into modules/web-server and call it from the root.
+    commands:
+    - terraform init
+    - terraform plan
+    hint: Use `moved` blocks or expect Terraform to plan a replacement when addresses change.
+  - title: Remote state
+    instruction: Create an S3 bucket for state and add a backend "s3" block with encrypt and use_lockfile, then migrate.
+    commands:
+    - terraform init -migrate-state
+  - title: Destroy
+    instruction: Remove everything.
+    commands:
+    - terraform destroy
+  commonErrors:
+  - error: Error acquiring the state lock
+    cause: Another apply is running or crashed.
+    fix: Wait, or use `terraform force-unlock <id>` only if you are sure nothing else is running.
+  - error: InvalidAMIID.NotFound
+    cause: AMI ID is region-specific.
+    fix: Use a data source to look up the AMI in your region.
+  troubleshooting: |
+    `TF_LOG=DEBUG terraform plan` shows API calls when something is confusing.
+  submission: |
+    Commit the Terraform code (no state!) with a README showing plan output and the destroy command.
+  checklist:
+  - Applied and destroyed with Terraform
+  - Used variables and outputs
+  - Created a module
+  - Configured remote state
+- number: 10
+  slug: ansible-configuration
+  course: ansible
+  title: Configure servers with Ansible
+  difficulty: INTERMEDIATE
+  tools:
+  - Ansible
+  - nginx
+  objective: Write an inventory, a playbook with a template and handler, and refactor it into a role.
+  theory: |
+    Ansible makes configuration repeatable and idempotent across any number of servers.
+  prerequisites:
+  - Ansible installed
+  - 'A target: localhost, a VM or an EC2 instance'
+  steps:
+  - title: Inventory and ping
+    instruction: Create inventory.ini and check connectivity.
+    commands:
+    - ansible all -i inventory.ini -m ping
+  - title: Playbook
+    instruction: Write site.yml that installs nginx and deploys a Jinja2 home page with your name.
+    commands:
+    - ansible-playbook -i inventory.ini site.yml --check --diff
+    - ansible-playbook -i inventory.ini site.yml
+  - title: Handler
+    instruction: Notify a "Reload nginx" handler from the template task and confirm it runs only on change.
+    commands:
+    - ansible-playbook -i inventory.ini site.yml
+  - title: Role and vault
+    instruction: Refactor into roles/nginx and store a fake secret with ansible-vault.
+    commands:
+    - ansible-galaxy role init roles/nginx
+    - ansible-vault create group_vars/all/vault.yml
+  commonErrors:
+  - error: UNREACHABLE! ... Permission denied
+    cause: Wrong SSH user or key.
+    fix: Set ansible_user and ansible_ssh_private_key_file in the inventory.
+  - error: Missing sudo password
+    cause: become needs a password.
+    fix: Use `--ask-become-pass` or configure passwordless sudo for the lab user.
+  troubleshooting: |
+    Add `-vvv` to see SSH and module details.
+  submission: |
+    Commit the inventory (without secrets), playbook and role; show the second run has changed=0.
+  checklist:
+  - Inventory works
+  - Playbook with template and handler
+  - Idempotent second run
+  - Role and vault used
+- number: 11
+  slug: kubernetes-deploy
+  course: kubernetes
+  title: Deploy an app to Kubernetes
+  difficulty: INTERMEDIATE
+  tools:
+  - minikube
+  - kubectl
+  objective: Deploy your container image with a Deployment, Service, ConfigMap, probes and Ingress; perform a rolling update and rollback.
+  theory: |
+    This is the day-to-day work of running applications on Kubernetes.
+  prerequisites:
+  - minikube and kubectl installed
+  - An image (yours from Lab 7 or nginx)
+  steps:
+  - title: Start the cluster
+    instruction: Start minikube and enable ingress.
+    commands:
+    - minikube start
+    - minikube addons enable ingress
+    - kubectl get nodes
+  - title: Apply manifests
+    instruction: Create k8s/ with namespace, configmap, deployment (2 replicas, requests/limits, readinessProbe), service and ingress.
+    commands:
+    - kubectl apply -f k8s/
+    - kubectl -n app get all
+  - title: Reach the app
+    instruction: Port-forward the Service and test.
+    commands:
+    - kubectl -n app port-forward svc/web 8080:80
+    - curl -I http://localhost:8080
+  - title: Update and roll back
+    instruction: Deploy a bad tag, observe, roll back.
+    commands:
+    - kubectl -n app set image deploy/web web=nginx:does-not-exist
+    - kubectl -n app get pods
+    - kubectl -n app rollout undo deploy/web
+  - title: Clean up
+    instruction: Delete the namespace or the whole cluster.
+    commands:
+    - kubectl delete namespace app
+    - minikube stop
+  commonErrors:
+  - error: ImagePullBackOff
+    cause: Wrong image or private registry.
+    fix: Check the image name; for GHCR private images create an imagePullSecret.
+  - error: '0/1 nodes are available: insufficient memory'
+    cause: Requests larger than the node.
+    fix: Lower requests or start minikube with more memory (`--memory=4096`).
+  troubleshooting: |
+    `kubectl describe` events → `kubectl logs` → `kubectl exec` → `port-forward`.
+  submission: |
+    Commit the k8s/ folder and record the rollback in your README.
+  checklist:
+  - All resources applied
+  - App reachable
+  - Rolling update and rollback done
+  - Cluster cleaned up
+- number: 12
+  slug: monitoring-stack
+  course: monitoring-and-observability
+  title: Monitoring with Prometheus and Grafana
+  difficulty: INTERMEDIATE
+  tools:
+  - Prometheus
+  - node_exporter
+  - Grafana
+  - Docker Compose
+  objective: Run a monitoring stack, query host metrics, build a dashboard and an alert.
+  theory: |
+    You will see the golden signals for a host and practise turning metrics into alerts that matter.
+  prerequisites:
+  - Docker Compose
+  steps:
+  - title: Compose the stack
+    instruction: Define prometheus, node-exporter and grafana services and a prometheus.yml scraping node-exporter:9100.
+    commands:
+    - docker compose up -d
+    - curl -s localhost:9090/-/ready
+  - title: Check targets
+    instruction: Open http://localhost:9090/targets — all should be UP.
+    commands: []
+  - title: Query
+    instruction: Run CPU, memory and disk queries in the Prometheus UI.
+    commands:
+    - curl -s "localhost:9090/api/v1/query?query=up"
+  - title: Dashboard
+    instruction: In Grafana (http://localhost:3000) add the Prometheus data source and build four panels with units and thresholds.
+    commands: []
+  - title: Alert
+    instruction: Add a rule for disk free below 10% for 10 minutes and view it in Alerts.
+    commands: []
+  commonErrors:
+  - error: 'Target DOWN: connection refused'
+    cause: Wrong target host/port.
+    fix: Use the Compose service name and port, e.g. node-exporter:9100.
+  - error: 'Grafana: Bad Gateway when adding data source'
+    cause: Used localhost inside the Grafana container.
+    fix: Use http://prometheus:9090.
+  troubleshooting: |
+    Inside containers, `localhost` means the container itself — use service names.
+  submission: |
+    Export the dashboard JSON to your repository and add a screenshot description to the README.
+  checklist:
+  - Targets UP
+  - Three PromQL queries working
+  - Dashboard built
+  - Alert rule created
+- number: 13
+  slug: secure-pipeline
+  course: devsecops
+  title: Add security to your pipeline
+  difficulty: INTERMEDIATE
+  tools:
+  - Trivy
+  - GitHub Actions
+  - Dependabot
+  objective: Scan code, dependencies, images and IaC; enable secret scanning; harden a container.
+  theory: |
+    Security checks belong in the same pipeline as tests so they run on every change.
+  prerequisites:
+  - Lab 7 pipeline
+  steps:
+  - title: Scan locally
+    instruction: Install Trivy and scan your image, project and Terraform.
+    commands:
+    - trivy image ghcr.io/<you>/<repo>:<sha>
+    - trivy fs .
+    - trivy config infra/
+  - title: Fix findings
+    instruction: Update the base image or dependencies to clear critical/high fixable issues.
+    commands: []
+  - title: Pipeline scan
+    instruction: Add aquasecurity/trivy-action to the image job with severity CRITICAL,HIGH and exit-code 1.
+    commands: []
+  - title: GitHub features
+    instruction: Enable Dependabot alerts/updates and secret scanning with push protection in repository settings.
+    commands: []
+  - title: Harden
+    instruction: Add a non-root USER to the Dockerfile and a restrictive securityContext to the Deployment.
+    commands: []
+  commonErrors:
+  - error: Too many findings to fix
+    cause: Old base image.
+    fix: Switch to a newer slim/distroless base, rebuild, and use ignore-unfixed.
+  - error: Push blocked by secret scanning
+    cause: A token pattern was detected.
+    fix: Remove the secret, rotate it, and use the secret store instead.
+  troubleshooting: |
+    Start with critical/high fixable findings; track the rest as issues.
+  submission: |
+    Note how many findings you started with and how many remain after fixes.
+  checklist:
+  - Local scans done
+  - Pipeline fails on critical/high
+  - Dependabot and secret scanning on
+  - Container hardened
+- number: 14
+  slug: gitops-argocd
+  course: advanced-devops
+  title: GitOps with Argo CD
+  difficulty: ADVANCED
+  tools:
+  - Argo CD
+  - Kubernetes
+  - Helm
+  objective: Install Argo CD on minikube and let it deploy your app from Git with self-healing.
+  theory: |
+    GitOps makes Git the source of truth; the cluster pulls changes and corrects drift.
+  prerequisites:
+  - Lab 11 complete
+  - A Git repository with your k8s/ manifests
+  steps:
+  - title: Install Argo CD
+    instruction: Install into the argocd namespace and log in to the UI.
+    commands:
+    - kubectl create namespace argocd
+    - kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+    - kubectl -n argocd port-forward svc/argocd-server 8443:443
+    - kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+    hint: Read the install manifest before applying anything from the internet; for production, pin a release version.
+  - title: Create an Application
+    instruction: Apply an Application pointing at your repo path with automated sync, prune and selfHeal.
+    commands:
+    - kubectl apply -f argocd-app.yaml
+  - title: Deploy by commit
+    instruction: Change the replica count in Git, push, and watch Argo CD sync.
+    commands:
+    - git commit -am "Scale to 3" && git push
+  - title: Test self-heal
+    instruction: Manually scale the Deployment and watch Argo CD revert it.
+    commands:
+    - kubectl -n app scale deploy/web --replicas=1
+    - kubectl -n app get deploy web -w
+  commonErrors:
+  - error: 'ComparisonError: repository not accessible'
+    cause: Private repo without credentials.
+    fix: Add the repository in Argo CD settings with a deploy key or token.
+  - error: OutOfSync forever
+    cause: Fields mutated by controllers.
+    fix: Use ignoreDifferences for those fields.
+  troubleshooting: |
+    The Argo CD UI shows the diff between Git and the cluster for every resource.
+  submission: |
+    Add the Application manifest to your repo and describe the self-heal test in the README.
+  checklist:
+  - Argo CD installed
+  - Application syncing from Git
+  - Deployed via a commit
+  - Self-heal observed
+- number: 15
+  slug: portfolio-review
+  course: career-and-interview-preparation
+  title: Portfolio and interview readiness review
+  difficulty: BEGINNER
+  tools:
+  - GitHub
+  - Markdown
+  objective: Review your projects against a hiring-manager checklist and rehearse explaining them.
+  theory: |
+    A finished, well-documented project you can explain clearly is worth more than ten unfinished ones.
+  prerequisites:
+  - At least one completed project
+  steps:
+  - title: README audit
+    instruction: 'For each pinned repo check: summary, diagram, stack, run instructions, pipeline, challenges, clean-up.'
+    commands: []
+  - title: Profile
+    instruction: Create a profile README and pin your best repositories.
+    commands: []
+  - title: Resume bullets
+    instruction: Rewrite three bullets in "built X that achieved Y using Z" form.
+    commands: []
+  - title: Rehearse
+    instruction: Explain your capstone in two minutes, then do a mock interview in two categories.
+    commands: []
+  commonErrors:
+  - error: README instructions fail on a fresh machine
+    cause: Missing steps or prerequisites.
+    fix: Clone into a new folder or VM and follow your own README exactly.
+  troubleshooting: |
+    Ask a friend to follow your README without help — wherever they get stuck needs work.
+  submission: |
+    Add your profile link and resume bullets to a note.
+  checklist:
+  - READMEs audited and fixed
+  - Profile README live
+  - Resume bullets rewritten
+  - Mock interviews done

@@ -1,0 +1,165 @@
+course: python-and-bash-automation
+questions:
+- type: MCQ
+  topic: Bash
+  difficulty: BEGINNER
+  prompt: What is the purpose of the first line `#!/usr/bin/env bash`?
+  options:
+  - A comment for humans only
+  - It tells the system which interpreter runs the script
+  - It enables sudo
+  - It imports libraries
+  correct: 1
+  explanation: The shebang selects the interpreter.
+- type: MCQ
+  topic: Bash
+  difficulty: INTERMEDIATE
+  prompt: What does `set -euo pipefail` do?
+  options:
+  - Speeds up the script
+  - Stops on errors, undefined variables and failed pipeline stages
+  - Enables debug output only
+  - Runs the script as root
+  correct: 1
+  explanation: It makes scripts fail loudly instead of continuing after an error.
+- type: FILL_BLANK
+  topic: Bash
+  difficulty: BEGINNER
+  prompt: In Bash, the first command-line argument is available as ____.
+  accepted:
+  - $1
+  - ${1}
+  explanation: $0 is the script name, $1 the first argument.
+- type: MCQ
+  topic: Bash
+  difficulty: BEGINNER
+  prompt: Why should you write `"$FILE"` instead of `$FILE`?
+  options:
+  - Quotes are faster
+  - Unquoted variables split on spaces and can expand unexpectedly
+  - Bash requires quotes
+  - It makes the variable read-only
+  correct: 1
+  explanation: Quoting prevents word splitting and glob expansion bugs.
+- type: MCQ
+  topic: Bash
+  difficulty: BEGINNER
+  prompt: Which test is true when a path is a directory?
+  options:
+  - -f path
+  - -d path
+  - -z path
+  - -x path
+  correct: 1
+  explanation: -d checks for a directory; -f for a regular file.
+- type: TRUE_FALSE
+  topic: Bash
+  difficulty: BEGINNER
+  prompt: An exit code of 0 means the command succeeded.
+  correct: 0
+  explanation: Non-zero exit codes signal failure.
+- type: FILL_BLANK
+  topic: Bash
+  difficulty: BEGINNER
+  prompt: The special variable that holds the exit code of the last command is ____.
+  accepted:
+  - $?
+  explanation: '`echo $?` prints it.'
+- type: CONFIG
+  topic: Cron
+  difficulty: INTERMEDIATE
+  prompt: When does this cron entry run?
+  code: '*/5 * * * * /opt/scripts/check.sh'
+  language: text
+  options:
+  - Every 5 hours
+  - Every 5 minutes
+  - At 5 past every hour
+  - On the 5th of each month
+  correct: 1
+  explanation: '`*/5` in the minute field means every 5 minutes.'
+- type: CONFIG
+  topic: Cron
+  difficulty: INTERMEDIATE
+  prompt: When does this cron entry run?
+  code: 0 2 * * * /opt/scripts/backup.sh
+  language: text
+  options:
+  - Every 2 minutes
+  - At 02:00 every day
+  - Every 2 hours
+  - On the 2nd of every month
+  correct: 1
+  explanation: Minute 0, hour 2, every day.
+- type: MCQ
+  topic: Python
+  difficulty: BEGINNER
+  prompt: Which command creates a Python virtual environment in `.venv`?
+  options:
+  - pip venv .venv
+  - python3 -m venv .venv
+  - virtualenv install
+  - python3 --env .venv
+  correct: 1
+  explanation: The built-in venv module creates isolated environments.
+- type: MCQ
+  topic: Python
+  difficulty: BEGINNER
+  prompt: 'Which Python type is the natural match for a JSON object like {"port": 80}?'
+  options:
+  - list
+  - tuple
+  - dict
+  - set
+  correct: 2
+  explanation: JSON objects map to dicts.
+- type: SCENARIO
+  topic: Python
+  difficulty: INTERMEDIATE
+  prompt: Your script calls an API with `requests.get(url)` and sometimes hangs forever. What is the fix?
+  options:
+  - Add a timeout argument
+  - Use a bigger server
+  - Remove error handling
+  - Use HTTP instead of HTTPS
+  correct: 0
+  explanation: Without a timeout, a slow server can block the script indefinitely.
+- type: MCQ
+  topic: Security
+  difficulty: BEGINNER
+  prompt: Where should a script read an API token from?
+  options:
+  - Hard-coded in the script
+  - An environment variable or secrets manager
+  - A comment in the README
+  - The Git commit message
+  correct: 1
+  explanation: Keep secrets out of source code.
+- type: MCQ
+  topic: Security
+  difficulty: INTERMEDIATE
+  prompt: Which YAML loader should you use for untrusted input in Python?
+  options:
+  - yaml.load
+  - yaml.safe_load
+  - eval
+  - exec
+  correct: 1
+  explanation: safe_load only constructs basic Python types.
+- type: SCENARIO
+  topic: Python
+  difficulty: INTERMEDIATE
+  prompt: A script builds `subprocess.run(f"ls {user_input}", shell=True)`. What is the problem?
+  options:
+  - Nothing
+  - Command injection — user input is interpreted by the shell
+  - It is too slow
+  - ls is deprecated
+  correct: 1
+  explanation: Pass arguments as a list and avoid shell=True with untrusted data.
+- type: TRUE_FALSE
+  topic: Habits
+  difficulty: BEGINNER
+  prompt: ShellCheck is a tool that finds bugs and risky patterns in shell scripts.
+  correct: 0
+  explanation: Run it on every Bash script.

@@ -1,0 +1,647 @@
+projects:
+- number: 10
+  slug: kubernetes-microservices
+  title: Microservices on Kubernetes
+  difficulty: ADVANCED
+  estimatedHours: 8
+  overview: |
+    Deploy a two-service app (web front-end and API) plus Redis to a local Kubernetes cluster with Deployments, Services, ConfigMaps, Secrets, probes, an Ingress and a HorizontalPodAutoscaler.
+  useCase: 'This is the bread-and-butter of platform work: running several services reliably on Kubernetes with configuration, health checks and scaling.'
+  architecture: |
+    flowchart LR
+      U[Browser] --> I[Ingress shop.local]
+      I -->|/| W[web Deployment x2]
+      I -->|/api| A[api Deployment x2 + HPA]
+      A --> R[(redis)]
+      CM[ConfigMap] -.-> A
+      S[Secret] -.-> A
+  techStack:
+  - Kubernetes
+  - minikube
+  - kubectl
+  - Ingress-NGINX
+  - HPA
+  prerequisites:
+  - Kubernetes course
+  - Project 3 image (or any HTTP image)
+  folderStructure: |
+    k8s/
+    ├── 00-namespace.yaml
+    ├── 10-config.yaml
+    ├── 20-redis.yaml
+    ├── 30-api.yaml
+    ├── 40-web.yaml
+    ├── 50-ingress.yaml
+    └── 60-hpa.yaml
+  files:
+  - path: k8s/00-namespace.yaml
+    language: yaml
+    content: |
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: shop
+  - path: k8s/10-config.yaml
+    language: yaml
+    content: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: api-config
+        namespace: shop
+      data:
+        REDIS_HOST: redis
+        LOG_LEVEL: info
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: api-secrets
+        namespace: shop
+      type: Opaque
+      stringData:
+        API_KEY: replace-me-locally
+  - path: k8s/20-redis.yaml
+    language: yaml
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: redis
+        namespace: shop
+      spec:
+        replicas: 1
+        selector:
+          matchLabels: { app: redis }
+        template:
+          metadata:
+            labels: { app: redis }
+          spec:
+            containers:
+              - name: redis
+                image: redis:7-alpine
+                ports: [{ containerPort: 6379 }]
+                resources:
+                  requests: { cpu: 50m, memory: 64Mi }
+                  limits: { memory: 128Mi }
+      ---
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: redis
+        namespace: shop
+      spec:
+        selector: { app: redis }
+        ports: [{ port: 6379 }]
+  - path: k8s/30-api.yaml
+    language: yaml
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: api
+        namespace: shop
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: { app: api }
+        template:
+          metadata:
+            labels: { app: api }
+          spec:
+            securityContext: { runAsNonRoot: true }
+            containers:
+              - name: api
+                image: ghcr.io/REPLACE/flask-app:latest
+                ports: [{ containerPort: 8000 }]
+                envFrom:
+                  - configMapRef: { name: api-config }
+                  - secretRef: { name: api-secrets }
+                resources:
+                  requests: { cpu: 100m, memory: 128Mi }
+                  limits: { memory: 256Mi }
+                readinessProbe:
+                  httpGet: { path: /health, port: 8000 }
+                  periodSeconds: 5
+                livenessProbe:
+                  httpGet: { path: /health, port: 8000 }
+                  initialDelaySeconds: 15
+      ---
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: api
+        namespace: shop
+      spec:
+        selector: { app: api }
+        ports: [{ port: 80, targetPort: 8000 }]
+  - path: k8s/40-web.yaml
+    language: yaml
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: web
+        namespace: shop
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: { app: web }
+        template:
+          metadata:
+            labels: { app: web }
+          spec:
+            containers:
+              - name: web
+                image: nginx:1.27-alpine
+                ports: [{ containerPort: 80 }]
+                readinessProbe:
+                  httpGet: { path: /, port: 80 }
+      ---
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: web
+        namespace: shop
+      spec:
+        selector: { app: web }
+        ports: [{ port: 80 }]
+  - path: k8s/50-ingress.yaml
+    language: yaml
+    content: |
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: shop
+        namespace: shop
+        annotations:
+          nginx.ingress.kubernetes.io/rewrite-target: /$2
+      spec:
+        ingressClassName: nginx
+        rules:
+          - host: shop.local
+            http:
+              paths:
+                - path: /api(/|$)(.*)
+                  pathType: ImplementationSpecific
+                  backend: { service: { name: api, port: { number: 80 } } }
+                - path: /()(.*)
+                  pathType: ImplementationSpecific
+                  backend: { service: { name: web, port: { number: 80 } } }
+  - path: k8s/60-hpa.yaml
+    language: yaml
+    content: |
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: api
+        namespace: shop
+      spec:
+        scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: api }
+        minReplicas: 2
+        maxReplicas: 6
+        metrics:
+          - type: Resource
+            resource:
+              name: cpu
+              target: { type: Utilization, averageUtilization: 70 }
+  steps: |
+    1. `minikube start --memory=4096` then `minikube addons enable ingress metrics-server`.
+    2. Replace the API image with yours (Project 5) or any image with a `/health` endpoint.
+    3. `kubectl apply -f k8s/` and `kubectl -n shop get all`.
+    4. Add `$(minikube ip) shop.local` to your hosts file (or use `minikube tunnel`), then `curl http://shop.local/api/health`.
+    5. Generate load and watch the HPA: `kubectl -n shop get hpa -w`.
+    6. Do a rolling update of the API image and a rollback.
+  testing: |
+    - `kubectl -n shop get endpoints` shows addresses for api, web and redis.
+    - `curl http://shop.local/api/health` → `{"status":"ok"}`.
+    - Under load, the HPA increases api replicas, then scales down.
+  troubleshooting: |
+    - **Ingress returns 404** — check `ingressClassName: nginx` and that the addon pods are running.
+    - **HPA shows `<unknown>`** — enable metrics-server and set CPU requests.
+    - **Pods Pending** — not enough memory; start minikube with more or lower requests.
+  readme: |
+    # Microservices on Kubernetes
+    web + api + redis with ConfigMaps, Secrets, probes, Ingress and HPA on minikube.
+
+    ```bash
+    minikube start && minikube addons enable ingress metrics-server
+    kubectl apply -f k8s/
+    ```
+  interviewQuestions:
+  - question: Readiness vs liveness probes?
+    answer: Readiness controls whether a Pod receives traffic; liveness restarts a stuck container. Misconfigured liveness probes cause restart loops, so start with readiness.
+  - question: How would you handle secrets properly in production?
+    answer: Keep real values out of Git; use External Secrets with a cloud secrets manager or Sealed Secrets/SOPS, enable encryption at rest, and restrict access with RBAC.
+- number: 11
+  slug: monitoring-stack
+  title: Monitoring and alerting stack
+  difficulty: INTERMEDIATE
+  estimatedHours: 5
+  overview: |
+    A Docker Compose stack with Prometheus, node_exporter, Alertmanager and Grafana (provisioned data source), alert rules for host health, and an instrumented Python app exposing custom metrics.
+  useCase: Teams need to know something is wrong before users tell them. This project demonstrates metrics, dashboards and alerting end to end.
+  architecture: |
+    flowchart LR
+      App[app /metrics] --> P[Prometheus]
+      NE[node_exporter] --> P
+      P --> AM[Alertmanager] --> N[notifications]
+      G[Grafana] --> P
+  techStack:
+  - Prometheus
+  - Alertmanager
+  - Grafana
+  - node_exporter
+  - prometheus_client
+  prerequisites:
+  - Monitoring course
+  - Docker Compose
+  folderStructure: |
+    monitoring/
+    ├── compose.yaml
+    ├── prometheus/prometheus.yml
+    ├── prometheus/alerts.yml
+    ├── grafana/provisioning/datasources/prometheus.yml
+    └── app/app.py
+  files:
+  - path: compose.yaml
+    language: yaml
+    content: |
+      services:
+        prometheus:
+          image: prom/prometheus:v2.54.1
+          volumes:
+            - ./prometheus:/etc/prometheus:ro
+          ports: ["9090:9090"]
+        alertmanager:
+          image: prom/alertmanager:v0.27.0
+          ports: ["9093:9093"]
+        node-exporter:
+          image: prom/node-exporter:v1.8.2
+        grafana:
+          image: grafana/grafana:11.2.0
+          ports: ["3000:3000"]
+          volumes:
+            - ./grafana/provisioning:/etc/grafana/provisioning:ro
+        app:
+          build: ./app
+          ports: ["8000:8000"]
+  - path: prometheus/prometheus.yml
+    language: yaml
+    content: |
+      global:
+        scrape_interval: 15s
+      rule_files: [alerts.yml]
+      alerting:
+        alertmanagers:
+          - static_configs: [{ targets: ["alertmanager:9093"] }]
+      scrape_configs:
+        - job_name: node
+          static_configs: [{ targets: ["node-exporter:9100"] }]
+        - job_name: app
+          static_configs: [{ targets: ["app:8000"] }]
+  - path: prometheus/alerts.yml
+    language: yaml
+    content: |
+      groups:
+        - name: host
+          rules:
+            - alert: TargetDown
+              expr: up == 0
+              for: 2m
+              labels: { severity: page }
+              annotations: { summary: "{{ $labels.job }} target is down" }
+            - alert: DiskAlmostFull
+              expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.10
+              for: 10m
+              labels: { severity: warning }
+              annotations: { summary: "Less than 10% disk free" }
+            - alert: HighErrorRate
+              expr: sum(rate(app_requests_total{status=~"5.."}[5m])) / sum(rate(app_requests_total[5m])) > 0.05
+              for: 5m
+              labels: { severity: page }
+              annotations: { summary: "More than 5% of app requests failing" }
+  - path: grafana/provisioning/datasources/prometheus.yml
+    language: yaml
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          url: http://prometheus:9090
+          isDefault: true
+  - path: app/app.py
+    language: python
+    content: |
+      import random
+      import time
+      from http.server import BaseHTTPRequestHandler, HTTPServer
+      from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+
+      REQUESTS = Counter("app_requests_total", "Requests", ["path", "status"])
+      LATENCY = Histogram("app_request_seconds", "Request latency", ["path"])
+
+      class Handler(BaseHTTPRequestHandler):
+          def do_GET(self):
+              if self.path == "/metrics":
+                  body = generate_latest()
+                  self.send_response(200); self.send_header("Content-Type", CONTENT_TYPE_LATEST); self.end_headers(); self.wfile.write(body)
+                  return
+              with LATENCY.labels(self.path).time():
+                  time.sleep(random.uniform(0.01, 0.2))
+                  status = 500 if random.random() < 0.03 else 200
+              REQUESTS.labels(self.path, str(status)).inc()
+              self.send_response(status); self.end_headers(); self.wfile.write(b"ok\n" if status == 200 else b"error\n")
+
+      HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
+  - path: app/Dockerfile
+    language: dockerfile
+    content: |
+      FROM python:3.12-slim
+      RUN pip install --no-cache-dir prometheus-client==0.21.0
+      COPY app.py /app.py
+      USER nobody
+      CMD ["python", "/app.py"]
+  steps: |
+    1. `docker compose up -d --build`.
+    2. Prometheus → Status → Targets: all UP.
+    3. Generate traffic: `for i in $(seq 200); do curl -s localhost:8000/ > /dev/null; done`.
+    4. Query `sum by (status) (rate(app_requests_total[1m]))` and p95 latency with `histogram_quantile`.
+    5. Grafana (localhost:3000): the Prometheus data source is pre-provisioned; build a golden-signals dashboard.
+    6. Stop the app container and watch `TargetDown` go Pending → Firing in Prometheus and Alertmanager.
+  testing: |
+    - All targets UP; `up` returns 1 for each.
+    - Stopping the app fires TargetDown after ~2 minutes.
+  troubleshooting: |
+    - **Grafana data source error** — URL must be `http://prometheus:9090` (service name), not localhost.
+    - **Rules not loaded** — check `docker compose logs prometheus` for YAML errors; `promtool check rules alerts.yml`.
+  readme: |
+    # Monitoring stack
+    Prometheus + Alertmanager + Grafana + node_exporter + an instrumented app, with alert rules for availability, disk and error rate.
+  interviewQuestions:
+  - question: Why alert on error rate instead of CPU?
+    answer: Error rate reflects user impact; CPU can be high while users are fine. Symptom-based alerts are actionable and reduce fatigue.
+  - question: What is the difference between a counter and a histogram?
+    answer: A counter only increases (use rate() on it); a histogram records observations in buckets so you can compute percentiles like p95 latency.
+- number: 12
+  slug: devsecops-pipeline
+  title: DevSecOps pipeline
+  difficulty: ADVANCED
+  estimatedHours: 5
+  overview: |
+    Harden the CI pipeline from Project 5 with secret scanning, dependency and image scanning (Trivy), IaC scanning, SARIF upload to GitHub code scanning, Dependabot and least-privilege permissions.
+  useCase: Security teams increasingly expect pipelines to block known-vulnerable releases. This project shows you can add security without making developers miserable.
+  architecture: |
+    flowchart LR
+      C[commit] --> G[gitleaks secret scan] --> T[tests]
+      T --> B[build image] --> TV[Trivy image + fs + config]
+      TV -->|SARIF| CS[GitHub code scanning]
+      TV -->|critical/high| X[fail build]
+      D[Dependabot] --> PR[update PRs]
+  techStack:
+  - GitHub Actions
+  - Trivy
+  - Gitleaks
+  - Dependabot
+  - SARIF
+  prerequisites:
+  - Project 5
+  - DevSecOps course
+  folderStructure: |
+    repo/
+    ├── .github/workflows/security.yml
+    ├── .github/dependabot.yml
+    └── Dockerfile (non-root)
+  files:
+  - path: .github/workflows/security.yml
+    language: yaml
+    content: |
+      name: Security
+      on:
+        push:
+          branches: [main]
+        pull_request:
+        schedule:
+          - cron: "0 6 * * 1"
+
+      permissions:
+        contents: read
+
+      jobs:
+        secrets:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                fetch-depth: 0
+            - uses: gitleaks/gitleaks-action@v2
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+        scan:
+          runs-on: ubuntu-latest
+          permissions:
+            contents: read
+            security-events: write
+          steps:
+            - uses: actions/checkout@v4
+            - name: Build image
+              run: docker build -t app:${{ github.sha }} .
+            - name: Scan image (fail on critical/high)
+              uses: aquasecurity/trivy-action@0.28.0
+              with:
+                image-ref: app:${{ github.sha }}
+                severity: CRITICAL,HIGH
+                ignore-unfixed: true
+                exit-code: "1"
+            - name: Scan repo and IaC (report)
+              if: always()
+              uses: aquasecurity/trivy-action@0.28.0
+              with:
+                scan-type: fs
+                scanners: vuln,secret,misconfig
+                format: sarif
+                output: trivy.sarif
+            - uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                sarif_file: trivy.sarif
+  - path: .github/dependabot.yml
+    language: yaml
+    content: |
+      version: 2
+      updates:
+        - package-ecosystem: pip
+          directory: /
+          schedule: { interval: weekly }
+        - package-ecosystem: docker
+          directory: /
+          schedule: { interval: weekly }
+        - package-ecosystem: github-actions
+          directory: /
+          schedule: { interval: weekly }
+  steps: |
+    1. Add both files to your Project 5 repository.
+    2. Enable in Settings → Code security: Dependabot alerts, secret scanning and push protection (availability depends on repository visibility and plan).
+    3. Push and review results in the Actions tab and Security → Code scanning.
+    4. Temporarily downgrade the base image to an old version and watch the image scan fail; fix it.
+    5. Try committing a fake token like `ghp_` followed by random characters in a branch — push protection or gitleaks should stop it. Delete the branch afterwards.
+  testing: |
+    - The `scan` job fails when you use an outdated base image and passes after updating.
+    - SARIF results appear under Security → Code scanning.
+    - Dependabot opens update PRs weekly.
+  troubleshooting: |
+    - **Resource not accessible by integration** uploading SARIF — add `security-events: write` to that job.
+    - **Hundreds of findings** — update the base image, use `ignore-unfixed`, and focus on critical/high first.
+  readme: |
+    # DevSecOps pipeline
+    Secret scanning, image/dependency/IaC scanning with Trivy, SARIF in GitHub code scanning, Dependabot updates, least-privilege tokens.
+  interviewQuestions:
+  - question: How do you stop security tools from blocking every release?
+    answer: Fail only on critical/high fixable issues, report the rest, give teams a path to temporary, documented exceptions, and tighten thresholds over time.
+  - question: What would you do if a secret leaked?
+    answer: Revoke and rotate it immediately, check for misuse in audit logs, remove it from code, and add preventive controls like push protection.
+- number: 13
+  slug: gitops-end-to-end
+  title: End-to-end GitOps pipeline
+  difficulty: ADVANCED
+  estimatedHours: 8
+  overview: |
+    The capstone: an app repository whose CI tests, scans and publishes images, then updates a config repository; Argo CD syncs the config repository to Kubernetes, and Prometheus/Grafana watch the result.
+  useCase: This is how many modern platform teams deliver software. Building it end to end is the strongest portfolio piece you can show.
+  architecture: |
+    flowchart LR
+      Dev[git push app repo] --> CI[CI: test, scan, build]
+      CI --> REG[(GHCR app:sha)]
+      CI -->|PR: bump tag| CFG[(config repo)]
+      CFG --> ARGO[Argo CD]
+      ARGO --> K8S[Kubernetes]
+      K8S --> PROM[Prometheus] --> GRAF[Grafana]
+  techStack:
+  - GitHub Actions
+  - Docker
+  - Trivy
+  - Kustomize
+  - Argo CD
+  - Kubernetes
+  - Prometheus
+  - Grafana
+  prerequisites:
+  - Projects 5, 10, 11 and 12
+  - Lab 14 (Argo CD)
+  folderStructure: |
+    app-repo/
+    ├── app/ + Dockerfile
+    └── .github/workflows/release.yml
+    config-repo/
+    ├── base/ (deployment.yaml, service.yaml, kustomization.yaml)
+    ├── envs/dev/kustomization.yaml
+    └── argocd/app-dev.yaml
+  files:
+  - path: app-repo/.github/workflows/release.yml
+    language: yaml
+    content: |
+      name: Release
+      on:
+        push:
+          branches: [main]
+      permissions:
+        contents: read
+        packages: write
+      jobs:
+        release:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+            - run: pip install -r requirements.txt pytest && pytest -q
+            - uses: docker/login-action@v3
+              with:
+                registry: ghcr.io
+                username: ${{ github.actor }}
+                password: ${{ secrets.GITHUB_TOKEN }}
+            - uses: docker/build-push-action@v6
+              with:
+                push: true
+                tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+            - uses: aquasecurity/trivy-action@0.28.0
+              with:
+                image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
+                severity: CRITICAL,HIGH
+                ignore-unfixed: true
+                exit-code: "1"
+            - name: Bump image tag in config repo
+              env:
+                GH_TOKEN: ${{ secrets.CONFIG_REPO_TOKEN }}   # fine-grained token: contents + pull requests on the config repo only
+              run: |
+                git clone https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository_owner }}/config-repo.git
+                cd config-repo/envs/dev
+                sed -i "s/newTag: .*/newTag: ${{ github.sha }}/" kustomization.yaml
+                git config user.name "release-bot"
+                git config user.email "release-bot@users.noreply.github.com"
+                git checkout -b bump-${{ github.sha }}
+                git commit -am "dev: deploy ${{ github.sha }}"
+                git push origin HEAD
+                gh pr create --title "dev: deploy ${{ github.sha }}" --body "Automated image bump" --base main
+  - path: config-repo/base/kustomization.yaml
+    language: yaml
+    content: |
+      resources:
+        - deployment.yaml
+        - service.yaml
+  - path: config-repo/envs/dev/kustomization.yaml
+    language: yaml
+    content: |
+      namespace: app-dev
+      resources:
+        - ../../base
+      images:
+        - name: app
+          newName: ghcr.io/REPLACE/app-repo
+          newTag: initial
+      replicas:
+        - name: app
+          count: 2
+  - path: config-repo/argocd/app-dev.yaml
+    language: yaml
+    content: |
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata:
+        name: app-dev
+        namespace: argocd
+      spec:
+        project: default
+        source:
+          repoURL: https://github.com/REPLACE/config-repo
+          targetRevision: main
+          path: envs/dev
+        destination:
+          server: https://kubernetes.default.svc
+          namespace: app-dev
+        syncPolicy:
+          automated: { prune: true, selfHeal: true }
+          syncOptions: [CreateNamespace=true]
+  steps: |
+    1. Create two repositories: `app-repo` (your Project 3/5 app) and `config-repo` (base manifests using image name `app`, plus the dev overlay).
+    2. Install Argo CD on minikube (Lab 14) and apply `argocd/app-dev.yaml`.
+    3. Create a fine-grained token limited to the config repo (contents + pull requests) and save it as `CONFIG_REPO_TOKEN` in app-repo.
+    4. Push a change to app-repo: CI tests, builds, scans, pushes and opens a PR in config-repo.
+    5. Merge the PR: Argo CD syncs the new tag; watch the rollout.
+    6. Add the monitoring stack from Project 11 (or kube-prometheus-stack) and show request rate and errors in Grafana.
+    7. Roll back by reverting the PR in config-repo.
+  testing: |
+    - A commit to app-repo results in a PR in config-repo within minutes.
+    - Merging it changes the running image (`kubectl -n app-dev get deploy app -o jsonpath='{..image}'`).
+    - Reverting the config commit rolls the cluster back.
+  troubleshooting: |
+    - **Argo CD OutOfSync but not syncing** — check automated sync is enabled and repo credentials are set.
+    - **CI cannot push to config-repo** — token scope/permissions; prefer a GitHub App or fine-grained token with minimal access.
+    - **ImagePullBackOff** — private GHCR images need an imagePullSecret in the namespace.
+  readme: |
+    # End-to-end GitOps pipeline
+    App repo CI → GHCR → automated PR to config repo → Argo CD → Kubernetes → Prometheus/Grafana. Rollbacks are git reverts.
+  interviewQuestions:
+  - question: Why separate app and config repositories?
+    answer: 'Different change cadences and permissions: CI can propose config changes via PRs without cluster credentials, and the config history becomes a clean deployment log.'
+  - question: How do you promote from dev to prod?
+    answer: Copy or bump the same image tag in the prod overlay through a reviewed PR, optionally after automated checks pass in dev — never rebuild the image for prod.

@@ -1,0 +1,34 @@
+category: git
+label: Git
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is the difference between `git fetch` and `git pull`?
+  answer: |
+    `fetch` downloads new commits from the remote without changing your branch. `pull` is `fetch` followed by a merge (or rebase) into your current branch.
+  followUps: []
+- level: BEGINNER
+  scenario: false
+  question: What is a pull request and why use one?
+  answer: |
+    A request to merge a branch, where CI runs and teammates review. It provides discussion, automated checks and an audit trail before changes reach the main branch.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: Merge vs rebase — when would you use each?
+  answer: |
+    Merge preserves the true history with a merge commit; rebase replays your commits on top of another branch for a linear history. Rebase your own local/feature branch to tidy it; never rebase shared history others have pulled. Many teams squash-merge PRs for a clean main.
+  followUps:
+  - What does `git push --force-with-lease` protect against?
+- level: INTERMEDIATE
+  scenario: true
+  question: You committed a secret and pushed it. What do you do?
+  answer: |
+    Treat it as compromised: **revoke/rotate it immediately**, check access logs for misuse, then remove it from the code. Rewriting history (git filter-repo) and force-pushing is optional clean-up and doesn't help if someone already cloned it. Add push protection / pre-commit scanning to prevent recurrence.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you undo a bad commit that is already on main?
+  answer: |
+    `git revert <sha>` creates a new commit that reverses it — safe for shared branches. Avoid `reset --hard` + force-push on shared history.
+  followUps: []

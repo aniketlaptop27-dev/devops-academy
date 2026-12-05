@@ -1,0 +1,34 @@
+category: cicd
+label: CI/CD
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is CI/CD?
+  answer: |
+    Continuous integration builds and tests every change automatically; continuous delivery keeps every passing build ready to release (often with an approval); continuous deployment releases automatically.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: Describe a pipeline you would build for a containerised web app.
+  answer: |
+    On PR: lint, unit tests, build image, scan, maybe integration tests. On merge to main: build once with an immutable tag (commit SHA), push to a registry, deploy to staging, run smoke tests, then promote the same image to production with approval or progressive rollout, with automatic rollback on failed health checks.
+  followUps:
+  - How do you keep secrets safe in CI?
+- level: INTERMEDIATE
+  scenario: false
+  question: Blue/green vs canary deployments?
+  answer: |
+    Blue/green runs two full environments and switches traffic at once — instant rollback, double capacity. Canary shifts a small percentage of traffic to the new version and increases it while watching metrics — limits blast radius, needs good observability and traffic control.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: Your pipeline takes 40 minutes. How do you speed it up?
+  answer: |
+    Profile stages; cache dependencies and Docker layers; parallelise independent jobs and shard tests; run fast checks first; avoid rebuilding unchanged components (path filters, monorepo tooling); move slow end-to-end tests to a later or nightly stage; use bigger runners where it pays.
+  followUps: []
+- level: ADVANCED
+  scenario: false
+  question: How do you deploy to the cloud from CI without long-lived credentials?
+  answer: |
+    Use OIDC federation: the CI job receives a signed identity token and exchanges it for short-lived cloud credentials via a trust policy restricted to the repository, branch and environment.
+  followUps: []

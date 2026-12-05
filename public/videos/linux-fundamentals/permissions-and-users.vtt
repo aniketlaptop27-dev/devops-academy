@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.986
+Many problems that work locally but fail on a server come down to permissions.
+
+2
+00:00:04.986 --> 00:00:10.511
+In this video, you'll learn to read them, change them, and use administrator rights safely.
+
+3
+00:00:10.961 --> 00:00:16.360
+Each file has three sets of permissions: for the owner, the group, and everyone else.
+
+4
+00:00:16.360 --> 00:00:19.473
+R means read, W means write, and X means execute.
+
+5
+00:00:19.473 --> 00:00:24.999
+Here the owner can do everything, the group can read and run, and others can only read.
+
+6
+00:00:25.449 --> 00:00:27.263
+Each permission has a number.
+
+7
+00:00:27.263 --> 00:00:30.205
+Read is four, write is two, and execute is one.
+
+8
+00:00:30.205 --> 00:00:32.019
+You add them up for each set.
+
+9
+00:00:32.369 --> 00:00:37.521
+Seven five five means the owner has everything, and others can read and execute.
+
+10
+00:00:37.521 --> 00:00:39.388
+It suits scripts and folders.
+
+11
+00:00:39.738 --> 00:00:46.031
+Six four four suits normal files, and six zero zero keeps private keys readable by you alone.
+
+12
+00:00:46.481 --> 00:00:51.265
+The classic error: you try to run a script and get permission denied.
+
+13
+00:00:51.265 --> 00:00:54.801
+Add the execute bit with chmod plus X, and it runs.
+
+14
+00:00:54.801 --> 00:00:58.129
+Use chown, with sudo, to change who owns a file.
+
+15
+00:00:58.579 --> 00:01:01.502
+Log in as a normal user for everyday work.
+
+16
+00:01:01.852 --> 00:01:05.863
+Use sudo only for the single command that needs administrator rights.
+
+17
+00:01:06.213 --> 00:01:09.191
+And never fix a problem with seven seven seven.
+
+18
+00:01:09.191 --> 00:01:11.155
+It lets anyone change the file.
+
+19
+00:01:11.155 --> 00:01:14.767
+Find out which user needs access, and grant exactly that.
+
+20
+00:01:15.217 --> 00:01:21.895
+To recap: read permissions in three sets, use the common numbers, and grant only the access that's needed.
+

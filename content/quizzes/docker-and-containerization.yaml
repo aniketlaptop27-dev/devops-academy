@@ -1,0 +1,176 @@
+course: docker-and-containerization
+questions:
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: What is the difference between an image and a container?
+  options:
+  - They are the same
+  - An image is a read-only template; a container is a running instance of it
+  - A container builds images
+  - Images run, containers are stored
+  correct: 1
+  explanation: Image = class, container = object.
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: How do containers differ from virtual machines?
+  options:
+  - Containers include a full guest OS
+  - Containers share the host kernel and are much lighter
+  - VMs start faster
+  - Containers cannot run Linux
+  correct: 1
+  explanation: Containers isolate processes using kernel features rather than emulating hardware.
+- type: COMMAND
+  topic: CLI
+  difficulty: BEGINNER
+  prompt: Run nginx in the background named `web`, publishing host port 8080 to container port 80.
+  accepted:
+  - docker run -d --name web -p 8080:80 nginx
+  - docker run -d -p 8080:80 --name web nginx
+  - docker run --name web -d -p 8080:80 nginx
+  - docker run --name web -p 8080:80 -d nginx
+  - docker run -p 8080:80 -d --name web nginx
+  - docker run -p 8080:80 --name web -d nginx
+  explanation: '`-p host:container` publishes the port; `-d` detaches.'
+- type: COMMAND
+  topic: CLI
+  difficulty: BEGINNER
+  prompt: List all containers, including stopped ones.
+  accepted:
+  - docker ps -a
+  - docker ps --all
+  - docker container ls -a
+  explanation: Without -a only running containers are shown.
+- type: SCENARIO
+  topic: Debugging
+  difficulty: INTERMEDIATE
+  prompt: Your container exits immediately after `docker run`. What do you check first?
+  options:
+  - docker logs <container>
+  - Reinstall Docker
+  - Restart the computer
+  - docker rmi the image
+  correct: 0
+  explanation: The logs usually show why the main process stopped.
+- type: COMMAND
+  topic: Debugging
+  difficulty: BEGINNER
+  prompt: Open an interactive shell (sh) inside the running container `api`.
+  accepted:
+  - docker exec -it api sh
+  - docker exec -it api /bin/sh
+  - docker exec -it api bash
+  explanation: '`exec -it` attaches a terminal to a new process in the container.'
+- type: CONFIG
+  topic: Dockerfile
+  difficulty: INTERMEDIATE
+  prompt: Why is this Dockerfile ordered this way?
+  code: |-
+    FROM python:3.12-slim
+    WORKDIR /app
+    COPY requirements.txt .
+    RUN pip install -r requirements.txt
+    COPY . .
+    CMD ["python", "app.py"]
+  language: dockerfile
+  options:
+  - It is required by Docker
+  - Dependencies are cached and only reinstalled when requirements.txt changes
+  - It makes the image larger
+  - It runs the app twice
+  correct: 1
+  explanation: Copy and install dependencies before the source code to maximise layer caching.
+- type: MCQ
+  topic: Dockerfile
+  difficulty: BEGINNER
+  prompt: What is the difference between RUN and CMD?
+  options:
+  - None
+  - RUN executes at build time; CMD is the default command when the container starts
+  - CMD executes at build time
+  - RUN starts the container
+  correct: 1
+  explanation: RUN creates image layers; CMD defines runtime behaviour.
+- type: MCQ
+  topic: Dockerfile
+  difficulty: INTERMEDIATE
+  prompt: What is the main benefit of a multi-stage build?
+  options:
+  - Faster internet
+  - A smaller, more secure final image without build tools
+  - More layers
+  - It avoids Dockerfiles
+  correct: 1
+  explanation: Only the final artefacts are copied into the runtime stage.
+- type: MULTI_SELECT
+  topic: Security
+  difficulty: INTERMEDIATE
+  prompt: Which are good Docker security practices? (choose all that apply)
+  options:
+  - Run as a non-root USER
+  - COPY your .env file into the image
+  - Use small, pinned base images
+  - Scan images for vulnerabilities
+  correct:
+  - 0
+  - 2
+  - 3
+  explanation: Never bake secrets into images.
+- type: MCQ
+  topic: Storage
+  difficulty: BEGINNER
+  prompt: What happens to data written inside a container when the container is removed, if no volume is used?
+  options:
+  - It is saved to Docker Hub
+  - It is lost
+  - It moves to /tmp
+  - It is kept forever
+  correct: 1
+  explanation: Use volumes for data that must persist.
+- type: MCQ
+  topic: Networking
+  difficulty: BEGINNER
+  prompt: On a user-defined Docker network, how does the `api` container reach the `db` container?
+  options:
+  - By the host IP only
+  - By the container name `db`
+  - It cannot
+  - Through port 22
+  correct: 1
+  explanation: Docker's embedded DNS resolves container names on the same network.
+- type: COMMAND
+  topic: Compose
+  difficulty: BEGINNER
+  prompt: Start all services defined in compose.yaml in the background, rebuilding images.
+  accepted:
+  - docker compose up -d --build
+  - docker compose up --build -d
+  - docker-compose up -d --build
+  explanation: '`up -d --build` builds then starts detached.'
+- type: TRUE_FALSE
+  topic: Compose
+  difficulty: INTERMEDIATE
+  prompt: '`docker compose down -v` also deletes named volumes declared in the compose file.'
+  correct: 0
+  explanation: -v removes volumes — the data is gone.
+- type: MCQ
+  topic: Images
+  difficulty: BEGINNER
+  prompt: Why avoid the `latest` tag in production?
+  options:
+  - It is slower
+  - It is not reproducible — the image it points to can change
+  - It is not allowed
+  - It disables caching
+  correct: 1
+  explanation: Pin explicit versions or digests.
+- type: FILL_BLANK
+  topic: Images
+  difficulty: BEGINNER
+  prompt: The file that excludes files like .git and node_modules from the build context is ____.
+  accepted:
+  - .dockerignore
+  - dockerignore
+  explanation: It keeps builds fast and stops secrets leaking into images.

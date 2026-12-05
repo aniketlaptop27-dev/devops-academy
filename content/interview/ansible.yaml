@@ -1,0 +1,33 @@
+category: ansible
+label: Ansible
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What makes Ansible "agentless"?
+  answer: |
+    It connects over SSH (or WinRM) and runs modules with Python on the target; nothing needs to be installed or kept running on managed hosts.
+  followUps: []
+- level: BEGINNER
+  scenario: false
+  question: What is idempotency in Ansible?
+  answer: |
+    Running the same playbook multiple times produces the same result; tasks only change things when the actual state differs from the desired state, so a second run reports changed=0.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: When do handlers run?
+  answer: |
+    At the end of the play (or when flushed), only if a task that notifies them reported a change, and only once even if notified multiple times.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you manage secrets in Ansible?
+  answer: |
+    Ansible Vault to encrypt variable files (or individual values), or lookups into an external secrets manager such as HashiCorp Vault or AWS Secrets Manager; use `no_log: true` on sensitive tasks.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: A playbook works on one server but fails on another. How do you debug?
+  answer: |
+    Run with `-vvv`, limit to the failing host (`--limit`), compare facts (`ansible host -m setup`) such as OS version and package names, check become/sudo configuration and connectivity, and use `--check --diff` to see what would change.
+  followUps: []

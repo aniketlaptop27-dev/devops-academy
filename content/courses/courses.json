@@ -1,0 +1,278 @@
+[
+  {
+    "slug": "devops-fundamentals",
+    "title": "DevOps Fundamentals",
+    "icon": "Infinity",
+    "difficulty": "BEGINNER",
+    "estimatedHours": 6,
+    "summary": "What DevOps is, why it exists, and how modern teams ship software.",
+    "description": "Start here if you are new to DevOps. You will learn where DevOps came from, how it relates to Agile and the software development lifecycle, what CI/CD really means, and what a DevOps engineer does day to day.",
+    "tools": [],
+    "prerequisites": ["Basic computer skills"],
+    "objectives": [
+      "Explain the DevOps lifecycle and the problems DevOps solves",
+      "Tell apart Continuous Integration, Continuous Delivery and Continuous Deployment",
+      "Compare DevOps with Agile and DevSecOps",
+      "Describe the responsibilities of a DevOps engineer"
+    ],
+    "topics": ["Introduction to DevOps", "History of DevOps", "Why DevOps exists", "DevOps lifecycle", "SDLC", "Agile methodology", "DevOps vs Agile", "DevOps vs DevSecOps", "CI, Continuous Delivery and Continuous Deployment", "DevOps culture", "DevOps engineer responsibilities", "DevOps architecture", "Real-world workflows"]
+  },
+  {
+    "slug": "linux-fundamentals",
+    "title": "Linux Fundamentals",
+    "icon": "Terminal",
+    "difficulty": "BEGINNER",
+    "estimatedHours": 14,
+    "summary": "Navigate, manage and troubleshoot Linux servers from the terminal.",
+    "description": "Almost every server you will touch as a DevOps engineer runs Linux. This course takes you from your first terminal command to permissions, processes, services, SSH, shell scripting, cron and troubleshooting on Ubuntu.",
+    "tools": ["Linux", "Ubuntu", "Bash", "SSH"],
+    "prerequisites": ["DevOps Fundamentals (recommended)"],
+    "objectives": [
+      "Use the terminal confidently to manage files and directories",
+      "Manage users, groups and file permissions",
+      "Inspect and control processes and services",
+      "Write and schedule simple Bash scripts",
+      "Troubleshoot a Linux server using logs and monitoring tools"
+    ],
+    "topics": ["Linux introduction", "Linux architecture", "Distributions", "Ubuntu", "Terminal", "Filesystem", "Directories", "File operations", "Permissions", "Users and groups", "Processes", "Services", "Package managers", "SSH", "Bash", "Shell scripting", "Cron jobs", "Environment variables", "Logs", "System monitoring", "Linux troubleshooting"]
+  },
+  {
+    "slug": "computer-networking",
+    "title": "Computer Networking",
+    "icon": "Network",
+    "difficulty": "BEGINNER",
+    "estimatedHours": 10,
+    "summary": "How data moves between machines, and how to debug it when it doesn't.",
+    "description": "Learn the networking every DevOps engineer needs: the OSI and TCP/IP models, IP addressing and subnetting, DNS, DHCP, HTTP and HTTPS, ports, firewalls, reverse proxies and load balancers, plus practical troubleshooting.",
+    "tools": ["curl", "dig", "ping", "ss", "Nginx"],
+    "prerequisites": ["Linux Fundamentals (recommended)"],
+    "objectives": [
+      "Explain the OSI and TCP/IP models with real examples",
+      "Calculate subnets and read CIDR notation",
+      "Trace a request through DNS, TCP and HTTP(S)",
+      "Configure a reverse proxy and understand load balancing",
+      "Diagnose common connectivity problems"
+    ],
+    "topics": ["Networking fundamentals", "OSI model", "TCP/IP model", "IP addresses", "Subnetting", "DNS", "DHCP", "HTTP", "HTTPS", "TCP", "UDP", "Ports", "Firewalls", "Reverse proxies", "Load balancing", "SSH", "Routing", "Networking troubleshooting"]
+  },
+  {
+    "slug": "git-and-github",
+    "title": "Git and GitHub",
+    "icon": "GitBranch",
+    "difficulty": "BEGINNER",
+    "estimatedHours": 8,
+    "summary": "Version control, branching, pull requests and collaboration on GitHub.",
+    "description": "Git is the foundation of every pipeline. Learn how Git stores history, how to branch and merge safely, resolve conflicts, collaborate through pull requests and issues, document repositories, and take your first look at GitHub Actions.",
+    "tools": ["Git", "GitHub"],
+    "prerequisites": ["Linux Fundamentals (recommended)"],
+    "objectives": [
+      "Create repositories and make meaningful commits",
+      "Use branches, merges and pull requests",
+      "Resolve merge conflicts",
+      "Collaborate on GitHub with issues and code review"
+    ],
+    "topics": ["Version control", "Git architecture", "Git installation", "Repositories", "Commits", "Branches", "Merging", "Pull requests", "Merge conflicts", "Remote repositories", "GitHub", "GitHub collaboration", "GitHub Issues", "Repository documentation", "GitHub Actions introduction"]
+  },
+  {
+    "slug": "python-and-bash-automation",
+    "title": "Python and Bash Automation",
+    "icon": "FileCode",
+    "difficulty": "BEGINNER",
+    "estimatedHours": 12,
+    "summary": "Automate repetitive work with Bash scripts and Python.",
+    "description": "DevOps is about automation. Learn the Python fundamentals you need for scripting (data types, control flow, functions, files, JSON, REST APIs, error handling) and write Bash scripts that automate real system tasks on a schedule.",
+    "tools": ["Python", "Bash", "cron"],
+    "prerequisites": ["Linux Fundamentals"],
+    "objectives": [
+      "Write Python scripts that read files, call REST APIs and handle errors",
+      "Process JSON data",
+      "Automate system tasks with Bash",
+      "Schedule scripts with cron"
+    ],
+    "topics": ["Python fundamentals", "Variables", "Data types", "Conditions", "Loops", "Functions", "File handling", "Exception handling", "JSON", "REST APIs", "Python automation", "Bash scripting", "System automation", "Scheduled scripts"]
+  },
+  {
+    "slug": "docker-and-containerization",
+    "title": "Docker and Containerization",
+    "icon": "Container",
+    "difficulty": "INTERMEDIATE",
+    "estimatedHours": 14,
+    "summary": "Package applications into containers and run multi-service systems.",
+    "description": "Understand containers versus virtual machines, how Docker works, and how to write efficient, secure Dockerfiles. Use volumes and networks, run multi-container apps with Docker Compose, and publish images to registries.",
+    "tools": ["Docker", "Docker Compose", "Docker Hub"],
+    "prerequisites": ["Linux Fundamentals", "Git and GitHub (recommended)"],
+    "objectives": [
+      "Explain images, containers, layers and the Docker architecture",
+      "Write optimized multi-stage Dockerfiles",
+      "Persist data with volumes and connect containers with networks",
+      "Run multi-service applications with Docker Compose",
+      "Publish images to a registry and apply container security basics"
+    ],
+    "topics": ["Virtual machines vs containers", "Docker architecture", "Docker Engine", "Docker images", "Containers", "Dockerfile", "Docker commands", "Volumes", "Networks", "Docker Compose", "Docker Hub", "Container registries", "Multi-stage builds", "Image optimization", "Container security", "Practical Docker projects"]
+  },
+  {
+    "slug": "ci-cd",
+    "title": "CI/CD Pipelines",
+    "icon": "Workflow",
+    "difficulty": "INTERMEDIATE",
+    "estimatedHours": 12,
+    "summary": "Build, test and deploy automatically with GitHub Actions and Jenkins.",
+    "description": "Design pipelines that build, test and ship code on every change. You will write GitHub Actions workflows (jobs, steps, runners, secrets), automate tests and Docker builds, publish images, automate deployments, and learn Jenkins and Jenkinsfiles.",
+    "tools": ["GitHub Actions", "YAML", "Jenkins", "Docker"],
+    "prerequisites": ["Git and GitHub", "Docker and Containerization"],
+    "objectives": [
+      "Explain pipeline stages and CI/CD architecture",
+      "Write GitHub Actions workflows with jobs, steps and secrets",
+      "Automate tests and Docker image builds",
+      "Deploy automatically and troubleshoot failing pipelines",
+      "Write a basic Jenkinsfile"
+    ],
+    "topics": ["CI/CD fundamentals", "Pipeline architecture", "GitHub Actions", "YAML", "Workflows", "Jobs", "Steps", "Runners", "Secrets", "Automated testing", "Build automation", "Docker image building", "Docker Hub publishing", "Deployment automation", "Jenkins", "Jenkinsfiles", "Pipeline troubleshooting"]
+  },
+  {
+    "slug": "cloud-and-aws",
+    "title": "Cloud and AWS",
+    "icon": "Cloud",
+    "difficulty": "INTERMEDIATE",
+    "estimatedHours": 14,
+    "summary": "Cloud computing fundamentals and core AWS services.",
+    "description": "Learn cloud service and deployment models, then the AWS building blocks every DevOps engineer uses: IAM, EC2, S3, VPC, subnets, security groups, load balancers, Auto Scaling and the AWS CLI, with a focus on security and cost awareness.",
+    "tools": ["AWS", "AWS CLI"],
+    "prerequisites": ["Linux Fundamentals", "Computer Networking"],
+    "objectives": [
+      "Compare IaaS, PaaS and SaaS and public, private and hybrid cloud",
+      "Secure an AWS account with IAM best practices",
+      "Launch EC2 instances inside a VPC with proper security groups",
+      "Store data in S3 and automate tasks with the AWS CLI",
+      "Design a load-balanced, auto-scaling deployment"
+    ],
+    "topics": ["Cloud computing", "IaaS, PaaS and SaaS", "Public, private and hybrid cloud", "AWS global infrastructure", "IAM", "EC2", "S3", "VPC", "Subnets", "Security groups", "Load balancers", "Auto Scaling", "AWS CLI", "Cloud deployment", "Cloud security"]
+  },
+  {
+    "slug": "terraform",
+    "title": "Terraform",
+    "icon": "Layers",
+    "difficulty": "INTERMEDIATE",
+    "estimatedHours": 10,
+    "summary": "Provision infrastructure as code with Terraform.",
+    "description": "Describe infrastructure in code and let Terraform create it. Learn providers, resources, variables, outputs, data sources, state, modules and workspaces, and build reusable infrastructure projects.",
+    "tools": ["Terraform", "HCL", "AWS"],
+    "prerequisites": ["Cloud and AWS"],
+    "objectives": [
+      "Explain Infrastructure as Code and Terraform's architecture",
+      "Write configurations with providers, resources, variables and outputs",
+      "Manage state safely",
+      "Organise code into reusable modules and workspaces"
+    ],
+    "topics": ["Infrastructure as Code", "Terraform architecture", "Providers", "Resources", "Variables", "Outputs", "Data sources", "State files", "Modules", "Workspaces", "Terraform commands", "Provisioning", "Terraform projects"]
+  },
+  {
+    "slug": "ansible",
+    "title": "Ansible",
+    "icon": "Settings2",
+    "difficulty": "INTERMEDIATE",
+    "estimatedHours": 8,
+    "summary": "Configure fleets of servers consistently with Ansible.",
+    "description": "Learn configuration management with Ansible: inventories, ad-hoc commands, playbooks, tasks, variables, handlers, roles and templates, and automate the setup of real servers.",
+    "tools": ["Ansible", "YAML", "Jinja2"],
+    "prerequisites": ["Linux Fundamentals"],
+    "objectives": [
+      "Explain configuration management and Ansible's agentless architecture",
+      "Write inventories and run ad-hoc commands",
+      "Write idempotent playbooks with handlers and templates",
+      "Structure automation into roles"
+    ],
+    "topics": ["Configuration management", "Ansible architecture", "Inventory", "Ad-hoc commands", "Playbooks", "Tasks", "Variables", "Handlers", "Roles", "Templates", "Server automation", "Ansible projects"]
+  },
+  {
+    "slug": "kubernetes",
+    "title": "Kubernetes",
+    "icon": "Ship",
+    "difficulty": "ADVANCED",
+    "estimatedHours": 16,
+    "summary": "Orchestrate containers in production with Kubernetes.",
+    "description": "Understand why orchestration exists and how Kubernetes works, from the control plane to worker nodes. Deploy and expose applications with Pods, Deployments, Services, ConfigMaps, Secrets, volumes and Ingress, package them with Helm, and practise locally on Minikube.",
+    "tools": ["Kubernetes", "kubectl", "Minikube", "Helm"],
+    "prerequisites": ["Docker and Containerization"],
+    "objectives": [
+      "Explain the Kubernetes architecture",
+      "Deploy and scale applications with Deployments and ReplicaSets",
+      "Expose applications with Services and Ingress",
+      "Manage configuration and secrets",
+      "Package applications with Helm"
+    ],
+    "topics": ["Container orchestration", "Kubernetes architecture", "Control plane", "Worker nodes", "Pods", "ReplicaSets", "Deployments", "Services", "Namespaces", "ConfigMaps", "Secrets", "Persistent volumes", "Ingress", "Helm", "kubectl", "Minikube", "Kubernetes projects"]
+  },
+  {
+    "slug": "monitoring-and-observability",
+    "title": "Monitoring and Observability",
+    "icon": "Activity",
+    "difficulty": "INTERMEDIATE",
+    "estimatedHours": 10,
+    "summary": "Metrics, logs, traces and alerts with Prometheus and Grafana.",
+    "description": "You cannot fix what you cannot see. Learn the three pillars of observability, collect metrics with Prometheus and exporters, build Grafana dashboards, write alerts and health checks, and troubleshoot using data.",
+    "tools": ["Prometheus", "Grafana", "Node Exporter"],
+    "prerequisites": ["Linux Fundamentals", "Docker and Containerization"],
+    "objectives": [
+      "Explain metrics, logs and traces",
+      "Collect metrics with Prometheus and exporters",
+      "Build useful Grafana dashboards",
+      "Write alerts that point to real problems"
+    ],
+    "topics": ["Monitoring fundamentals", "Metrics", "Logs", "Traces", "Prometheus", "Grafana", "Exporters", "Dashboards", "Alerts", "Health checks", "Infrastructure monitoring", "Application monitoring", "Troubleshooting"]
+  },
+  {
+    "slug": "devsecops",
+    "title": "DevSecOps",
+    "icon": "ShieldCheck",
+    "difficulty": "ADVANCED",
+    "estimatedHours": 8,
+    "summary": "Build security into every stage of the pipeline.",
+    "description": "Shift security left: secure coding, secrets management, dependency and container scanning, vulnerability management, IAM, and security automation inside CI/CD and infrastructure.",
+    "tools": ["Trivy", "Dependabot", "GitHub Actions"],
+    "prerequisites": ["CI/CD Pipelines", "Docker and Containerization"],
+    "objectives": [
+      "Explain DevSecOps and the shared-responsibility mindset",
+      "Manage secrets without leaking them",
+      "Scan dependencies and container images in CI",
+      "Apply least-privilege IAM and infrastructure security"
+    ],
+    "topics": ["DevSecOps fundamentals", "Secure coding", "Secrets management", "Dependency scanning", "Container scanning", "Vulnerability management", "IAM", "Security automation", "Secure CI/CD", "Infrastructure security"]
+  },
+  {
+    "slug": "advanced-devops",
+    "title": "Advanced DevOps",
+    "icon": "Rocket",
+    "difficulty": "ADVANCED",
+    "estimatedHours": 12,
+    "summary": "GitOps, deployment strategies, reliability and incident management.",
+    "description": "Go beyond the basics: GitOps with Argo CD, Helm, microservices, blue-green and canary deployments, high availability, disaster recovery, cloud-native architecture, Site Reliability Engineering and incident management.",
+    "tools": ["Argo CD", "Helm", "Kubernetes"],
+    "prerequisites": ["Kubernetes", "CI/CD Pipelines"],
+    "objectives": [
+      "Run GitOps deployments with Argo CD",
+      "Choose and implement blue-green and canary deployments",
+      "Design for high availability and disaster recovery",
+      "Apply SRE practices and run an incident"
+    ],
+    "topics": ["GitOps", "Argo CD", "Helm", "Microservices", "Deployment strategies", "Blue-green deployments", "Canary deployments", "High availability", "Disaster recovery", "Infrastructure automation", "Cloud-native architecture", "Site Reliability Engineering", "Incident management"]
+  },
+  {
+    "slug": "career-and-interview-preparation",
+    "title": "Career and Interview Preparation",
+    "icon": "Briefcase",
+    "difficulty": "BEGINNER",
+    "estimatedHours": 6,
+    "summary": "Land your first DevOps role: resume, portfolio and interviews.",
+    "description": "Turn your skills into a job. Understand DevOps roles, build a resume and GitHub portfolio, practise explaining your projects, and prepare for Linux, Git, Docker, AWS, Terraform, Kubernetes, CI/CD and scenario-based interview questions.",
+    "tools": ["GitHub"],
+    "prerequisites": ["Any three technical courses"],
+    "objectives": [
+      "Describe junior DevOps roles and the skills they require",
+      "Write a focused DevOps resume",
+      "Present a GitHub portfolio and explain projects clearly",
+      "Answer technical and scenario-based interview questions"
+    ],
+    "topics": ["DevOps Engineer roles", "Junior DevOps Engineer skills", "Resume creation", "GitHub portfolio", "Project demonstrations", "Linux interviews", "Git interviews", "Docker interviews", "AWS interviews", "Terraform interviews", "Kubernetes interviews", "CI/CD interviews", "Scenario-based questions", "Mock interviews"]
+  }
+]

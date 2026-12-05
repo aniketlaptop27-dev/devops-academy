@@ -1,0 +1,344 @@
+course: docker-and-containerization
+modules:
+  - slug: containers-basics
+    title: Container basics
+    lessons:
+      - slug: why-containers
+        title: Containers, images and Docker architecture
+        minutes: 25
+        summary: What a container really is, and how it differs from a virtual machine.
+        terms:
+          - term: Image
+            definition: A read-only template containing an app and its dependencies, built in layers.
+          - term: Container
+            definition: A running instance of an image — an isolated process with its own filesystem and network.
+          - term: Registry
+            definition: A server that stores images, such as Docker Hub or GitHub Container Registry.
+          - term: Docker daemon
+            definition: The background service (dockerd) that builds, runs and manages containers for the docker CLI.
+        resources:
+          - title: Docker Docs — Get started
+            url: https://docs.docker.com/get-started/
+          - title: Docker Docs — What is a container?
+            url: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/
+        content: |
+          ## "It works on my machine" — solved
+
+          An app needs a specific runtime version, libraries and configuration. A **container** packages all of that so it runs the same on a laptop, a CI runner and a production server.
+
+          ## Containers vs virtual machines
+
+          ```text
+          Virtual machines                    Containers
+          ┌─────┐ ┌─────┐ ┌─────┐            ┌─────┐ ┌─────┐ ┌─────┐
+          │ App │ │ App │ │ App │            │ App │ │ App │ │ App │
+          │ OS  │ │ OS  │ │ OS  │            └─────┘ └─────┘ └─────┘
+          └─────┘ └─────┘ └─────┘            Container runtime (Docker)
+          Hypervisor                          Host operating system (Linux kernel)
+          Hardware                            Hardware
+          ```
+
+          | | Virtual machine | Container |
+          | --- | --- | --- |
+          | Includes | Full guest OS | Only the app and its libraries |
+          | Size | Gigabytes | Megabytes |
+          | Start time | Minutes | Seconds or less |
+          | Isolation | Strong (separate kernel) | Process-level (shared kernel) |
+
+          Containers use Linux kernel features — **namespaces** (isolation of processes, network, filesystem) and **cgroups** (limits on CPU and memory). On Windows and macOS, Docker Desktop runs a small Linux VM to provide that kernel.
+
+          ## Images and containers
+
+          An **image** is like a class; a **container** is an object made from it. One image can run as many containers.
+
+          Images are built in **layers**. Each Dockerfile instruction adds a layer, and unchanged layers are cached — that is why rebuilding is fast.
+
+          ## Architecture
+
+          ```mermaid
+          flowchart LR
+            CLI[docker CLI] -->|API| D[Docker daemon]
+            D --> C1[container]
+            D --> C2[container]
+            D <-->|pull / push| R[(Registry: Docker Hub, GHCR, ECR)]
+          ```
+
+          ## Your first containers
+
+          ```bash
+          docker run hello-world
+          docker run -d --name web -p 8080:80 nginx   # detached, port 8080 on host → 80 in container
+          docker ps                                   # running containers
+          curl http://localhost:8080                  # nginx welcome page
+          docker logs web
+          docker stop web && docker rm web
+          docker images                               # images on this machine
+          ```
+
+          `-p 8080:80` means **host:container**. Forgetting `-p` is the most common reason "the container runs but I can't reach it".
+
+          ## Image names
+
+          `ghcr.io/acme/shop-api:1.4.2`
+
+          - `ghcr.io` — registry (Docker Hub if omitted)
+          - `acme/shop-api` — repository
+          - `1.4.2` — tag (defaults to `latest`)
+
+          Avoid `latest` in production — pin a specific version so deployments are repeatable.
+      - slug: docker-commands
+        title: Working with containers day to day
+        minutes: 20
+        summary: Inspect, debug and clean up containers.
+        terms:
+          - term: Detached mode
+            definition: Running a container in the background with -d.
+          - term: docker exec
+            definition: Runs a command inside an already running container, e.g. to open a shell.
+          - term: Dangling image
+            definition: An untagged image layer left over from rebuilds, safe to prune.
+        resources:
+          - title: Docker CLI reference
+            url: https://docs.docker.com/reference/cli/docker/
+        content: |
+          ## Lifecycle commands
+
+          | Command | What it does |
+          | --- | --- |
+          | `docker run IMAGE` | create and start a container |
+          | `docker ps` / `docker ps -a` | list running / all containers |
+          | `docker stop NAME` | stop gracefully |
+          | `docker start NAME` | start a stopped container |
+          | `docker rm NAME` | remove a stopped container (`-f` to force) |
+          | `docker images` | list images |
+          | `docker pull IMAGE` | download an image |
+          | `docker rmi IMAGE` | remove an image |
+
+          ## Useful `docker run` flags
+
+          ```bash
+          docker run -d \
+            --name api \
+            -p 3000:3000 \
+            -e NODE_ENV=production \
+            -v "$PWD/data:/app/data" \
+            --restart unless-stopped \
+            --memory 512m \
+            myorg/api:1.2.0
+          ```
+
+          - `-e` sets environment variables
+          - `-v host:container` mounts a folder
+          - `--restart unless-stopped` restarts after crashes and reboots
+          - `--memory` caps RAM
+
+          ## Debugging
+
+          ```bash
+          docker logs -f api                 # follow logs
+          docker exec -it api sh             # shell inside (bash if the image has it)
+          docker inspect api                 # full JSON config: IP, mounts, env
+          docker stats                       # live CPU / memory per container
+          docker run --rm -it alpine sh      # throwaway container for experiments
+          ```
+
+          A container **exits immediately** when its main process ends. If `docker ps` shows nothing, run `docker ps -a` and `docker logs NAME` to see why it stopped.
+
+          ## Cleaning up
+
+          ```bash
+          docker container prune     # remove stopped containers
+          docker image prune         # remove dangling images
+          docker system df           # what is using disk
+          docker system prune        # all of the above (asks first)
+          ```
+
+          Docker can quietly fill a disk on CI runners and servers — pruning is routine maintenance.
+  - slug: building-images
+    title: Building and composing
+    lessons:
+      - slug: dockerfiles
+        title: Writing good Dockerfiles
+        minutes: 30
+        summary: Instructions, layer caching, multi-stage builds and security basics.
+        terms:
+          - term: Dockerfile
+            definition: A text file of instructions for building an image.
+          - term: Build context
+            definition: The folder sent to Docker when building; COPY can only use files from it.
+          - term: Multi-stage build
+            definition: A Dockerfile with several FROM stages, copying only the final artefacts into a small runtime image.
+          - term: .dockerignore
+            definition: Lists files to exclude from the build context, like .git and node_modules.
+        resources:
+          - title: Dockerfile reference
+            url: https://docs.docker.com/reference/dockerfile/
+          - title: Docker Docs — Building best practices
+            url: https://docs.docker.com/build/building/best-practices/
+          - title: Docker Docs — Multi-stage builds
+            url: https://docs.docker.com/build/building/multi-stage/
+        content: |
+          ## A simple Python app image
+
+          ```dockerfile
+          FROM python:3.12-slim
+          WORKDIR /app
+          COPY requirements.txt .
+          RUN pip install --no-cache-dir -r requirements.txt
+          COPY . .
+          EXPOSE 8000
+          CMD ["python", "app.py"]
+          ```
+
+          ```bash
+          docker build -t flask-app:1.0 .
+          docker run -d -p 8000:8000 flask-app:1.0
+          ```
+
+          ## The main instructions
+
+          | Instruction | Purpose |
+          | --- | --- |
+          | `FROM` | base image to start from |
+          | `WORKDIR` | set (and create) the working directory |
+          | `COPY` | copy files from the build context |
+          | `RUN` | run a command at **build** time |
+          | `ENV` | set environment variables |
+          | `EXPOSE` | document the port the app listens on |
+          | `USER` | which user the app runs as |
+          | `CMD` / `ENTRYPOINT` | what runs when the container **starts** |
+
+          ## Order for caching
+
+          Docker reuses cached layers until a layer changes; every later layer is rebuilt. Copy the dependency file and install **before** copying the rest of the code — then editing code doesn't reinstall every package.
+
+          ## Multi-stage builds: small and safe
+
+          ```dockerfile
+          # build stage
+          FROM node:22-alpine AS build
+          WORKDIR /app
+          COPY package*.json ./
+          RUN npm ci
+          COPY . .
+          RUN npm run build
+
+          # runtime stage
+          FROM node:22-alpine
+          WORKDIR /app
+          ENV NODE_ENV=production
+          COPY --from=build /app/dist ./dist
+          COPY package*.json ./
+          RUN npm ci --omit=dev
+          USER node
+          EXPOSE 3000
+          CMD ["node", "dist/server.js"]
+          ```
+
+          Compilers, dev dependencies and source code stay in the build stage. The final image is smaller, faster to pull and has less attack surface.
+
+          ## Security basics
+
+          - Use small, official base images (`-slim`, `-alpine`, distroless) and pin versions.
+          - Run as a **non-root user** (`USER`).
+          - Never `COPY` secrets or `.env` into an image — anyone who pulls it can read them.
+          - Add a `.dockerignore`:
+
+          ```text
+          .git
+          node_modules
+          .env
+          *.log
+          ```
+
+          - Scan images for known vulnerabilities (Trivy, Docker Scout) in CI.
+      - slug: volumes-networks-compose
+        title: Volumes, networks and Docker Compose
+        minutes: 30
+        summary: Persist data, connect containers and run multi-container apps with one command.
+        terms:
+          - term: Volume
+            definition: Storage managed by Docker that survives container removal.
+          - term: Bridge network
+            definition: A private virtual network on the host; containers on the same user-defined network reach each other by name.
+          - term: Docker Compose
+            definition: A tool that defines and runs multi-container apps from a compose.yaml file.
+        resources:
+          - title: Docker Docs — Volumes
+            url: https://docs.docker.com/engine/storage/volumes/
+          - title: Docker Docs — Networking overview
+            url: https://docs.docker.com/engine/network/
+          - title: Docker Compose documentation
+            url: https://docs.docker.com/compose/
+        content: |
+          ## Containers are disposable — data is not
+
+          Anything written inside a container's filesystem disappears when the container is removed. Use:
+
+          - **Named volumes** for databases and app data: `-v pgdata:/var/lib/postgresql/data`
+          - **Bind mounts** to share a host folder, great for development: `-v "$PWD:/app"`
+
+          ```bash
+          docker volume create pgdata
+          docker volume ls
+          docker volume inspect pgdata
+          ```
+
+          ## Networks
+
+          On a user-defined network, containers find each other **by name** through Docker's built-in DNS:
+
+          ```bash
+          docker network create app-net
+          docker run -d --name db --network app-net -e POSTGRES_PASSWORD=example postgres:16
+          docker run -d --name api --network app-net -e DATABASE_HOST=db -p 8000:8000 myapi
+          ```
+
+          The API connects to `db:5432`. Only the API's port is published to the host; the database stays private.
+
+          ## Docker Compose
+
+          Typing long `docker run` commands does not scale. Describe the app in `compose.yaml`:
+
+          ```yaml
+          services:
+            web:
+              build: .
+              ports:
+                - "8000:8000"
+              environment:
+                DATABASE_URL: postgresql://app:example@db:5432/app
+              depends_on:
+                db:
+                  condition: service_healthy
+
+            db:
+              image: postgres:16
+              environment:
+                POSTGRES_USER: app
+                POSTGRES_PASSWORD: example
+                POSTGRES_DB: app
+              volumes:
+                - pgdata:/var/lib/postgresql/data
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U app"]
+                interval: 5s
+                retries: 5
+
+          volumes:
+            pgdata:
+          ```
+
+          ```bash
+          docker compose up -d --build    # build and start everything
+          docker compose ps
+          docker compose logs -f web
+          docker compose down             # stop and remove containers (volumes kept)
+          docker compose down -v          # also delete volumes — data is gone
+          ```
+
+          Compose creates a network for the project automatically, so `web` reaches `db` by name.
+
+          ## Where Compose fits
+
+          Compose is perfect for local development, demos and small single-server deployments. For many servers, self-healing and rolling updates, you move to an orchestrator such as **Kubernetes** — which you will learn later.

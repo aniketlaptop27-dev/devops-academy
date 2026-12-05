@@ -1,0 +1,66 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:06.842
+Let's build a real tool: a disk usage check that logs results and fails loudly, then schedule it with cron.
+
+2
+00:00:07.292 --> 00:00:12.700
+D F prints the used percentage, tail drops the header, and T R keeps only the digits.
+
+3
+00:00:12.700 --> 00:00:14.927
+Double parentheses compare numbers.
+
+4
+00:00:14.927 --> 00:00:21.927
+Warnings go to standard error, and the script exits with one, so anything calling it knows something is wrong.
+
+5
+00:00:22.377 --> 00:00:25.534
+Functions give names to reusable blocks of commands.
+
+6
+00:00:25.884 --> 00:00:29.404
+Use the local keyword so variables stay inside the function.
+
+7
+00:00:29.754 --> 00:00:36.581
+A function's success or failure is the exit code of its last command, so you can use it directly in an if statement.
+
+8
+00:00:37.031 --> 00:00:39.266
+Cron runs commands on a schedule.
+
+9
+00:00:39.266 --> 00:00:43.194
+Five stars stand for minute, hour, day, month and weekday.
+
+10
+00:00:43.194 --> 00:00:45.971
+Star slash five means every five minutes.
+
+11
+00:00:45.971 --> 00:00:52.135
+Always use full paths, and send errors to the same log with two greater than ampersand one.
+
+12
+00:00:52.585 --> 00:00:53.521
+Run ShellCheck.
+
+13
+00:00:53.521 --> 00:00:55.891
+It catches quoting bugs and much more.
+
+14
+00:00:56.241 --> 00:01:00.572
+Make scripts safe to run twice, for example with make directory dash P.
+
+15
+00:01:00.922 --> 00:01:06.938
+When a script grows past about a hundred lines, or needs JSON and APIs, switch to Python.
+
+16
+00:01:07.388 --> 00:01:13.895
+To recap: small scripts with clear exit codes, scheduled by cron, are the start of real automation.
+

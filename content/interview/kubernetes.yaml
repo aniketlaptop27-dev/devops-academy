@@ -1,0 +1,40 @@
+category: kubernetes
+label: Kubernetes
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is a Pod?
+  answer: |
+    The smallest deployable unit: one or more containers that share a network namespace (IP, ports) and volumes, scheduled together on one node.
+  followUps: []
+- level: BEGINNER
+  scenario: false
+  question: Deployment vs StatefulSet?
+  answer: |
+    Deployments manage interchangeable, stateless Pods with rolling updates. StatefulSets give each Pod a stable identity, ordered rollout and its own persistent volume — for databases and clustered systems.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How does a Service find its Pods?
+  answer: |
+    Through its label selector; the endpoints controller tracks ready Pods matching the labels, and kube-proxy (or the CNI) routes the Service's virtual IP to those endpoints.
+  followUps:
+  - What if the endpoints list is empty?
+- level: INTERMEDIATE
+  scenario: true
+  question: A Pod is stuck in CrashLoopBackOff. What do you do?
+  answer: |
+    `kubectl describe pod` for events and exit codes, `kubectl logs --previous` for the crashed container's output, check config/secrets/env, liveness probe settings, resource limits (OOMKilled), and the command/entrypoint. Reproduce locally with the same image if needed.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: Explain requests and limits.
+  answer: |
+    Requests are what the scheduler reserves and what HPA utilisation is based on; limits are the maximum. Exceeding a memory limit gets the container OOM-killed; exceeding a CPU limit throttles it.
+  followUps: []
+- level: ADVANCED
+  scenario: false
+  question: How would you do a zero-downtime deployment on Kubernetes?
+  answer: |
+    Rolling update with `maxUnavailable: 0`, a proper readiness probe, a preStop hook/graceful shutdown handling SIGTERM within terminationGracePeriodSeconds, PodDisruptionBudgets, multiple replicas, and backwards-compatible database migrations.
+  followUps: []

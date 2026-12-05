@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.219
+Bash is great for gluing commands together.
+
+2
+00:00:03.219 --> 00:00:09.501
+Python is better when you need data structures, JSON, APIs, proper error handling or tests.
+
+3
+00:00:09.501 --> 00:00:11.365
+Let's cover the essentials.
+
+4
+00:00:11.815 --> 00:00:17.114
+Create a virtual environment for each project, so its packages stay separate.
+
+5
+00:00:17.114 --> 00:00:22.000
+Activate it, install packages, and save them to requirements dot T X T.
+
+6
+00:00:22.000 --> 00:00:24.615
+Add the dot venv folder to git ignore.
+
+7
+00:00:25.065 --> 00:00:31.516
+Lists hold ordered items, and dictionaries hold key value pairs, the same shape as JSON and YAML.
+
+8
+00:00:31.516 --> 00:00:35.241
+F strings make it easy to build messages from variables.
+
+9
+00:00:35.691 --> 00:00:38.684
+Python reads JSON and YAML in one line each.
+
+10
+00:00:38.684 --> 00:00:44.672
+Always use safe load for YAML, never plain load, because untrusted files could run code.
+
+11
+00:00:45.122 --> 00:00:48.706
+To run commands, use subprocess run with a list of arguments.
+
+12
+00:00:49.056 --> 00:00:51.612
+Never build a shell string from user input.
+
+13
+00:00:51.612 --> 00:00:53.515
+That is a command injection bug.
+
+14
+00:00:53.865 --> 00:00:59.369
+Check equals true raises an error if the command fails, so problems are not silently ignored.
+
+15
+00:00:59.819 --> 00:01:06.880
+To recap: isolate dependencies, use lists and dictionaries, load data safely, and run commands without a shell.
+

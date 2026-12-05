@@ -1,0 +1,33 @@
+category: devsecops
+label: DevSecOps
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What does "shift left" mean?
+  answer: |
+    Moving security testing earlier — into code review and CI — so issues are found when they are cheapest to fix.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: Which security checks would you add to a CI pipeline?
+  answer: |
+    Secret scanning, SAST, dependency (SCA) scanning, container image scanning, IaC misconfiguration scanning, and possibly DAST against staging — tuned to fail on high-severity, fixable issues.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you manage secrets for applications on Kubernetes?
+  answer: |
+    Store them in a secrets manager and sync with External Secrets (or use Sealed Secrets/SOPS for GitOps), enable etcd encryption at rest, restrict RBAC access, mount as files where possible, and rotate regularly.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: A critical CVE is announced in a library you use. What do you do?
+  answer: |
+    Identify affected services quickly (SBOMs/scanners), assess exploitability and exposure, patch or mitigate (WAF rules, config), rebuild and redeploy images through the pipeline, verify, and communicate status.
+  followUps: []
+- level: ADVANCED
+  scenario: false
+  question: What is software supply-chain security?
+  answer: |
+    Protecting everything that goes into your software: dependencies, build systems and artifacts. Practices include pinning and verifying dependencies, least-privilege CI tokens, signed artifacts (e.g. Sigstore/cosign), SBOMs, provenance attestations (SLSA) and reviewing third-party actions.
+  followUps: []

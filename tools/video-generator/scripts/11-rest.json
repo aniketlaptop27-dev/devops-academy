@@ -1,0 +1,1006 @@
+[
+ {
+  "course": "monitoring-and-observability",
+  "courseTitle": "Monitoring & Observability",
+  "lesson": "metrics-logs-traces",
+  "title": "Metrics, logs and traces",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Metrics, logs and traces",
+    "subtitle": "Knowing something is wrong before users tell you",
+    "say": "Monitoring answers known questions, like is the CPU high. Observability lets you answer questions you didn't know you'd need to ask. Let's look at the signals behind both."
+   },
+   {
+    "type": "bullets",
+    "title": "The three signals",
+    "say": null,
+    "points": [
+     [
+      "Metrics: is something wrong, and how much?",
+      "Metrics are numbers over time. They tell you if something is wrong, and how much."
+     ],
+     [
+      "Logs: what exactly happened?",
+      "Logs are timestamped events. They tell you what exactly happened."
+     ],
+     [
+      "Traces: where in the chain?",
+      "Traces follow one request through many services. They show where it was slow or failed."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "The four golden signals",
+    "say": null,
+    "points": [
+     [
+      "Latency (use p95/p99)",
+      "Latency, how long requests take. Watch percentiles like p ninety five, not just the average."
+     ],
+     [
+      "Traffic",
+      "Traffic, requests per second."
+     ],
+     [
+      "Errors",
+      "Errors, the rate of failed requests."
+     ],
+     [
+      "Saturation",
+      "And saturation, how full the system is: CPU, memory, disk and queues."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Alert on symptoms, not causes",
+    "say": null,
+    "points": [
+     [
+      "Bad: CPU above 80%",
+      "A bad alert is CPU above eighty percent. CPU can be high while users are perfectly happy."
+     ],
+     [
+      "Good: 2% of requests failing for 5 minutes",
+      "A good alert is: two percent of requests failing for five minutes. Users are affected."
+     ],
+     [
+      "Every alert needs a runbook",
+      "Every alert should be actionable and link to a runbook, or people learn to ignore it."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "SLIs, SLOs and error budgets",
+    "say": null,
+    "points": [
+     [
+      "SLI: the measurement",
+      "An S L I is the measurement, like the percentage of successful requests."
+     ],
+     [
+      "SLO: the target, e.g. 99.9%",
+      "An S L O is the target, like ninety nine point nine percent over thirty days."
+     ],
+     [
+      "Error budget: allowed failure",
+      "The error budget is the failure you can afford. About forty three minutes a month at ninety nine point nine."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: collect all three signals, watch the golden four, and alert only on what users feel.",
+    "points": [
+     [
+      "Metrics, logs, traces",
+      ""
+     ],
+     [
+      "Latency, traffic, errors, saturation",
+      ""
+     ],
+     [
+      "Alert on user-facing symptoms",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "monitoring-and-observability",
+  "courseTitle": "Monitoring & Observability",
+  "lesson": "prometheus",
+  "title": "Prometheus and PromQL",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Prometheus and {PromQL|prom Q L}",
+    "subtitle": "Scraping, querying and alerting",
+    "say": "Prometheus is the most widely used open source metrics system. In this video, you'll see how it collects metrics, how to query them, and how to write an alert."
+   },
+   {
+    "type": "bullets",
+    "title": "How it collects",
+    "say": null,
+    "points": [
+     [
+      "Scrapes /metrics every 15 seconds",
+      "Prometheus pulls metrics by scraping a slash metrics endpoint on each target, every fifteen seconds."
+     ],
+     [
+      "Exporters expose metrics for other systems",
+      "Exporters, like node exporter, expose metrics for systems that do not have their own."
+     ],
+     [
+      "Alertmanager routes alerts",
+      "Alerts go to Alertmanager, which groups them and sends notifications."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "PromQL essentials",
+    "lang": "promql",
+    "code": "up                                          # 1 if reachable\nrate(http_requests_total[5m])               # requests per second\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))      # error ratio",
+    "say": "Up is one for each reachable target. Counters only ever grow, so wrap them in rate to get per second values. Dividing five hundreds by all requests gives your error ratio.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "An alert rule",
+    "lang": "yaml",
+    "code": "- alert: HighErrorRate\n  expr: error_ratio > 0.02\n  for: 5m\n  labels: { severity: page }\n  annotations:\n    summary: \"More than 2% of requests are failing\"",
+    "say": "An alert rule has an expression, a for duration, labels and a summary. For five minutes means a brief spike won't wake anyone up.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: Prometheus scrapes targets, {PromQL|prom Q L} turns raw counters into rates and ratios, and alert rules with a for duration catch real problems.",
+    "points": [
+     [
+      "Pull-based scraping",
+      ""
+     ],
+     [
+      "rate() on counters",
+      ""
+     ],
+     [
+      "for: avoids flapping alerts",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "monitoring-and-observability",
+  "courseTitle": "Monitoring & Observability",
+  "lesson": "grafana",
+  "title": "Grafana dashboards and alerts",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Grafana dashboards and alerts",
+    "subtitle": "Dashboards people actually use",
+    "say": "Grafana turns metrics into dashboards. In this video, you'll connect it to Prometheus and design a dashboard that answers, is everything OK, in five seconds."
+   },
+   {
+    "type": "bullets",
+    "title": "Getting connected",
+    "say": null,
+    "points": [
+     [
+      "Add Prometheus as a data source",
+      "Add Prometheus as a data source."
+     ],
+     [
+      "Inside Docker, use http://prometheus:9090",
+      "Inside Docker, use the service name, prometheus port nine oh nine oh, not localhost."
+     ],
+     [
+      "Change the default admin password",
+      "And change the default admin password on first login."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Designing a good dashboard",
+    "say": null,
+    "points": [
+     [
+      "Golden signals at the top",
+      "Put the golden signals at the top, with green, amber and red thresholds."
+     ],
+     [
+      "Units on everything",
+      "Show units on every panel: seconds, percent, requests per second."
+     ],
+     [
+      "Variables instead of copies",
+      "Use variables, like instance or namespace, instead of copying dashboards."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Dashboards and alerts as code",
+    "say": null,
+    "points": [
+     [
+      "Export dashboards as JSON into Git",
+      "Export dashboards as JSON and keep them in Git."
+     ],
+     [
+      "Pick one alerting path",
+      "Use either Grafana alerting or Alertmanager as your main path, so you never get paged twice."
+     ],
+     [
+      "Add Loki for logs next to metrics",
+      "Add Loki for logs, so you can jump from a spike straight to the logs from that minute."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: connect Grafana, lead with the golden signals, and keep dashboards and alerts as code.",
+    "points": [
+     [
+      "Connect data sources by service name",
+      ""
+     ],
+     [
+      "Golden signals first, with units",
+      ""
+     ],
+     [
+      "Dashboards in Git",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "devsecops",
+  "courseTitle": "DevSecOps",
+  "lesson": "shift-left-security",
+  "title": "Shifting security left",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Shifting security left",
+    "subtitle": "Security checks in every pipeline",
+    "say": "If security is a review at the end, it either blocks releases or gets skipped. DevSecOps builds security checks into everyday work. Let's see how."
+   },
+   {
+    "type": "bullets",
+    "title": "What can go wrong",
+    "say": null,
+    "points": [
+     [
+      "Leaked secrets and vulnerable dependencies",
+      "Secrets get committed, and dependencies carry known vulnerabilities."
+     ],
+     [
+      "Insecure code and vulnerable images",
+      "Code has injection bugs, and base images contain outdated libraries."
+     ],
+     [
+      "Misconfiguration and supply-chain attacks",
+      "Infrastructure gets misconfigured, and third party packages or actions can be compromised."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "The checks",
+    "say": null,
+    "points": [
+     [
+      "Secret scanning",
+      "Secret scanning catches keys before they leak."
+     ],
+     [
+      "SAST and dependency scanning",
+      "Static analysis finds insecure code, and dependency scanning finds known vulnerabilities."
+     ],
+     [
+      "Image and IaC scanning",
+      "Image and infrastructure scanning catch vulnerable packages and risky settings like open databases."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Trivy in a pipeline",
+    "lang": "yaml",
+    "code": "- uses: aquasecurity/trivy-action@0.28.0\n  with:\n    image-ref: ghcr.io/acme/shop:${{ github.sha }}\n    severity: CRITICAL,HIGH\n    ignore-unfixed: true\n    exit-code: \"1\"",
+    "say": "Trivy scans the image and fails the build on critical or high vulnerabilities that have a fix available.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Being practical",
+    "say": null,
+    "points": [
+     [
+      "Don't fail on every low finding",
+      "Don't fail builds on every low severity finding, or people will bypass the tool."
+     ],
+     [
+      "Start with critical/high, fixable",
+      "Start with critical and high issues that can be fixed."
+     ],
+     [
+      "Tighten over time",
+      "Track the rest, and tighten over time."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: automate security checks in the pipeline, and roll them out in a way developers will keep using.",
+    "points": [
+     [
+      "Shift checks into CI",
+      ""
+     ],
+     [
+      "Secrets, code, dependencies, images, IaC",
+      ""
+     ],
+     [
+      "Fail on what matters, tighten later",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "devsecops",
+  "courseTitle": "DevSecOps",
+  "lesson": "secrets-and-hardening",
+  "title": "Secrets management and hardening",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Secrets management and hardening",
+    "subtitle": "Credentials, least privilege and safe containers",
+    "say": "Most incidents start with a leaked credential or too much permission. In this video, you'll learn where secrets belong and how to harden containers and servers."
+   },
+   {
+    "type": "bullets",
+    "title": "Where secrets belong",
+    "say": null,
+    "points": [
+     [
+      "Not in code, images or Git",
+      "Never put secrets in source code, Docker images, or Git."
+     ],
+     [
+      "Runtime environment or a secrets manager",
+      "Inject them at runtime, from environment variables or a secrets manager."
+     ],
+     [
+      "Short-lived credentials in CI",
+      "And in CI, prefer short lived credentials through O I D C."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "If a secret leaks",
+    "say": null,
+    "points": [
+     [
+      "Revoke and rotate immediately",
+      "Revoke and rotate it immediately. Assume it has already been used."
+     ],
+     [
+      "Check logs for misuse",
+      "Check the logs for unauthorised use."
+     ],
+     [
+      "Add a guard so it cannot happen again",
+      "Then add a guard, like push protection, so it cannot happen again."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Hardened container settings",
+    "lang": "yaml",
+    "code": "securityContext:\n  runAsNonRoot: true\n  allowPrivilegeEscalation: false\n  readOnlyRootFilesystem: true\n  capabilities:\n    drop: [\"ALL\"]",
+    "say": "In Kubernetes, this security context runs the container as non root, blocks privilege escalation, makes the filesystem read only, and drops every extra Linux capability.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Least privilege everywhere",
+    "say": null,
+    "points": [
+     [
+      "Narrow IAM policies and CI tokens",
+      "Keep I A M policies and CI tokens narrow."
+     ],
+     [
+      "Kubernetes RBAC",
+      "Use role based access control in Kubernetes."
+     ],
+     [
+      "SSH keys only, minimal open ports",
+      "On servers: S S H keys only, no root login, and only the ports you need."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: keep secrets out of artifacts, rotate fast when they leak, and give every person and service only the access it needs.",
+    "points": [
+     [
+      "Secrets at runtime, never in code",
+      ""
+     ],
+     [
+      "Rotate first, investigate second",
+      ""
+     ],
+     [
+      "Non-root, minimal privileges",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "advanced-devops",
+  "courseTitle": "Advanced DevOps",
+  "lesson": "gitops",
+  "title": "GitOps with Argo CD",
+  "slides": [
+   {
+    "type": "title",
+    "title": "GitOps with Argo CD",
+    "subtitle": "Git as the source of truth for your clusters",
+    "say": "With GitOps, a Git repository describes everything that should run, and an agent in the cluster keeps reality in sync. Let's see why teams love it."
+   },
+   {
+    "type": "bullets",
+    "title": "How it works",
+    "say": null,
+    "points": [
+     [
+      "A config repo holds the desired state",
+      "A configuration repository holds the Kubernetes manifests for each environment."
+     ],
+     [
+      "CI updates the image tag by pull request",
+      "When CI builds a new image, it opens a pull request that bumps the tag."
+     ],
+     [
+      "Argo CD pulls and applies",
+      "Argo CD, running inside the cluster, notices the change and applies it."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Why teams like it",
+    "say": null,
+    "points": [
+     [
+      "Every change has an audit trail",
+      "Every change is a commit, with an author and a review."
+     ],
+     [
+      "Rollback is git revert",
+      "Rolling back is just a git revert."
+     ],
+     [
+      "No cluster credentials in CI, drift is corrected",
+      "CI never needs cluster credentials, and manual changes in the cluster are detected and reverted."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "An Argo CD Application",
+    "lang": "yaml",
+    "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata: { name: shop, namespace: argocd }\nspec:\n  source:\n    repoURL: https://github.com/acme/shop-config\n    path: envs/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: shop\n  syncPolicy:\n    automated: { prune: true, selfHeal: true }",
+    "say": "An Application points Argo CD at a repository path and a destination namespace. Automated sync with self heal keeps the cluster exactly matching Git.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: GitOps makes deployments auditable, reversible and safer, with Argo CD keeping clusters in sync with Git.",
+    "points": [
+     [
+      "Git is the source of truth",
+      ""
+     ],
+     [
+      "Pull-based deployment",
+      ""
+     ],
+     [
+      "Rollback = revert",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "advanced-devops",
+  "courseTitle": "Advanced DevOps",
+  "lesson": "packaging-and-scaling",
+  "title": "Helm, autoscaling and service meshes",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Helm, autoscaling and service meshes",
+    "subtitle": "Packaging and scaling Kubernetes apps",
+    "say": "As you run more services, copy pasting {YAML|yammel} stops scaling. In this video, you'll package apps with Helm, scale them automatically, and see when a service mesh helps."
+   },
+   {
+    "type": "code",
+    "title": "Helm",
+    "lang": "bash",
+    "code": "helm install my-redis bitnami/redis --set auth.enabled=true\nhelm upgrade my-redis bitnami/redis -f values-prod.yaml\nhelm rollback my-redis 1\nhelm list",
+    "say": "Helm charts are templated manifests with configurable values. Install, upgrade with a values file per environment, and roll back to any previous revision.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Autoscaling",
+    "say": null,
+    "points": [
+     [
+      "HPA changes replica counts",
+      "A horizontal Pod autoscaler adds or removes replicas based on metrics like CPU."
+     ],
+     [
+      "It needs requests and metrics-server",
+      "It needs resource requests on your containers and the metrics server add on."
+     ],
+     [
+      "Cluster autoscalers add nodes",
+      "Cluster autoscalers then add nodes when Pods have nowhere to run."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Service meshes",
+    "say": null,
+    "points": [
+     [
+      "mTLS, retries and traffic splitting",
+      "A service mesh adds encrypted service to service traffic, retries, timeouts and traffic splitting."
+     ],
+     [
+      "No app code changes",
+      "It works through proxies, without changing your code."
+     ],
+     [
+      "Adds complexity: you may not need one yet",
+      "But it adds real complexity. Many teams don't need one until they run dozens of services."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: package with Helm, scale with autoscalers, and adopt a service mesh only when the benefits outweigh the complexity.",
+    "points": [
+     [
+      "Helm templates + values",
+      ""
+     ],
+     [
+      "HPA needs requests",
+      ""
+     ],
+     [
+      "Mesh only when you need it",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "advanced-devops",
+  "courseTitle": "Advanced DevOps",
+  "lesson": "sre-practices",
+  "title": "SRE practices, incidents and postmortems",
+  "slides": [
+   {
+    "type": "title",
+    "title": "SRE practices, incidents and postmortems",
+    "subtitle": "How mature teams run production",
+    "say": "Site reliability engineering applies software engineering to operations. In this video, you'll learn how good teams respond to incidents and learn from them."
+   },
+   {
+    "type": "bullets",
+    "title": "Incident response",
+    "say": null,
+    "points": [
+     [
+      "Acknowledge and assess impact",
+      "When an alert fires, acknowledge it and assess the impact: who is affected, and how badly."
+     ],
+     [
+      "Mitigate first: roll back, scale, fail over",
+      "Mitigate first. Roll back, scale up or fail over to restore service, before hunting for the root cause."
+     ],
+     [
+      "Communicate, then resolve and follow up",
+      "Keep stakeholders updated, then fix properly and write a postmortem."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Blameless postmortems",
+    "say": null,
+    "points": [
+     [
+      "Timeline and impact",
+      "Write a timeline and describe the impact."
+     ],
+     [
+      "Systemic causes, not people",
+      "Look for systemic causes. People make mistakes; systems should make mistakes hard and recovery easy."
+     ],
+     [
+      "Action items with owners",
+      "Finish with action items, each with an owner and a date."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Everyday reliability",
+    "say": null,
+    "points": [
+     [
+      "Reduce toil by automating it",
+      "Reduce toil, the manual, repetitive work, by automating it."
+     ],
+     [
+      "Chaos engineering tests resilience",
+      "Chaos engineering deliberately injects failures, to prove systems degrade gracefully."
+     ],
+     [
+      "Cost awareness is reliability too",
+      "And watch costs: right size, autoscale, and tag everything."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: restore service first, learn without blame, and keep automating the boring work away.",
+    "points": [
+     [
+      "Mitigate before root cause",
+      ""
+     ],
+     [
+      "Blameless postmortems",
+      ""
+     ],
+     [
+      "Automate toil",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "career-and-interview-preparation",
+  "courseTitle": "Career & Interview Preparation",
+  "lesson": "portfolio",
+  "title": "Building a portfolio that gets interviews",
+  "slides": [
+   {
+    "type": "title",
+    "title": "A portfolio that gets interviews",
+    "subtitle": "Show, don't list",
+    "say": "A resume line listing Docker, Kubernetes and Terraform is weak. A GitHub project where those tools build, test and deploy a real app is strong. Let's build that portfolio."
+   },
+   {
+    "type": "bullets",
+    "title": "Three projects are enough",
+    "say": null,
+    "points": [
+     [
+      "A containerised app with CI/CD",
+      "First, a containerised app with a pipeline that tests, builds and publishes images."
+     ],
+     [
+      "Infrastructure as code",
+      "Second, Terraform that creates cloud infrastructure, with remote state and plans on pull requests."
+     ],
+     [
+      "Kubernetes with monitoring",
+      "Third, the app on Kubernetes with Prometheus and Grafana, ideally deployed with GitOps."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "README checklist",
+    "say": null,
+    "points": [
+     [
+      "Summary, diagram, stack",
+      "A one sentence summary, an architecture diagram, and the tech stack."
+     ],
+     [
+      "Tested run instructions",
+      "Run instructions that work on a fresh machine."
+     ],
+     [
+      "Challenges and what you learned",
+      "And the challenges you hit and how you solved them. That is what interviewers ask about."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Resume tips",
+    "say": null,
+    "points": [
+     [
+      "Lead with impact",
+      "Lead with impact: built a pipeline that cut deploy time from thirty minutes to six."
+     ],
+     [
+      "GitHub link at the top",
+      "Put your GitHub link at the top."
+     ],
+     [
+      "Projects first, certifications second",
+      "Certifications help pass filters, but projects prove you can do the work."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: build a few complete projects, document them well, and describe your work by its impact. The Projects section of this academy is designed for exactly this.",
+    "points": [
+     [
+      "Three end-to-end projects",
+      ""
+     ],
+     [
+      "READMEs for busy readers",
+      ""
+     ],
+     [
+      "Impact-focused resume",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "career-and-interview-preparation",
+  "courseTitle": "Career & Interview Preparation",
+  "lesson": "interviews",
+  "title": "Acing DevOps interviews",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Acing DevOps interviews",
+    "subtitle": "What each stage tests, and how to answer",
+    "say": "DevOps interviews test fundamentals, hands-on skills and how you think under pressure. In this video, you'll learn what to expect and how to answer well."
+   },
+   {
+    "type": "bullets",
+    "title": "Typical stages",
+    "say": null,
+    "points": [
+     [
+      "Recruiter and technical screen",
+      "A recruiter screen, then a technical screen on Linux, networking, Git, Docker and CI CD."
+     ],
+     [
+      "Hands-on task",
+      "A hands on task, like fixing a Dockerfile or writing a pipeline."
+     ],
+     [
+      "System design and behavioural",
+      "Then system design, troubleshooting scenarios, and behavioural questions."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Scenario questions: show your method",
+    "say": null,
+    "points": [
+     [
+      "Check scope first",
+      "For the website is down, first check the scope: everyone, or some users?"
+     ],
+     [
+      "Work through the layers",
+      "Then work through the layers: D N S, load balancer, service status, logs, and recent changes."
+     ],
+     [
+      "Mitigate, then find the root cause",
+      "Mitigate first, for example by rolling back, then find the root cause. Think out loud."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "STAR for behavioural questions",
+    "say": null,
+    "points": [
+     [
+      "Situation and task",
+      "Describe the situation and your task."
+     ],
+     [
+      "Action",
+      "Explain the action you took."
+     ],
+     [
+      "Result",
+      "And the result, ideally with a number. Your academy projects make great stories."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "When you don't know",
+    "say": null,
+    "points": [
+     [
+      "Say so honestly",
+      "Say you haven't used it."
+     ],
+     [
+      "Reason from what you know",
+      "Then reason from similar tools you do know."
+     ],
+     [
+      "Never bluff",
+      "Honesty plus reasoning is a good answer. Bluffing is not."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: prepare fundamentals, show a clear method, tell structured stories, and be honest. Practise in Interview Prep and with the AI mentor.",
+    "points": [
+     [
+      "Expect fundamentals + hands-on",
+      ""
+     ],
+     [
+      "Think out loud, layer by layer",
+      ""
+     ],
+     [
+      "STAR stories, honest reasoning",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "career-and-interview-preparation",
+  "courseTitle": "Career & Interview Preparation",
+  "lesson": "career-paths",
+  "title": "Career paths and your first 90 days",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Career paths and your first 90 days",
+    "subtitle": "Where DevOps can take you",
+    "say": "DevOps skills open several related roles. In this final video, we'll look at those paths and how to make a strong start in a new job."
+   },
+   {
+    "type": "bullets",
+    "title": "Related roles",
+    "say": null,
+    "points": [
+     [
+      "DevOps engineer",
+      "DevOps engineers focus on pipelines, automation and infrastructure."
+     ],
+     [
+      "SRE and platform engineer",
+      "Site reliability engineers focus on reliability and incidents, and platform engineers build internal tools that help developers ship safely."
+     ],
+     [
+      "Cloud and security engineers",
+      "Cloud engineers specialise in a provider, and DevSecOps engineers bring security into delivery. Read the responsibilities, not just the title."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Your first 90 days",
+    "say": null,
+    "points": [
+     [
+      "Weeks 1\u20134: learn and ship something small",
+      "In the first month, learn the architecture, read runbooks and postmortems, and ship something small."
+     ],
+     [
+      "Weeks 5\u20138: automate a piece of toil",
+      "In the second month, automate a piece of toil and improve documentation you struggled with."
+     ],
+     [
+      "Weeks 9\u201312: own a project end to end",
+      "In the third month, own a small project end to end, and shadow the on call rotation."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Keep growing",
+    "say": null,
+    "points": [
+     [
+      "Read postmortems and contribute to open source",
+      "Read other companies\u2019 postmortems, and contribute to open source. Documentation fixes count."
+     ],
+     [
+      "Teach what you learn",
+      "Teach what you learn, for example in blog posts about your projects."
+     ],
+     [
+      "Keep revisiting fundamentals",
+      "And keep revisiting fundamentals. Senior engineers are often just very good at Linux and networking."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: DevOps skills lead to several great careers. Start a new job by learning, then automating, then owning. Congratulations on finishing the course videos, and good luck.",
+    "points": [
+     [
+      "Many paths share one skill set",
+      ""
+     ],
+     [
+      "Learn, automate, own",
+      ""
+     ],
+     [
+      "Keep learning in public",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
+]

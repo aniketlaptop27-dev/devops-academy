@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:09.530
+In this video, you'll build a small, professional command line tool in Python that checks URLs, uses secrets safely, and returns proper exit codes.
+
+2
+00:00:09.980 --> 00:00:18.091
+The check function requests a URL with a timeout, returns true only for status two hundred, and prints errors to standard error.
+
+3
+00:00:18.091 --> 00:00:19.422
+Always set a timeout.
+
+4
+00:00:19.422 --> 00:00:22.780
+Without one, a hung server hangs your script forever.
+
+5
+00:00:23.230 --> 00:00:25.013
+Use arg parse for arguments.
+
+6
+00:00:25.013 --> 00:00:27.369
+It generates help text automatically.
+
+7
+00:00:27.719 --> 00:00:31.153
+Print results to standard output and errors to standard error.
+
+8
+00:00:31.503 --> 00:00:36.090
+Return exit code one if any check failed, so cron or CI can react.
+
+9
+00:00:36.540 --> 00:00:41.112
+Read tokens from environment variables, never from the source code.
+
+10
+00:00:41.112 --> 00:00:43.842
+In CI, they come from encrypted secrets.
+
+11
+00:00:43.842 --> 00:00:49.233
+Locally, use an environment variable or a dot E N V file that is in git ignore.
+
+12
+00:00:49.683 --> 00:00:52.691
+Add a few tests with pytest and run them in CI.
+
+13
+00:00:53.041 --> 00:00:54.577
+Document how to use it.
+
+14
+00:00:54.927 --> 00:00:59.941
+And package it in a container if it needs to run in a pipeline or on Kubernetes.
+
+15
+00:01:00.391 --> 00:01:09.649
+To recap: timeouts, a proper command line interface, clear exit codes, and secrets from the environment turn a script into a tool your team can trust.
+

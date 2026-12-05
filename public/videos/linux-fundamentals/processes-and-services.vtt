@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:08.157
+When a website goes down, your first questions are: is the service running, what do the logs say, and is the machine out of resources?
+
+2
+00:00:08.157 --> 00:00:11.343
+This video gives you the commands to answer all three.
+
+3
+00:00:11.793 --> 00:00:15.860
+P S A U X lists every process, and top shows them live.
+
+4
+00:00:15.860 --> 00:00:17.635
+Each process has an I D.
+
+5
+00:00:17.635 --> 00:00:22.589
+Kill asks a process to stop politely, and kill dash nine forces it.
+
+6
+00:00:22.589 --> 00:00:25.916
+Use the forced version only as a last resort.
+
+7
+00:00:26.366 --> 00:00:29.443
+Long-running programs are managed as services.
+
+8
+00:00:29.443 --> 00:00:34.793
+System control status tells you whether it is active and shows recent log lines.
+
+9
+00:00:34.793 --> 00:00:41.214
+Restart applies new configuration, enable starts it on boot, and journal control shows its logs.
+
+10
+00:00:41.664 --> 00:00:44.020
+On Ubuntu, apt installs software.
+
+11
+00:00:44.020 --> 00:00:50.658
+Then check resources: D F dash H for disk space, free dash H for memory, and uptime for load.
+
+12
+00:00:50.658 --> 00:00:54.656
+Full disks are one of the most common causes of outages.
+
+13
+00:00:55.106 --> 00:00:56.877
+First, is the service running?
+
+14
+00:00:57.227 --> 00:00:58.976
+Second, what do its logs say?
+
+15
+00:00:59.326 --> 00:01:01.801
+Third, is the machine out of disk or memory?
+
+16
+00:01:02.151 --> 00:01:06.283
+Finally, is anything listening on the port, and does it answer locally?
+
+17
+00:01:06.283 --> 00:01:08.145
+That order solves most problems.
+
+18
+00:01:08.595 --> 00:01:17.342
+To recap: find processes, manage services with system control, install with apt, and follow the same troubleshooting order every time.
+

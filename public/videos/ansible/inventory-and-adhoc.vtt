@@ -1,0 +1,58 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:01.956
+Terraform creates servers.
+
+2
+00:00:01.956 --> 00:00:06.811
+Ansible configures what runs on them: packages, files, users and services.
+
+3
+00:00:06.811 --> 00:00:11.535
+In this video, you'll describe your servers and run your first commands.
+
+4
+00:00:11.985 --> 00:00:13.422
+Ansible is agentless.
+
+5
+00:00:13.422 --> 00:00:18.897
+It connects over S S H and needs nothing installed on the servers except Python.
+
+6
+00:00:19.247 --> 00:00:23.215
+Modules describe the state you want, like nginx is installed.
+
+7
+00:00:23.565 --> 00:00:28.771
+So running the same thing twice changes something the first time, and nothing the second time.
+
+8
+00:00:29.221 --> 00:00:31.716
+An inventory lists your hosts in groups.
+
+9
+00:00:31.716 --> 00:00:36.581
+Here, a web group with two servers, and a variable that applies to every host.
+
+10
+00:00:37.031 --> 00:00:40.551
+Dash M picks a module and dash A passes arguments.
+
+11
+00:00:40.551 --> 00:00:43.859
+The ping module checks that Ansible can log in.
+
+12
+00:00:43.859 --> 00:00:48.295
+Dash dash become uses sudo, for tasks like installing packages.
+
+13
+00:00:48.745 --> 00:00:56.800
+To recap: Ansible configures servers over S S H, inventories organise them, and modules make repeated runs safe.
+
+14
+00:00:56.800 --> 00:00:58.814
+Next, we'll write playbooks.
+

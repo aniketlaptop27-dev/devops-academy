@@ -1,0 +1,122 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:01.926
+Welcome to DevOps Academy.
+
+2
+00:00:01.926 --> 00:00:11.727
+In this first video, we'll look at why DevOps exists, what problem it solves, and how we measure whether a team is actually good at delivering software.
+
+3
+00:00:12.177 --> 00:00:16.380
+For a long time, most companies split software work between two groups.
+
+4
+00:00:16.730 --> 00:00:21.445
+Traditionally, developers wrote new features, and they were rewarded for shipping change.
+
+5
+00:00:21.795 --> 00:00:27.180
+A separate operations team ran the servers, and they were rewarded for keeping things stable.
+
+6
+00:00:27.180 --> 00:00:29.496
+So the two teams wanted opposite things.
+
+7
+00:00:29.846 --> 00:00:34.315
+Code was thrown over the wall, installed by hand, often late at night.
+
+8
+00:00:34.315 --> 00:00:38.337
+Releases happened a few times a year, and every one felt risky.
+
+9
+00:00:38.787 --> 00:00:41.728
+DevOps is not a job title or a single tool.
+
+10
+00:00:41.728 --> 00:00:43.437
+It combines three things.
+
+11
+00:00:43.787 --> 00:00:44.645
+First, culture.
+
+12
+00:00:44.645 --> 00:00:50.934
+The people who build the software share responsibility for running it, and failures are studied without blame.
+
+13
+00:00:51.284 --> 00:00:52.479
+Second, practices.
+
+14
+00:00:52.479 --> 00:00:57.791
+Teams ship small changes often, with automated tests and continuous integration.
+
+15
+00:00:58.141 --> 00:00:58.977
+Third, tools.
+
+16
+00:00:58.977 --> 00:01:05.671
+Pipelines, containers, infrastructure as code, and monitoring make those practices cheap and repeatable.
+
+17
+00:01:06.121 --> 00:01:10.217
+It sounds backwards, but deploying more often actually reduces risk.
+
+18
+00:01:10.567 --> 00:01:15.218
+If a release contains one change and something breaks, you know exactly what caused it.
+
+19
+00:01:15.568 --> 00:01:20.283
+Rolling back a small change is quick and boring, which is exactly what you want.
+
+20
+00:01:20.633 --> 00:01:24.921
+And you learn whether a change worked within minutes, while it is still fresh in your mind.
+
+21
+00:01:25.371 --> 00:01:29.936
+Research by the DORA team found four measures that separate high-performing teams.
+
+22
+00:01:30.286 --> 00:01:32.185
+How often you release to production.
+
+23
+00:01:32.535 --> 00:01:34.732
+How long a commit takes to reach production.
+
+24
+00:01:35.082 --> 00:01:37.194
+What share of deployments cause a problem.
+
+25
+00:01:37.544 --> 00:01:40.567
+And how quickly you recover when something fails.
+
+26
+00:01:40.567 --> 00:01:43.527
+High performers deploy more often and fail less.
+
+27
+00:01:43.527 --> 00:01:45.501
+Speed and stability go together.
+
+28
+00:01:45.951 --> 00:01:51.013
+To recap: DevOps joins building and running software into one responsibility.
+
+29
+00:01:51.013 --> 00:01:57.455
+Small, frequent, automated changes are safer, and the DORA metrics tell you how well you're doing.
+
+30
+00:01:57.455 --> 00:02:00.479
+Next, we'll walk through the DevOps lifecycle.
+

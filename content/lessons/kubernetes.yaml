@@ -1,0 +1,356 @@
+course: kubernetes
+modules:
+  - slug: k8s-architecture
+    title: Kubernetes architecture
+    lessons:
+      - slug: why-kubernetes
+        title: Why Kubernetes, and how a cluster works
+        minutes: 25
+        summary: The control plane, worker nodes and the desired-state loop.
+        terms:
+          - term: Cluster
+            definition: A set of machines (nodes) managed together by Kubernetes.
+          - term: Control plane
+            definition: The components that store desired state and make decisions — API server, etcd, scheduler, controller manager.
+          - term: Node
+            definition: A worker machine that runs Pods, with the kubelet agent and a container runtime.
+          - term: Reconciliation loop
+            definition: Controllers continuously compare desired state with actual state and act to close the gap.
+        resources:
+          - title: Kubernetes documentation
+            url: https://kubernetes.io/docs/home/
+          - title: Kubernetes — Cluster architecture
+            url: https://kubernetes.io/docs/concepts/architecture/
+        content: |
+          ## The problem
+
+          Docker runs containers on **one** machine. Real services need many copies across many machines, restarts when they crash, rolling updates without downtime, and automatic scaling. **Kubernetes** (K8s) does that.
+
+          ## Desired state
+
+          You don't tell Kubernetes *how* to do things. You declare *what you want* — "three replicas of `shop-api:1.4.2`, reachable on port 80" — and controllers keep making it true. If a node dies, its Pods are recreated elsewhere automatically.
+
+          ## Architecture
+
+          ```mermaid
+          flowchart TB
+            kubectl -->|HTTPS| API
+            subgraph CP[Control plane]
+              API[kube-apiserver] --- ETCD[(etcd)]
+              SCH[scheduler] --- API
+              CM[controller-manager] --- API
+            end
+            subgraph N1[Worker node]
+              K1[kubelet] --> R1[container runtime] --> P1[Pods]
+              KP1[kube-proxy]
+            end
+            subgraph N2[Worker node]
+              K2[kubelet] --> R2[container runtime] --> P2[Pods]
+              KP2[kube-proxy]
+            end
+            API --> K1
+            API --> K2
+          ```
+
+          | Component | Job |
+          | --- | --- |
+          | kube-apiserver | the front door; every command and controller talks to it |
+          | etcd | key–value database holding the cluster's state |
+          | scheduler | picks a node for each new Pod |
+          | controller-manager | runs controllers (Deployments, ReplicaSets, Nodes…) |
+          | kubelet | agent on each node; starts and watches containers |
+          | kube-proxy | implements Service networking on each node |
+
+          ## Ways to run Kubernetes
+
+          - **Local**: minikube, kind, k3d, Docker Desktop — for learning and development.
+          - **Managed**: EKS (AWS), AKS (Azure), GKE (Google) — the provider runs the control plane.
+          - **Self-managed**: kubeadm, k3s — you run everything.
+
+          ## kubectl
+
+          ```bash
+          kubectl cluster-info
+          kubectl get nodes
+          kubectl get pods -A          # all namespaces
+          kubectl explain deployment.spec
+          ```
+
+          `kubectl explain` documents every field of every resource — use it whenever you forget YAML structure.
+      - slug: pods-deployments
+        title: Pods, ReplicaSets and Deployments
+        minutes: 30
+        summary: Run, scale, update and roll back an application.
+        terms:
+          - term: Pod
+            definition: The smallest deployable unit — one or more containers sharing a network address and storage.
+          - term: ReplicaSet
+            definition: Keeps a specified number of identical Pods running.
+          - term: Deployment
+            definition: Manages ReplicaSets to provide rolling updates and rollbacks for stateless apps.
+          - term: Label selector
+            definition: How Kubernetes objects find each other, e.g. a Deployment manages Pods with app=web.
+        resources:
+          - title: Kubernetes — Pods
+            url: https://kubernetes.io/docs/concepts/workloads/pods/
+          - title: Kubernetes — Deployments
+            url: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+        content: |
+          ## Pods
+
+          A Pod wraps one (usually) container. Pods are **disposable**: when one dies, a new one with a new IP replaces it. You almost never create Pods directly — you create a Deployment.
+
+          ## A Deployment manifest
+
+          `deployment.yaml`:
+
+          ```yaml
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: web
+            labels:
+              app: web
+          spec:
+            replicas: 3
+            selector:
+              matchLabels:
+                app: web
+            template:
+              metadata:
+                labels:
+                  app: web
+              spec:
+                containers:
+                  - name: web
+                    image: nginx:1.27
+                    ports:
+                      - containerPort: 80
+                    resources:
+                      requests: { cpu: 100m, memory: 64Mi }
+                      limits: { memory: 128Mi }
+                    readinessProbe:
+                      httpGet: { path: /, port: 80 }
+          ```
+
+          The `selector.matchLabels` must match `template.metadata.labels` — a mismatch is a very common error.
+
+          ```bash
+          kubectl apply -f deployment.yaml
+          kubectl get deployments,replicasets,pods
+          kubectl describe pod <name>      # events explain most problems
+          kubectl logs <pod> [-f]
+          ```
+
+          ## Self-healing
+
+          ```bash
+          kubectl delete pod <one-of-the-pods>
+          kubectl get pods -w              # watch a replacement appear
+          ```
+
+          ## Scaling
+
+          ```bash
+          kubectl scale deployment web --replicas=5
+          ```
+
+          (Better: change `replicas` in the YAML and re-apply, so Git stays the source of truth.)
+
+          ## Rolling updates and rollbacks
+
+          ```bash
+          kubectl set image deployment/web web=nginx:1.28
+          kubectl rollout status deployment/web
+          kubectl rollout history deployment/web
+          kubectl rollout undo deployment/web
+          ```
+
+          The Deployment creates a new ReplicaSet and shifts Pods over gradually, waiting for **readiness probes** to pass, so users see no downtime.
+
+          ## Pod states to recognise
+
+          | Status | Usual cause |
+          | --- | --- |
+          | `Pending` | No node has enough CPU/memory, or a volume can't attach |
+          | `ImagePullBackOff` | Wrong image name/tag, or a private registry without credentials |
+          | `CrashLoopBackOff` | The container starts then exits — read `kubectl logs --previous` |
+          | `OOMKilled` | Exceeded its memory limit |
+  - slug: k8s-networking-config
+    title: Networking and configuration
+    lessons:
+      - slug: services-namespaces
+        title: Services, Ingress and namespaces
+        minutes: 30
+        summary: Give Pods a stable address and expose them inside and outside the cluster.
+        terms:
+          - term: Service
+            definition: A stable virtual IP and DNS name that load-balances to Pods matching a label selector.
+          - term: ClusterIP / NodePort / LoadBalancer
+            definition: Service types — internal only, exposed on every node's port, or via a cloud load balancer.
+          - term: Ingress
+            definition: HTTP routing rules (hosts and paths) handled by an ingress controller in front of Services.
+          - term: Namespace
+            definition: A virtual partition of a cluster used to separate teams or environments.
+        resources:
+          - title: Kubernetes — Service
+            url: https://kubernetes.io/docs/concepts/services-networking/service/
+          - title: Kubernetes — Ingress
+            url: https://kubernetes.io/docs/concepts/services-networking/ingress/
+          - title: Kubernetes — Namespaces
+            url: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+        content: |
+          ## Why Services
+
+          Pod IPs change every time a Pod is replaced. A **Service** gives a stable name and IP and spreads traffic across healthy Pods with matching labels.
+
+          ```yaml
+          apiVersion: v1
+          kind: Service
+          metadata:
+            name: web
+          spec:
+            selector:
+              app: web
+            ports:
+              - port: 80
+                targetPort: 80
+            type: ClusterIP
+          ```
+
+          Inside the cluster, other Pods reach it at `http://web` (same namespace) or `http://web.default.svc.cluster.local`.
+
+          | Type | Reachable from | Typical use |
+          | --- | --- | --- |
+          | ClusterIP | inside the cluster | databases, internal APIs |
+          | NodePort | `<node-ip>:30000–32767` | local clusters, testing |
+          | LoadBalancer | a cloud load balancer's address | exposing a service on EKS/AKS/GKE |
+
+          ## Ingress
+
+          One load balancer, many apps, routed by host and path:
+
+          ```yaml
+          apiVersion: networking.k8s.io/v1
+          kind: Ingress
+          metadata:
+            name: shop
+          spec:
+            rules:
+              - host: shop.local
+                http:
+                  paths:
+                    - path: /api
+                      pathType: Prefix
+                      backend: { service: { name: api, port: { number: 80 } } }
+                    - path: /
+                      pathType: Prefix
+                      backend: { service: { name: web, port: { number: 80 } } }
+          ```
+
+          An **ingress controller** (such as ingress-nginx) must be installed for Ingress rules to do anything. On minikube: `minikube addons enable ingress`.
+
+          ## Debugging a Service
+
+          ```bash
+          kubectl get svc web
+          kubectl get endpoints web          # empty = selector matches no ready Pods
+          kubectl port-forward svc/web 8080:80
+          ```
+
+          Empty endpoints is the number-one Service bug: the selector labels don't match the Pod labels, or the Pods aren't ready.
+
+          ## Namespaces
+
+          ```bash
+          kubectl create namespace staging
+          kubectl apply -f deployment.yaml -n staging
+          kubectl get pods -n staging
+          kubectl config set-context --current --namespace=staging
+          ```
+
+          Namespaces separate teams and environments and are the unit for quotas and access control (RBAC).
+      - slug: configmaps-secrets
+        title: ConfigMaps, Secrets and storage
+        minutes: 25
+        summary: Keep configuration out of images, and give Pods persistent storage.
+        terms:
+          - term: ConfigMap
+            definition: Stores non-secret configuration as key–value pairs or files for Pods to use.
+          - term: Secret
+            definition: Stores sensitive values; base64-encoded (not encrypted) by default, so access must be restricted.
+          - term: PersistentVolumeClaim (PVC)
+            definition: A Pod's request for storage that outlives the Pod.
+        resources:
+          - title: Kubernetes — ConfigMaps
+            url: https://kubernetes.io/docs/concepts/configuration/configmap/
+          - title: Kubernetes — Secrets
+            url: https://kubernetes.io/docs/concepts/configuration/secret/
+          - title: Kubernetes — Persistent Volumes
+            url: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+        content: |
+          ## Build once, configure per environment
+
+          The same image runs in staging and production; only configuration changes. Kubernetes injects it at runtime.
+
+          ```yaml
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: web-config
+          data:
+            LOG_LEVEL: info
+            FEATURE_CHECKOUT_V2: "true"
+          ---
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: web-secrets
+          type: Opaque
+          stringData:
+            DATABASE_PASSWORD: change-me
+          ```
+
+          Use them in the Deployment's container:
+
+          ```yaml
+          envFrom:
+            - configMapRef:
+                name: web-config
+            - secretRef:
+                name: web-secrets
+          ```
+
+          Or mount a ConfigMap as files (e.g. an nginx config) with `volumes` and `volumeMounts`.
+
+          ## Secrets are not encrypted by default
+
+          `kubectl get secret web-secrets -o yaml` shows base64, which anyone can decode. Protect Secrets by:
+
+          - restricting access with RBAC,
+          - enabling encryption at rest in the cluster,
+          - not committing Secret manifests with real values to Git — use Sealed Secrets, External Secrets with a cloud secrets manager, or SOPS.
+
+          ## Persistent storage
+
+          ```yaml
+          apiVersion: v1
+          kind: PersistentVolumeClaim
+          metadata:
+            name: data
+          spec:
+            accessModes: [ReadWriteOnce]
+            resources:
+              requests:
+                storage: 1Gi
+          ```
+
+          Mount it into a Pod and data survives restarts. For databases, use a **StatefulSet** (stable names and storage per replica) — or a managed database service, which is often the better choice.
+
+          ## Health probes recap
+
+          - **readinessProbe** — "send me traffic?" Failing removes the Pod from Service endpoints.
+          - **livenessProbe** — "am I stuck?" Failing restarts the container.
+          - **startupProbe** — gives slow-starting apps time before liveness checks begin.
+
+          A liveness probe that is too aggressive causes restart loops — start with readiness only.

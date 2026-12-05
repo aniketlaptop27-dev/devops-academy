@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.648
+Almost every server, container and pipeline runner you'll touch runs Linux.
+
+2
+00:00:04.648 --> 00:00:12.389
+In this video, you'll learn to read the shell prompt, understand how commands are built, and find help without leaving the terminal.
+
+3
+00:00:12.839 --> 00:00:17.404
+The prompt tells you who you are, which machine you're on, and where you are.
+
+4
+00:00:17.404 --> 00:00:19.361
+The tilde means your home folder.
+
+5
+00:00:19.361 --> 00:00:24.935
+A dollar sign means a normal user, and a hash sign means root, the all-powerful administrator.
+
+6
+00:00:25.385 --> 00:00:32.434
+Commands follow one shape: the command, then flags that change its behaviour, then arguments it acts on.
+
+7
+00:00:32.434 --> 00:00:37.518
+L S dash L A lists the E T C folder in long format, including hidden files.
+
+8
+00:00:37.518 --> 00:00:42.195
+When you forget a flag, the man page or dash dash help will tell you.
+
+9
+00:00:42.645 --> 00:00:48.284
+P W D prints where you are, L S lists files, and C D changes directory.
+
+10
+00:00:48.284 --> 00:00:50.667
+C D dot dot goes up one level.
+
+11
+00:00:51.017 --> 00:00:58.654
+Make directory with dash P creates nested folders, touch creates an empty file, echo prints text, and cat prints a file.
+
+12
+00:00:59.004 --> 00:01:03.889
+Who am I shows your user, history shows past commands, and clear tidies the screen.
+
+13
+00:01:04.339 --> 00:01:07.001
+Press tab to complete file and command names.
+
+14
+00:01:07.001 --> 00:01:09.011
+Press it twice to see the options.
+
+15
+00:01:09.361 --> 00:01:13.820
+The up arrow repeats earlier commands, and control R searches your history.
+
+16
+00:01:14.170 --> 00:01:19.397
+Control C stops whatever is running, which is the first thing to try when something hangs.
+
+17
+00:01:19.847 --> 00:01:24.875
+To recap: read the prompt, remember the command shape, and use the built-in help.
+
+18
+00:01:24.875 --> 00:01:28.785
+Now try the Navigate the filesystem exercise in the Playground.
+

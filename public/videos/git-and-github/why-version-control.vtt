@@ -1,0 +1,66 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:07.330
+In DevOps, everything goes into Git: application code, pipelines, Dockerfiles, Terraform and documentation.
+
+2
+00:00:07.330 --> 00:00:13.285
+In this video, you'll learn how Git records history and the everyday add and commit cycle.
+
+3
+00:00:13.735 --> 00:00:17.511
+First, the working tree: your files as they are on disk right now.
+
+4
+00:00:17.861 --> 00:00:23.642
+Second, the staging area: the changes you have chosen, with git add, to go into the next commit.
+
+5
+00:00:23.992 --> 00:00:29.176
+Third, the repository: every commit you have saved, with its author, time and message.
+
+6
+00:00:29.626 --> 00:00:33.574
+Initialise a repository, create a file, and check git status.
+
+7
+00:00:33.574 --> 00:00:38.947
+Then stage it with git add, save it with git commit, and view history with git log.
+
+8
+00:00:38.947 --> 00:00:41.665
+Git status is the command you'll run most.
+
+9
+00:00:41.665 --> 00:00:42.895
+Read it every time.
+
+10
+00:00:43.345 --> 00:00:48.103
+Keep each commit to one logical change, so it is easy to review and to undo.
+
+11
+00:00:48.453 --> 00:00:52.037
+Write messages like add health check endpoint, not fixed stuff.
+
+12
+00:00:52.387 --> 00:00:57.827
+And use a git ignore file so secrets, logs and generated files are never committed.
+
+13
+00:00:58.277 --> 00:01:03.829
+Git restore throws away unstaged edits, and with dash dash staged it unstages a file.
+
+14
+00:01:03.829 --> 00:01:12.975
+To undo something that's already pushed, use git revert, which adds a new commit that reverses the old one without rewriting shared history.
+
+15
+00:01:13.425 --> 00:01:18.265
+To recap: changes move from the working tree, through staging, into history.
+
+16
+00:01:18.265 --> 00:01:21.767
+Keep commits small, and use revert to undo shared work.
+

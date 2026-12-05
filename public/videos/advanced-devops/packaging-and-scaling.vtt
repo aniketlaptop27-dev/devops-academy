@@ -1,0 +1,50 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.781
+As you run more services, copy pasting YAML stops scaling.
+
+2
+00:00:03.781 --> 00:00:10.234
+In this video, you'll package apps with Helm, scale them automatically, and see when a service mesh helps.
+
+3
+00:00:10.684 --> 00:00:14.648
+Helm charts are templated manifests with configurable values.
+
+4
+00:00:14.648 --> 00:00:20.625
+Install, upgrade with a values file per environment, and roll back to any previous revision.
+
+5
+00:00:21.075 --> 00:00:26.643
+A horizontal Pod autoscaler adds or removes replicas based on metrics like CPU.
+
+6
+00:00:26.993 --> 00:00:31.345
+It needs resource requests on your containers and the metrics server add on.
+
+7
+00:00:31.695 --> 00:00:35.685
+Cluster autoscalers then add nodes when Pods have nowhere to run.
+
+8
+00:00:36.135 --> 00:00:42.065
+A service mesh adds encrypted service to service traffic, retries, timeouts and traffic splitting.
+
+9
+00:00:42.415 --> 00:00:45.167
+It works through proxies, without changing your code.
+
+10
+00:00:45.517 --> 00:00:47.343
+But it adds real complexity.
+
+11
+00:00:47.343 --> 00:00:51.256
+Many teams don't need one until they run dozens of services.
+
+12
+00:00:51.706 --> 00:00:59.450
+To recap: package with Helm, scale with autoscalers, and adopt a service mesh only when the benefits outweigh the complexity.
+

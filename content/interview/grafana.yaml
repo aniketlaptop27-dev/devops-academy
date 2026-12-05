@@ -1,0 +1,27 @@
+category: grafana
+label: Grafana
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is Grafana used for?
+  answer: |
+    Visualising and alerting on data from many sources (Prometheus, Loki, CloudWatch, SQL…) through dashboards of panels built from queries.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: What would you put on a service dashboard?
+  answer: |
+    The golden signals at the top (request rate, error %, p95/p99 latency, saturation), then dependencies and resources; with units, thresholds, consistent colours and variables for environment/instance.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you avoid dashboard sprawl?
+  answer: |
+    Use variables instead of copies, provision dashboards from code in Git, give them owners and folders, and delete unused ones.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: An alert fired but nobody knew what to do. How do you fix that?
+  answer: |
+    Add a runbook link and a clear summary to the alert, include the dashboard link, assign an owner, and review alerts in retrospectives — remove or tune those that are not actionable.
+  followUps: []

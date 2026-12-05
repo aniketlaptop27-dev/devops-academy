@@ -1,0 +1,364 @@
+[
+ {
+  "course": "kubernetes",
+  "courseTitle": "Kubernetes",
+  "lesson": "why-kubernetes",
+  "title": "Why Kubernetes, and how a cluster works",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Why Kubernetes",
+    "subtitle": "The control plane, nodes and desired state",
+    "say": "Docker runs containers on one machine. Real services need many copies across many machines, automatic restarts and zero downtime updates. That's what Kubernetes does."
+   },
+   {
+    "type": "bullets",
+    "title": "Desired state",
+    "say": null,
+    "points": [
+     [
+      "Declare what you want",
+      "You declare what you want: for example, three copies of this image, reachable on port eighty."
+     ],
+     [
+      "Controllers keep it true",
+      "Controllers constantly compare what you asked for with what is actually running."
+     ],
+     [
+      "Failed Pods are recreated automatically",
+      "If a node dies, its Pods are recreated somewhere else, automatically."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "The control plane",
+    "say": null,
+    "points": [
+     [
+      "API server: the front door",
+      "The A P I server is the front door. Every command goes through it."
+     ],
+     [
+      "{etcd|et see dee} stores the state",
+      "{etcd|et see dee} is the database that stores the cluster state."
+     ],
+     [
+      "Scheduler and controller manager",
+      "The scheduler picks a node for each Pod, and the controller manager runs the control loops."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Worker nodes",
+    "say": null,
+    "points": [
+     [
+      "kubelet starts and watches containers",
+      "On every node, the kubelet starts and watches containers."
+     ],
+     [
+      "kube-proxy handles Service networking",
+      "Kube proxy handles Service networking."
+     ],
+     [
+      "Local or managed clusters",
+      "For learning, use minikube or kind. In production, managed services like E K S run the control plane for you."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "First kubectl commands",
+    "lang": "bash",
+    "code": "minikube start\nkubectl get nodes\nkubectl get pods -A\nkubectl explain deployment.spec",
+    "say": "Start a local cluster with minikube. {kubectl|cube control} get nodes and get pods show what's running. {kubectl|cube control} explain documents every field of every resource, so use it whenever you forget the {YAML|yammel} structure.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: Kubernetes keeps reality matching your declared state, using a control plane and worker nodes, and you talk to it with {kubectl|cube control}.",
+    "points": [
+     [
+      "Declare desired state",
+      ""
+     ],
+     [
+      "Control plane + worker nodes",
+      ""
+     ],
+     [
+      "kubectl get, describe, explain",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "kubernetes",
+  "courseTitle": "Kubernetes",
+  "lesson": "pods-deployments",
+  "title": "Pods, ReplicaSets and Deployments",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Pods and Deployments",
+    "subtitle": "Run, scale, update and roll back",
+    "say": "In this video, you'll deploy an application with a Deployment, scale it, update it with zero downtime, and roll it back."
+   },
+   {
+    "type": "code",
+    "title": "A Deployment",
+    "lang": "yaml",
+    "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: nginx:1.27",
+    "say": "A Deployment asks for three replicas of a Pod template. The selector must match the template's labels. That mismatch is one of the most common Kubernetes errors.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Operating it",
+    "lang": "bash",
+    "code": "kubectl apply -f deployment.yaml\nkubectl scale deployment web --replicas=5\nkubectl set image deployment/web web=nginx:1.28\nkubectl rollout status deployment/web\nkubectl rollout undo deployment/web",
+    "say": "Apply creates or updates it. Scale changes the replica count. Set image starts a rolling update, which replaces Pods gradually, and rollout undo takes you back in one command.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Pod states to recognise",
+    "say": null,
+    "points": [
+     [
+      "Pending: nowhere to schedule it",
+      "Pending means no node has room for it."
+     ],
+     [
+      "ImagePullBackOff: wrong image or credentials",
+      "Image pull back off means a wrong image name, or missing registry credentials."
+     ],
+     [
+      "CrashLoopBackOff: read logs --previous",
+      "Crash loop back off means it keeps exiting. Read the logs with dash dash previous."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: Deployments keep the right number of Pods running, update them gradually, and roll back in one command. Describe and logs explain almost every failure.",
+    "points": [
+     [
+      "Deployments manage replicas",
+      ""
+     ],
+     [
+      "Selector must match labels",
+      ""
+     ],
+     [
+      "apply, scale, set image, rollout undo",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "kubernetes",
+  "courseTitle": "Kubernetes",
+  "lesson": "services-namespaces",
+  "title": "Services, Ingress and namespaces",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Services, Ingress and namespaces",
+    "subtitle": "Stable addresses for changing Pods",
+    "say": "Pods come and go, and their addresses change every time. In this video, you'll give them stable names with Services, route web traffic with Ingress, and organise them with namespaces."
+   },
+   {
+    "type": "code",
+    "title": "A Service",
+    "lang": "yaml",
+    "code": "apiVersion: v1\nkind: Service\nmetadata: { name: web }\nspec:\n  selector: { app: web }\n  ports:\n    - port: 80\n      targetPort: 80",
+    "say": "A Service selects Pods by label and gives them one stable name and address. Other Pods simply call http colon slash slash web.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Service types",
+    "say": null,
+    "points": [
+     [
+      "ClusterIP: inside the cluster",
+      "Cluster I P, the default, is reachable only inside the cluster."
+     ],
+     [
+      "NodePort: on every node",
+      "Node port exposes it on every node, which is handy with minikube."
+     ],
+     [
+      "LoadBalancer: a cloud load balancer",
+      "Load balancer asks the cloud for a real load balancer."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Ingress and debugging",
+    "say": null,
+    "points": [
+     [
+      "Ingress routes by host and path",
+      "Ingress routes web traffic by host name and path, through an ingress controller."
+     ],
+     [
+      "Empty endpoints = selector mismatch",
+      "If {kubectl|cube control} get endpoints is empty, the selector matches no ready Pods."
+     ],
+     [
+      "port-forward for quick tests",
+      "Port forward lets you reach a Service from your own machine for quick tests."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Namespaces",
+    "say": null,
+    "points": [
+     [
+      "Separate teams and environments",
+      "Namespaces separate teams and environments inside one cluster."
+     ],
+     [
+      "Add -n to commands",
+      "Add dash N to target a namespace."
+     ],
+     [
+      "They scope quotas and access",
+      "They also scope quotas and access control."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: Services and Ingress make Pods reachable, namespaces keep things organised, and empty endpoints are the first thing to check.",
+    "points": [
+     [
+      "Services give stable names",
+      ""
+     ],
+     [
+      "ClusterIP, NodePort, LoadBalancer, Ingress",
+      ""
+     ],
+     [
+      "Check endpoints when traffic fails",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "kubernetes",
+  "courseTitle": "Kubernetes",
+  "lesson": "configmaps-secrets",
+  "title": "ConfigMaps, Secrets and storage",
+  "slides": [
+   {
+    "type": "title",
+    "title": "ConfigMaps, Secrets and storage",
+    "subtitle": "Build once, configure per environment",
+    "say": "The same image should run in staging and production, with only configuration changing. In this video, you'll inject configuration and secrets, and give Pods storage that survives restarts."
+   },
+   {
+    "type": "code",
+    "title": "Configuration from the outside",
+    "lang": "yaml",
+    "code": "envFrom:\n  - configMapRef: { name: web-config }\n  - secretRef: { name: web-secrets }",
+    "say": "ConfigMaps hold normal settings, like log level. Secrets hold sensitive values. Env from loads them all into the container as environment variables.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Secrets are not encrypted by default",
+    "say": null,
+    "points": [
+     [
+      "Only base64-encoded",
+      "By default, Secrets are only base sixty four encoded, which anyone can decode."
+     ],
+     [
+      "Restrict access with RBAC",
+      "Restrict who can read them with role based access control, and enable encryption at rest."
+     ],
+     [
+      "Keep real values out of Git",
+      "Never commit real values. Use tools like External Secrets or Sealed Secrets."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Storage",
+    "say": null,
+    "points": [
+     [
+      "PersistentVolumeClaims outlive Pods",
+      "A persistent volume claim gives a Pod storage that outlives it."
+     ],
+     [
+      "StatefulSets for databases",
+      "StatefulSets give each replica a stable name and its own volume."
+     ],
+     [
+      "Managed databases are often better",
+      "In practice, a managed database service is often the better choice."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Health probes",
+    "say": null,
+    "points": [
+     [
+      "Readiness: send me traffic?",
+      "A readiness probe decides whether a Pod receives traffic."
+     ],
+     [
+      "Liveness: restart me?",
+      "A liveness probe restarts a stuck container."
+     ],
+     [
+      "Start with readiness",
+      "Start with readiness. Aggressive liveness probes cause restart loops."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: keep configuration outside the image, protect Secrets properly, persist data with volumes, and use probes carefully.",
+    "points": [
+     [
+      "ConfigMaps for settings, Secrets for secrets",
+      ""
+     ],
+     [
+      "PVCs for data",
+      ""
+     ],
+     [
+      "Readiness before liveness",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
+]

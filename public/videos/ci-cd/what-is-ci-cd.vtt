@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:05.817
+Without automation, teams combine weeks of work at once and spend days fixing what broke.
+
+2
+00:00:05.817 --> 00:00:08.757
+Continuous integration and delivery solve that.
+
+3
+00:00:08.757 --> 00:00:09.445
+Here's how.
+
+4
+00:00:09.895 --> 00:00:13.841
+Every push starts with cheap, fast checks: linting and unit tests.
+
+5
+00:00:14.191 --> 00:00:18.223
+Next, build a container image and scan it for known vulnerabilities.
+
+6
+00:00:18.573 --> 00:00:24.205
+On main, deploy to staging, run smoke tests, then promote to production with an approval.
+
+7
+00:00:24.655 --> 00:00:29.647
+Fail fast: put quick checks first, so broken changes are rejected within minutes.
+
+8
+00:00:29.997 --> 00:00:35.245
+Build once, deploy many: the image tested in staging is the exact one released.
+
+9
+00:00:35.595 --> 00:00:37.600
+And no special manual deployments.
+
+10
+00:00:37.600 --> 00:00:40.075
+Everything goes through the same pipeline.
+
+11
+00:00:40.525 --> 00:00:43.597
+Rolling updates replace instances a few at a time.
+
+12
+00:00:43.947 --> 00:00:48.318
+Blue green runs the new version beside the old one, then switches traffic.
+
+13
+00:00:48.318 --> 00:00:50.326
+Rolling back means switching back.
+
+14
+00:00:50.676 --> 00:00:54.882
+Canary releases send a small share of traffic to the new version first.
+
+15
+00:00:54.882 --> 00:00:58.377
+Feature flags ship code switched off, and turn it on later.
+
+16
+00:00:58.827 --> 00:01:00.726
+It runs in ten to fifteen minutes.
+
+17
+00:01:01.076 --> 00:01:04.148
+A broken main branch is the team’s top priority.
+
+18
+00:01:04.498 --> 00:01:09.469
+And secrets come from the CI platform’s secret store, never from the repository.
+
+19
+00:01:09.919 --> 00:01:17.769
+To recap: automate the path from commit to production, fail fast, build once, and choose a deployment strategy that fits your risk.
+

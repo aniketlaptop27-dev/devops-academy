@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.305
+Most can't-connect problems are networking problems.
+
+2
+00:00:03.305 --> 00:00:10.767
+In this video, you'll learn how machines are addressed, how address ranges are written, and how one machine runs many services.
+
+3
+00:00:11.217 --> 00:00:17.063
+Every device on a network has an I P address, like ten dot zero dot one dot twenty five.
+
+4
+00:00:17.413 --> 00:00:27.290
+Private ranges, starting with ten, one seven two sixteen, or one nine two one six eight, are used inside networks and are not reachable from the internet.
+
+5
+00:00:27.640 --> 00:00:34.403
+And one two seven dot zero dot zero dot one always means this machine, also called localhost.
+
+6
+00:00:34.853 --> 00:00:38.325
+The number after the slash says how many bits are fixed.
+
+7
+00:00:38.325 --> 00:00:43.471
+A slash sixteen gives about sixty five thousand addresses, a typical cloud network.
+
+8
+00:00:43.821 --> 00:00:48.557
+A slash twenty four gives two hundred and fifty six addresses, a typical subnet.
+
+9
+00:00:48.907 --> 00:00:53.942
+And a slash thirty two means exactly one address, which is common in firewall rules.
+
+10
+00:00:54.392 --> 00:01:00.065
+An I P address gets you to a machine, and a port gets you to a program on it.
+
+11
+00:01:00.065 --> 00:01:05.443
+Twenty two is S S H, eighty is H T T P, and four four three is H T T P S.
+
+12
+00:01:05.793 --> 00:01:10.059
+Databases have their own ports, like five four three two for Postgres.
+
+13
+00:01:10.409 --> 00:01:14.553
+T C P is reliable and ordered, which suits web traffic.
+
+14
+00:01:14.553 --> 00:01:20.052
+U D P is fast but makes no promises, which suits D N S lookups and video.
+
+15
+00:01:20.502 --> 00:01:28.103
+I P A shows your addresses, I P route shows your gateway, and S S dash T U L N shows which ports are listening.
+
+16
+00:01:28.103 --> 00:01:34.060
+Zero zero zero zero means every interface, while one two seven means only this machine.
+
+17
+00:01:34.060 --> 00:01:37.483
+That difference explains many connection problems.
+
+18
+00:01:37.933 --> 00:01:46.552
+To recap: addresses find machines, ports find programs, and CIDR notation describes ranges, which you'll use constantly in the cloud.
+

@@ -1,0 +1,54 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:07.290
+In this video, you'll deploy an application with a Deployment, scale it, update it with zero downtime, and roll it back.
+
+2
+00:00:07.740 --> 00:00:11.238
+A Deployment asks for three replicas of a Pod template.
+
+3
+00:00:11.238 --> 00:00:14.163
+The selector must match the template's labels.
+
+4
+00:00:14.163 --> 00:00:17.852
+That mismatch is one of the most common Kubernetes errors.
+
+5
+00:00:18.302 --> 00:00:20.153
+Apply creates or updates it.
+
+6
+00:00:20.153 --> 00:00:22.268
+Scale changes the replica count.
+
+7
+00:00:22.268 --> 00:00:29.737
+Set image starts a rolling update, which replaces Pods gradually, and rollout undo takes you back in one command.
+
+8
+00:00:30.187 --> 00:00:32.384
+Pending means no node has room for it.
+
+9
+00:00:32.734 --> 00:00:37.470
+Image pull back off means a wrong image name, or missing registry credentials.
+
+10
+00:00:37.820 --> 00:00:40.459
+Crash loop back off means it keeps exiting.
+
+11
+00:00:40.459 --> 00:00:42.791
+Read the logs with dash dash previous.
+
+12
+00:00:43.241 --> 00:00:50.608
+To recap: Deployments keep the right number of Pods running, update them gradually, and roll back in one command.
+
+13
+00:00:50.608 --> 00:00:53.673
+Describe and logs explain almost every failure.
+

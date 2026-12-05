@@ -1,0 +1,201 @@
+category: KUBERNETES
+exercises:
+- slug: k8s-pod
+  title: Write a Pod manifest
+  kind: editor
+  difficulty: BEGINNER
+  objective: Describe a single nginx Pod.
+  description: 'Complete the manifest: a Pod named `hello` with label `app: hello`, running one container named `web` from image `nginx:1.27` on container port `80`.'
+  hint: apiVersion v1, kind Pod, metadata, spec.containers (a list).
+  expectedCommand: |
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: hello
+      labels:
+        app: hello
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+  starterCode: |
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: hello
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: kind
+    value: Pod
+  - type: yamlPathEquals
+    path: metadata.labels.app
+    value: hello
+  - type: yamlPathEquals
+    path: spec.containers.0.image
+    value: nginx:1.27
+  - type: yamlPathEquals
+    path: spec.containers.0.ports.0.containerPort
+    value: 80
+  explanation: Every Kubernetes object has apiVersion, kind, metadata and spec. In practice you wrap Pods in a Deployment — next exercise.
+- slug: k8s-deployment-fix
+  title: Fix a broken Deployment
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Make the selector match the Pod labels.
+  description: 'This Deployment is rejected by the API server. Fix it so the selector and the template labels match (`app: web`) and run **3** replicas.'
+  hint: spec.selector.matchLabels must equal spec.template.metadata.labels.
+  expectedCommand: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: web
+    spec:
+      replicas: 3
+      selector:
+        matchLabels:
+          app: web
+      template:
+        metadata:
+          labels:
+            app: web
+        spec:
+          containers:
+            - name: web
+              image: nginx:1.27
+  starterCode: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: web
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: web
+      template:
+        metadata:
+          labels:
+            app: frontend
+        spec:
+          containers:
+            - name: web
+              image: nginx:1.27
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: spec.replicas
+    value: 3
+  - type: yamlPathEquals
+    path: spec.selector.matchLabels.app
+    value: web
+  - type: yamlPathEquals
+    path: spec.template.metadata.labels.app
+    value: web
+  explanation: The Deployment finds its Pods by label. A mismatch is rejected — and a similar mismatch on a Service silently gives it no endpoints.
+- slug: k8s-service
+  title: Expose a Deployment with a Service
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Route traffic to the right Pods.
+  description: 'Write a Service named `web` of type `ClusterIP` that selects Pods with `app: web` and forwards port `80` to `targetPort` `8080`.'
+  hint: kind Service, spec.selector, spec.ports (list) with port and targetPort.
+  expectedCommand: |
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: web
+    spec:
+      type: ClusterIP
+      selector:
+        app: web
+      ports:
+        - port: 80
+          targetPort: 8080
+  starterCode: |
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: web
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: kind
+    value: Service
+  - type: yamlPathEquals
+    path: spec.selector.app
+    value: web
+  - type: yamlPathEquals
+    path: spec.ports.0.port
+    value: 80
+  - type: yamlPathEquals
+    path: spec.ports.0.targetPort
+    value: 8080
+  explanation: Clients call the Service on port 80; Kubernetes forwards to 8080 on whichever ready Pods match the selector.
+- slug: k8s-resources-probes
+  title: Requests, limits and a readiness probe
+  kind: editor
+  difficulty: ADVANCED
+  objective: Make a container production-ready.
+  description: 'Add to the `api` container: resource **requests** of `cpu: 100m` and `memory: 128Mi`, a memory **limit** of `256Mi`, and a `readinessProbe` doing an HTTP GET on path `/health` port `8080`.'
+  hint: 'resources: {requests: {...}, limits: {...}} and readinessProbe: {httpGet: {path, port}} under the container.'
+  expectedCommand: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: api
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: api
+      template:
+        metadata:
+          labels:
+            app: api
+        spec:
+          containers:
+            - name: api
+              image: ghcr.io/acme/api:1.4.2
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 256Mi
+              readinessProbe:
+                httpGet:
+                  path: /health
+                  port: 8080
+  starterCode: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: api
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: api
+      template:
+        metadata:
+          labels:
+            app: api
+        spec:
+          containers:
+            - name: api
+              image: ghcr.io/acme/api:1.4.2
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: spec.template.spec.containers.0.resources.requests.cpu
+    value: 100m
+  - type: yamlPathEquals
+    path: spec.template.spec.containers.0.resources.limits.memory
+    value: 256Mi
+  - type: yamlPathEquals
+    path: spec.template.spec.containers.0.readinessProbe.httpGet.path
+    value: /health
+  explanation: Requests let the scheduler place Pods sensibly (and HPA compute utilisation); limits cap runaway memory; readiness keeps unready Pods out of traffic.

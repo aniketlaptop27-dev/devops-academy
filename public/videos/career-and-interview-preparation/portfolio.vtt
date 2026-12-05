@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.449
+A resume line listing Docker, Kubernetes and Terraform is weak.
+
+2
+00:00:04.449 --> 00:00:09.714
+A GitHub project where those tools build, test and deploy a real app is strong.
+
+3
+00:00:09.714 --> 00:00:11.514
+Let's build that portfolio.
+
+4
+00:00:11.964 --> 00:00:17.063
+First, a containerised app with a pipeline that tests, builds and publishes images.
+
+5
+00:00:17.413 --> 00:00:23.365
+Second, Terraform that creates cloud infrastructure, with remote state and plans on pull requests.
+
+6
+00:00:23.715 --> 00:00:29.453
+Third, the app on Kubernetes with Prometheus and Grafana, ideally deployed with GitOps.
+
+7
+00:00:29.903 --> 00:00:33.807
+A one sentence summary, an architecture diagram, and the tech stack.
+
+8
+00:00:34.157 --> 00:00:36.824
+Run instructions that work on a fresh machine.
+
+9
+00:00:37.174 --> 00:00:40.050
+And the challenges you hit and how you solved them.
+
+10
+00:00:40.050 --> 00:00:42.081
+That is what interviewers ask about.
+
+11
+00:00:42.531 --> 00:00:47.544
+Lead with impact: built a pipeline that cut deploy time from thirty minutes to six.
+
+12
+00:00:47.894 --> 00:00:49.579
+Put your GitHub link at the top.
+
+13
+00:00:49.929 --> 00:00:54.089
+Certifications help pass filters, but projects prove you can do the work.
+
+14
+00:00:54.539 --> 00:01:00.697
+To recap: build a few complete projects, document them well, and describe your work by its impact.
+
+15
+00:01:00.697 --> 00:01:04.843
+The Projects section of this academy is designed for exactly this.
+

@@ -1,0 +1,33 @@
+category: prometheus
+label: Prometheus
+questions:
+- level: BEGINNER
+  scenario: false
+  question: How does Prometheus collect metrics?
+  answer: |
+    It scrapes HTTP `/metrics` endpoints on an interval (pull model) from targets discovered statically or via service discovery, and stores samples in its time-series database.
+  followUps: []
+- level: BEGINNER
+  scenario: false
+  question: Counter vs gauge?
+  answer: |
+    A counter only increases (resets on restart) — use `rate()` on it. A gauge can go up and down, like memory in use or queue length.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: Write a PromQL query for the 5xx error ratio.
+  answer: |
+    `sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))`
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: What makes a good alert?
+  answer: |
+    It reflects user impact (symptoms, SLO burn), has a `for` duration to avoid flapping, a clear severity and owner, and links to a runbook. Everything else is a dashboard or a ticket, not a page.
+  followUps: []
+- level: ADVANCED
+  scenario: true
+  question: Your Prometheus is running out of memory. What could be wrong?
+  answer: |
+    High cardinality — labels with unbounded values (user IDs, full URLs, request IDs) creating millions of series. Find top series with `topk(10, count by (__name__)({__name__=~".+"}))` and TSDB status, drop or relabel offending labels, reduce retention, or shard/federate.
+  followUps: []

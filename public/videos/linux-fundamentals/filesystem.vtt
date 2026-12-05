@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:01.917
+Windows has drive letters.
+
+2
+00:00:01.917 --> 00:00:05.637
+Linux has a single tree that starts at slash, called root.
+
+3
+00:00:05.637 --> 00:00:11.023
+In this video, you'll learn where things live and how to find, copy and write files.
+
+4
+00:00:11.473 --> 00:00:16.913
+Slash E T C holds configuration, like the web server and S S H settings.
+
+5
+00:00:17.263 --> 00:00:19.510
+Slash var slash log holds log files.
+
+6
+00:00:19.510 --> 00:00:22.255
+It is your first stop when something breaks.
+
+7
+00:00:22.605 --> 00:00:28.600
+Slash home holds personal folders, and slash temp holds temporary files that disappear on reboot.
+
+8
+00:00:29.050 --> 00:00:35.109
+An absolute path starts at slash and works from anywhere, for example slash home slash student slash app.
+
+9
+00:00:35.459 --> 00:00:39.533
+A relative path starts from your current directory, like app slash config.
+
+10
+00:00:39.883 --> 00:00:44.193
+A single dot means this directory, and two dots mean the parent directory.
+
+11
+00:00:44.643 --> 00:00:51.890
+Cat prints a file, tail dash F follows a log as new lines arrive, find searches by name, and grep filters lines.
+
+12
+00:00:51.890 --> 00:00:58.360
+The pipe sends one command's output into the next, so here we count how many lines mention an error.
+
+13
+00:00:58.810 --> 00:01:02.099
+One arrow overwrites a file and two arrows append.
+
+14
+00:01:02.099 --> 00:01:10.586
+Copy, move and remove work as you'd expect, but remember: Linux has no recycle bin, so double check every path before you delete.
+
+15
+00:01:11.036 --> 00:01:19.185
+To recap: everything hangs off slash, configuration and logs have predictable homes, and pipes let small tools work together.
+

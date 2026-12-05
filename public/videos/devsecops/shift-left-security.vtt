@@ -1,0 +1,58 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:05.277
+If security is a review at the end, it either blocks releases or gets skipped.
+
+2
+00:00:05.277 --> 00:00:08.628
+DevSecOps builds security checks into everyday work.
+
+3
+00:00:08.628 --> 00:00:09.530
+Let's see how.
+
+4
+00:00:09.980 --> 00:00:13.884
+Secrets get committed, and dependencies carry known vulnerabilities.
+
+5
+00:00:14.234 --> 00:00:18.714
+Code has injection bugs, and base images contain outdated libraries.
+
+6
+00:00:19.064 --> 00:00:24.611
+Infrastructure gets misconfigured, and third party packages or actions can be compromised.
+
+7
+00:00:25.061 --> 00:00:27.727
+Secret scanning catches keys before they leak.
+
+8
+00:00:28.077 --> 00:00:33.645
+Static analysis finds insecure code, and dependency scanning finds known vulnerabilities.
+
+9
+00:00:33.995 --> 00:00:40.331
+Image and infrastructure scanning catch vulnerable packages and risky settings like open databases.
+
+10
+00:00:40.781 --> 00:00:46.989
+Trivy scans the image and fails the build on critical or high vulnerabilities that have a fix available.
+
+11
+00:00:47.439 --> 00:00:52.218
+Don't fail builds on every low severity finding, or people will bypass the tool.
+
+12
+00:00:52.568 --> 00:00:55.576
+Start with critical and high issues that can be fixed.
+
+13
+00:00:55.926 --> 00:00:58.059
+Track the rest, and tighten over time.
+
+14
+00:00:58.509 --> 00:01:04.739
+To recap: automate security checks in the pipeline, and roll them out in a way developers will keep using.
+

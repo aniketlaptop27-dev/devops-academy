@@ -1,0 +1,669 @@
+days:
+- day: 22
+  minutes: 60
+  quizCourses:
+  - kubernetes
+  objectives:
+  - Explain why orchestration is needed
+  - Name the control-plane and node components and their jobs
+  - Start a local cluster and inspect it with kubectl
+  terms:
+  - term: Control plane
+    definition: API server, etcd, scheduler and controller manager — the cluster’s brain.
+  - term: Node
+    definition: A worker machine that runs Pods.
+  - term: kubectl
+    definition: The command-line client for the Kubernetes API.
+  notes: |
+    ## Why Kubernetes
+
+    Docker runs containers on one machine. Production needs many replicas across many machines, automatic restarts, rolling updates and scaling. Kubernetes provides all of that through **desired state**: you declare what should run and controllers keep it true.
+
+    ## Architecture
+
+    - **kube-apiserver** — the front door for every request.
+    - **etcd** — stores the cluster state.
+    - **scheduler** — chooses a node for each Pod.
+    - **controller-manager** — runs the reconciliation loops.
+    - **kubelet** (every node) — starts and watches containers.
+    - **kube-proxy** — implements Service networking.
+
+    ## Local clusters
+
+    **minikube**, **kind** or Docker Desktop's built-in Kubernetes are perfect for learning. Managed clusters (EKS, AKS, GKE) run the control plane for you in production.
+
+    ## kubectl basics
+
+    `kubectl get nodes`, `kubectl get pods -A`, `kubectl describe <thing>`, `kubectl explain <resource>`.
+  demonstration: |
+    ```bash
+    minikube start
+    kubectl get nodes                     # minikube   Ready   control-plane
+    kubectl get pods -A                   # system Pods: coredns, etcd, kube-apiserver…
+    kubectl create deployment hello --image=nginx
+    kubectl get pods -w                   # watch it start
+    kubectl delete pod -l app=hello       # it comes back — self-healing
+    ```
+  commands:
+  - command: minikube start
+    explanation: Start a local single-node cluster.
+  - command: kubectl get nodes
+    explanation: List nodes.
+  - command: kubectl get pods -A
+    explanation: List Pods in all namespaces.
+  - command: kubectl explain deployment.spec
+    explanation: Read field documentation.
+  assignment: |
+    1. Install `kubectl` and `minikube` (or enable Kubernetes in Docker Desktop).
+    2. Start a cluster and list the system Pods; match each to a component from today's notes.
+    3. Create a deployment, delete its Pod and watch Kubernetes replace it.
+    4. Draw the architecture in your repository (Mermaid).
+  checklist:
+  - Installed kubectl and a local cluster
+  - Identified control-plane components in kube-system
+  - Observed self-healing
+  - Committed an architecture diagram
+  summary: You understand how a Kubernetes cluster is put together and have one running locally.
+  resources:
+  - title: Kubernetes — Cluster architecture
+    url: https://kubernetes.io/docs/concepts/architecture/
+  - title: minikube — Get started
+    url: https://minikube.sigs.k8s.io/docs/start/
+- day: 23
+  minutes: 75
+  quizCourses:
+  - kubernetes
+  objectives:
+  - Write Pod and Deployment manifests
+  - Scale, update and roll back a Deployment
+  - Debug common Pod states
+  terms:
+  - term: Pod
+    definition: One or more containers sharing a network namespace.
+  - term: ReplicaSet
+    definition: Keeps N identical Pods running.
+  - term: Deployment
+    definition: Manages ReplicaSets for rolling updates and rollbacks.
+  notes: |
+    ## Deployment manifest
+
+    ```yaml
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: { name: web }
+    spec:
+      replicas: 3
+      selector: { matchLabels: { app: web } }
+      template:
+        metadata: { labels: { app: web } }
+        spec:
+          containers:
+            - name: web
+              image: nginx:1.27
+              ports: [{ containerPort: 80 }]
+              resources:
+                requests: { cpu: 100m, memory: 64Mi }
+                limits: { memory: 128Mi }
+    ```
+
+    The selector **must** match the template labels.
+
+    ## Operations
+
+    `kubectl apply -f`, `kubectl scale`, `kubectl set image`, `kubectl rollout status|history|undo`.
+
+    ## Debugging
+
+    | State | Look at |
+    | --- | --- |
+    | Pending | `kubectl describe pod` events — resources, scheduling |
+    | ImagePullBackOff | image name/tag, registry credentials |
+    | CrashLoopBackOff | `kubectl logs <pod> --previous` |
+    | OOMKilled | memory limit too low or a leak |
+  demonstration: |
+    ```bash
+    kubectl apply -f deployment.yaml
+    kubectl get deploy,rs,pods
+    kubectl set image deployment/web web=nginx:1.28
+    kubectl rollout status deployment/web
+    kubectl set image deployment/web web=nginx:does-not-exist
+    kubectl get pods                       # ImagePullBackOff on new Pods; old ones still serve
+    kubectl rollout undo deployment/web    # back to healthy
+    ```
+
+    Rolling updates keep old Pods running until new ones are ready — a bad image never takes the service fully down.
+  commands:
+  - command: kubectl apply -f deployment.yaml
+    explanation: Create/update from a manifest.
+  - command: kubectl scale deployment web --replicas=5
+    explanation: Change replica count.
+  - command: kubectl rollout undo deployment/web
+    explanation: Roll back.
+  - command: kubectl logs <pod> --previous
+    explanation: Logs from the crashed container.
+  assignment: |
+    1. Write a Deployment for the image you published on Day 13 (or nginx) with 3 replicas and resource requests.
+    2. Perform an update, a deliberately broken update, and a rollback.
+    3. Commit the manifest to `devops-30-days/k8s/`.
+    4. Complete the Kubernetes Playground manifest exercises.
+  checklist:
+  - Deployed an app with a Deployment manifest
+  - Scaled it and performed a rolling update
+  - Broke an update and rolled back
+  - Committed the manifest
+  summary: You can run, scale, update and roll back applications on Kubernetes and diagnose the most common Pod failures.
+  resources:
+  - title: Kubernetes — Deployments
+    url: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+  - title: Kubernetes — Debug Pods
+    url: https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/
+- day: 24
+  minutes: 75
+  quizCourses:
+  - kubernetes
+  objectives:
+  - Expose Pods with Services
+  - Separate environments with namespaces
+  - Inject configuration with ConfigMaps and Secrets
+  terms:
+  - term: Service
+    definition: A stable name and virtual IP that load-balances to matching Pods.
+  - term: Namespace
+    definition: A virtual partition of a cluster.
+  - term: ConfigMap
+    definition: Non-secret configuration injected into Pods.
+  notes: |
+    ## Services
+
+    Pods come and go; a Service gives a stable DNS name (`web`, or `web.<namespace>.svc.cluster.local`) and spreads traffic across **ready** Pods selected by labels.
+
+    - **ClusterIP** — internal (default).
+    - **NodePort** — exposed on each node's port (handy with minikube).
+    - **LoadBalancer** — a cloud load balancer.
+
+    Empty `kubectl get endpoints` = selector doesn't match ready Pods.
+
+    ## Namespaces
+
+    `kubectl create namespace staging`; add `-n staging` to commands. Namespaces scope names, quotas and access control.
+
+    ## Configuration
+
+    ```yaml
+    envFrom:
+      - configMapRef: { name: web-config }
+      - secretRef: { name: web-secrets }
+    ```
+
+    Secrets are only **base64-encoded** by default — restrict access and don't commit real values to Git.
+  demonstration: |
+    ```bash
+    kubectl create namespace staging
+    kubectl -n staging apply -f deployment.yaml
+    kubectl -n staging expose deployment web --port=80 --type=NodePort
+    minikube service web -n staging --url      # open the URL in a browser
+    kubectl -n staging create configmap web-config --from-literal=LOG_LEVEL=debug
+    kubectl -n staging get endpoints web
+    ```
+  commands:
+  - command: kubectl expose deployment web --port=80
+    explanation: Create a ClusterIP Service.
+  - command: kubectl port-forward svc/web 8080:80
+    explanation: Reach a Service from your machine.
+  - command: kubectl get endpoints web
+    explanation: See which Pods back a Service.
+  - command: kubectl create secret generic db --from-literal=PASSWORD=change-me
+    explanation: Create a Secret.
+  assignment: |
+    1. Deploy your app into a `staging` namespace with a Service and reach it with `port-forward` or `minikube service`.
+    2. Move one setting into a ConfigMap and one into a Secret; read them inside the Pod with `kubectl exec ... env`.
+    3. Break the Service selector on purpose, see empty endpoints, fix it.
+    4. Commit the manifests.
+  checklist:
+  - Exposed the app with a Service
+  - Used a namespace
+  - Injected a ConfigMap and a Secret
+  - Debugged empty endpoints
+  summary: Your app is now reachable, configurable per environment and organised by namespace — like real Kubernetes workloads.
+  resources:
+  - title: Kubernetes — Service
+    url: https://kubernetes.io/docs/concepts/services-networking/service/
+  - title: Kubernetes — ConfigMaps
+    url: https://kubernetes.io/docs/concepts/configuration/configmap/
+  - title: Kubernetes — Secrets
+    url: https://kubernetes.io/docs/concepts/configuration/secret/
+- day: 25
+  minutes: 90
+  quizCourses:
+  - kubernetes
+  objectives:
+  - Deploy a complete app to minikube from manifests
+  - Add health probes and an Ingress
+  - Practise a structured debugging routine
+  terms:
+  - term: Readiness probe
+    definition: Tells Kubernetes when a Pod can receive traffic.
+  - term: Ingress
+    definition: HTTP routing rules in front of Services.
+  notes: |
+    ## Putting it together
+
+    Today you deploy your Week 2 app properly:
+
+    ```text
+    k8s/
+      namespace.yaml
+      configmap.yaml
+      deployment.yaml   # 2+ replicas, requests/limits, readinessProbe
+      service.yaml      # ClusterIP
+      ingress.yaml      # host: app.local
+    ```
+
+    Apply the whole folder: `kubectl apply -f k8s/`.
+
+    ## Probes
+
+    ```yaml
+    readinessProbe:
+      httpGet: { path: /health, port: 8000 }
+      periodSeconds: 5
+    ```
+
+    Start with readiness; add liveness carefully — an aggressive liveness probe causes restart loops.
+
+    ## Ingress on minikube
+
+    `minikube addons enable ingress`, then route `app.local` to your Service. Add `$(minikube ip) app.local` to your hosts file (or use `minikube tunnel` depending on your driver).
+
+    ## Debugging routine
+
+    `get` → `describe` (events) → `logs` → `exec` → `port-forward`. In that order, every time.
+  demonstration: |
+    ```bash
+    kubectl apply -f k8s/
+    kubectl -n app get all
+    kubectl -n app describe pod -l app=web | tail -20   # events
+    kubectl -n app logs deploy/web
+    kubectl -n app port-forward svc/web 8080:80
+    curl -I http://localhost:8080/health
+    ```
+  commands:
+  - command: kubectl apply -f k8s/
+    explanation: Apply every manifest in a folder.
+  - command: minikube addons enable ingress
+    explanation: Install the NGINX ingress controller.
+  - command: kubectl get all -n app
+    explanation: Overview of a namespace.
+  - command: kubectl delete -f k8s/
+    explanation: Remove everything you applied.
+  assignment: |
+    1. Deploy your app with the folder structure above, including a readiness probe and an Ingress.
+    2. Simulate a failure (wrong port in the probe) and debug it with describe/logs.
+    3. Document the deployment steps in your README.
+    4. Complete the Kubernetes Lab in the Labs section.
+  checklist:
+  - Deployed the full manifest set to minikube
+  - Readiness probe passes
+  - Reached the app through a Service or Ingress
+  - Debugged a deliberate failure
+  - Documented the steps
+  summary: You have deployed a real application to Kubernetes end to end and practised the debugging routine you will use in production.
+  resources:
+  - title: Kubernetes — Configure probes
+    url: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+  - title: Kubernetes — Ingress
+    url: https://kubernetes.io/docs/concepts/services-networking/ingress/
+  - title: minikube handbook
+    url: https://minikube.sigs.k8s.io/docs/handbook/
+- day: 26
+  minutes: 75
+  quizCourses:
+  - monitoring-and-observability
+  objectives:
+  - Explain metrics, logs, traces and the golden signals
+  - Run Prometheus and scrape targets
+  - Write basic PromQL queries and an alert rule
+  terms:
+  - term: Golden signals
+    definition: Latency, traffic, errors and saturation.
+  - term: Exporter
+    definition: Exposes metrics for a system in Prometheus format.
+  - term: PromQL
+    definition: Prometheus’s query language.
+  notes: |
+    ## What to watch
+
+    For every service: **latency** (p95/p99), **traffic** (req/s), **errors** (5xx rate) and **saturation** (CPU, memory, disk). Alert on **symptoms users feel**, not on every high CPU spike.
+
+    ## Prometheus
+
+    Prometheus **scrapes** `/metrics` endpoints every 15 s and stores time series. `node_exporter` exposes Linux host metrics.
+
+    ```yaml
+    scrape_configs:
+      - job_name: node
+        static_configs:
+          - targets: ["node-exporter:9100"]
+    ```
+
+    ## PromQL
+
+    ```promql
+    up
+    rate(node_cpu_seconds_total{mode!="idle"}[5m])
+    node_filesystem_avail_bytes / node_filesystem_size_bytes
+    ```
+
+    Wrap counters in `rate()`.
+
+    ## Alert rule
+
+    ```yaml
+    - alert: DiskAlmostFull
+      expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.1
+      for: 10m
+    ```
+  demonstration: |
+    `compose.yaml`:
+
+    ```yaml
+    services:
+      prometheus:
+        image: prom/prometheus:v2.54.1
+        volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+        ports: ["9090:9090"]
+      node-exporter:
+        image: prom/node-exporter:v1.8.2
+    ```
+
+    ```bash
+    docker compose up -d
+    # open http://localhost:9090/targets → both UP
+    # query: rate(node_cpu_seconds_total{mode="user"}[1m])
+    ```
+  commands:
+  - command: docker compose up -d
+    explanation: Start Prometheus and node_exporter.
+  - command: curl -s localhost:9100/metrics | head
+    explanation: Look at raw metrics.
+  - command: curl -s "localhost:9090/api/v1/query?query=up"
+    explanation: Run a PromQL query via the API.
+  assignment: |
+    1. Run Prometheus and node_exporter with Compose; confirm targets are UP.
+    2. Write three PromQL queries: CPU usage, memory available and disk free %.
+    3. Add one alert rule and see it in the Alerts page.
+    4. Commit the monitoring folder to your repository.
+  checklist:
+  - Prometheus and node_exporter running
+  - Wrote three working PromQL queries
+  - Added an alert rule
+  - Committed the monitoring config
+  summary: You can collect and query metrics, and you know what is worth alerting on.
+  resources:
+  - title: Prometheus — Overview
+    url: https://prometheus.io/docs/introduction/overview/
+  - title: Prometheus — Querying basics
+    url: https://prometheus.io/docs/prometheus/latest/querying/basics/
+  - title: Google SRE — Monitoring distributed systems
+    url: https://sre.google/sre-book/monitoring-distributed-systems/
+- day: 27
+  minutes: 75
+  quizCourses:
+  - monitoring-and-observability
+  objectives:
+  - Connect Grafana to Prometheus
+  - Build a dashboard around the golden signals
+  - Configure an alert notification
+  terms:
+  - term: Dashboard
+    definition: A set of panels answering "is everything OK?" at a glance.
+  - term: Data source
+    definition: A Grafana connection to Prometheus, Loki, etc.
+  notes: |
+    ## Grafana
+
+    Add Grafana to yesterday's Compose file (`grafana/grafana` on port 3000), log in (you'll be asked to change the default password), then add **Prometheus** as a data source at `http://prometheus:9090`.
+
+    ## A good dashboard
+
+    - Top row: the four golden signals as **stat** panels with green/amber/red thresholds.
+    - Below: time series for trends.
+    - Variables like `$instance` instead of duplicate dashboards.
+    - Units on every axis.
+
+    A dashboard should answer "is everything OK?" in five seconds.
+
+    ## Alerts
+
+    Grafana alerting (or Prometheus Alertmanager) sends notifications to email, Slack and other channels. Every alert needs an owner and a runbook link — or it will be ignored.
+
+    ## Dashboards as code
+
+    Export dashboards as JSON and commit them, or provision them from files, so they are reproducible.
+  demonstration: |
+    ```yaml
+      grafana:
+        image: grafana/grafana:11.2.0
+        ports: ["3000:3000"]
+        depends_on: [prometheus]
+    ```
+
+    Create a panel with `100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)` titled **CPU %**, unit *percent (0-100)*, thresholds 70 (amber) and 90 (red).
+  commands:
+  - command: docker compose up -d grafana
+    explanation: Start Grafana.
+  - command: docker compose logs grafana
+    explanation: Check Grafana started cleanly.
+  assignment: |
+    1. Add Grafana, connect Prometheus and build a host dashboard with CPU, memory, disk and network panels.
+    2. Add a dashboard variable for the instance.
+    3. Export the dashboard JSON into your repository.
+    4. Configure one alert with a contact point (email or a webhook) — or document how you would.
+  checklist:
+  - Grafana connected to Prometheus
+  - Built a dashboard with at least four panels
+  - Exported the dashboard JSON to Git
+  - Configured or documented an alert
+  summary: You can turn raw metrics into dashboards and alerts people can act on.
+  resources:
+  - title: Grafana documentation
+    url: https://grafana.com/docs/grafana/latest/
+  - title: Grafana — Alerting
+    url: https://grafana.com/docs/grafana/latest/alerting/
+- day: 28
+  minutes: 120
+  quizCourses:
+  - ci-cd
+  - kubernetes
+  - devsecops
+  objectives:
+  - Connect code, CI, registry, Kubernetes and monitoring into one pipeline
+  - Add security scanning to the pipeline
+  - Complete the final project milestone
+  terms:
+  - term: End-to-end pipeline
+    definition: Automation from commit to a monitored deployment.
+  - term: Image scanning
+    definition: Checking container images for known vulnerabilities in CI.
+  notes: |
+    ## The capstone
+
+    ```mermaid
+    flowchart LR
+      Dev[git push] --> CI[GitHub Actions]
+      CI --> T[lint + tests] --> B[docker build] --> S[Trivy scan] --> R[(GHCR)]
+      R --> K[kubectl apply / Argo CD] --> C[Kubernetes]
+      C --> P[Prometheus] --> G[Grafana]
+    ```
+
+    Steps:
+
+    1. CI: lint, test, build, scan with Trivy (fail on critical/high), push `image:<sha>`.
+    2. Update `k8s/deployment.yaml` with the new tag (a CI step, or a PR to a config repo for GitOps).
+    3. Deploy to your local cluster (`kubectl apply -f k8s/`) — or let Argo CD sync it.
+    4. Expose `/metrics` from your app (or rely on cluster metrics) and view it in Grafana.
+
+    Keep secrets out of Git, give the CI token minimal `permissions`, and pin action versions.
+
+    **Project milestone:** your `devops-30-days` repository now demonstrates the full lifecycle. The README should include the diagram above, how to run each piece, and what you learned.
+  demonstration: |
+    Adding a Trivy scan to the image job:
+
+    ```yaml
+    - uses: aquasecurity/trivy-action@0.28.0
+      with:
+        image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
+        severity: CRITICAL,HIGH
+        ignore-unfixed: true
+        exit-code: "1"
+    ```
+
+    And a deploy step for a local or self-hosted cluster runner:
+
+    ```bash
+    kubectl set image deployment/web web=ghcr.io/you/devops-30-days:${GITHUB_SHA} -n app
+    kubectl rollout status deployment/web -n app
+    ```
+  commands:
+  - command: trivy image <image>
+    explanation: Scan an image locally.
+  - command: kubectl rollout status deployment/web -n app
+    explanation: Wait for a deployment to finish.
+  assignment: |
+    1. Extend your pipeline with a Trivy scan.
+    2. Deploy the scanned image to your local cluster and verify it.
+    3. Show a metric from the running app or cluster in Grafana.
+    4. Finish the README with the architecture diagram and "What I learned".
+    5. Optional: follow the GitOps project in the Projects section to switch deployment to Argo CD.
+  checklist:
+  - Pipeline includes a security scan
+  - New image deployed to the cluster
+  - Metrics visible in Grafana
+  - README documents the full pipeline
+  summary: You have built an end-to-end DevOps pipeline — the single most convincing thing you can show an employer.
+  resources:
+  - title: Trivy documentation
+    url: https://trivy.dev/
+  - title: Argo CD documentation
+    url: https://argo-cd.readthedocs.io/
+- day: 29
+  minutes: 75
+  quizCourses:
+  - career-and-interview-preparation
+  objectives:
+  - Polish your GitHub profile and project READMEs
+  - Write impact-focused resume bullets
+  - Prepare to explain your projects in interviews
+  terms:
+  - term: STAR
+    definition: Situation, Task, Action, Result — a structure for interview stories.
+  notes: |
+    ## Your portfolio
+
+    - Pin `devops-30-days` and 2–5 other projects.
+    - Add a profile README (a repository named after your username).
+    - Each project README: summary, diagram, stack, how to run, pipeline, challenges, clean-up.
+
+    ## Resume bullets
+
+    Turn activities into impact:
+
+    - ❌ "Used Docker and GitHub Actions"
+    - ✅ "Built a CI/CD pipeline (GitHub Actions, Docker, Trivy) that tests, scans and deploys a Python API to Kubernetes on every merge"
+
+    ## Explaining a project (two minutes)
+
+    1. What it is and why you built it.
+    2. The architecture (draw it).
+    3. One hard problem and how you solved it.
+    4. What you would improve next.
+
+    ## STAR stories
+
+    Prepare three: a bug you debugged, something you automated, and something you learned fast. Your challenge work qualifies.
+  demonstration: |
+    A profile README skeleton:
+
+    ```markdown
+    # Hi, I'm Alex — aspiring DevOps engineer
+
+    - 🔧 Linux · Git · Docker · GitHub Actions · Terraform · Kubernetes · Prometheus
+    - 📦 [devops-30-days](https://github.com/alex/devops-30-days) — end-to-end pipeline from commit to monitored Kubernetes deployment
+    - ✍️ Learning in public — notes in each repo
+    ```
+  commands:
+  - command: git log --oneline | wc -l
+    explanation: Count your commits this month — be proud of it.
+  assignment: |
+    1. Pin your best repositories and write a profile README.
+    2. Rewrite three resume bullets using the impact format.
+    3. Record yourself (or write down) a two-minute explanation of your capstone project.
+    4. Do one **Mock interview** in Interview Prep.
+  checklist:
+  - Profile README published and repositories pinned
+  - Three impact-focused resume bullets written
+  - Two-minute project explanation prepared
+  - Completed one mock interview
+  summary: 'Your skills are now visible: a polished GitHub profile, strong READMEs and stories ready for interviews.'
+  resources:
+  - title: GitHub — Managing your profile README
+    url: https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme
+  - title: roadmap.sh — DevOps
+    url: https://roadmap.sh/devops
+- day: 30
+  minutes: 120
+  quizCourses:
+  - devops-fundamentals
+  - career-and-interview-preparation
+  objectives:
+  - Revise the whole programme
+  - Practise interview questions under time pressure
+  - Pass the final exam and earn your certificate
+  terms:
+  - term: Certificate of completion
+    definition: A DevOps Academy certificate confirming you completed the 30-day programme — not an accredited qualification.
+  notes: |
+    ## Revision map
+
+    | Week | Topics |
+    | --- | --- |
+    | 1 | DevOps, Linux, permissions, services, SSH, networking, Git, Bash |
+    | 2 | Docker, Dockerfiles, Compose, YAML, GitHub Actions, CI, CD |
+    | 3 | Cloud, AWS IAM/EC2/S3/VPC, Terraform, Ansible |
+    | 4 | Kubernetes, Prometheus, Grafana, end-to-end pipeline, career |
+
+    Skim your notes, re-read any lesson you found hard, and retake a weekly assessment if you want a warm-up.
+
+    ## Final exam
+
+    Thirty questions from across the programme, 45 minutes, 70% to pass. Passing it — together with completing every day's checklist — finishes the challenge and issues your **DevOps Academy certificate of completion** in Achievements.
+
+    ## What next
+
+    - Keep building: the **Projects** section has 13 portfolio projects.
+    - Go deeper: Advanced DevOps (GitOps, Helm, autoscaling, SRE) and DevSecOps.
+    - Consider a certification (AWS, CKA/CKAD, Terraform Associate).
+    - Keep a streak going — 30 minutes a day compounds fast.
+  demonstration: |
+    Answering "walk me through what happens when you push code" using your own project:
+
+    > "I push to a branch and open a PR. GitHub Actions lints and tests it; branch protection blocks the merge until it passes. On merge, the pipeline builds a Docker image tagged with the commit SHA, scans it with Trivy and pushes it to GHCR. The deploy step updates the Kubernetes Deployment, which rolls out new Pods once their readiness probes pass. Prometheus scrapes metrics and Grafana shows error rate and latency, so I can confirm the release is healthy — and `kubectl rollout undo` is one command if it isn't."
+  commands:
+  - command: kubectl rollout undo deployment/web
+    explanation: The one command worth remembering under pressure.
+  assignment: |
+    1. Revise using the map above.
+    2. Do a mock interview in two categories you feel least confident about.
+    3. Take the **final exam**.
+    4. Download your certificate from **Achievements** and share your `devops-30-days` repository.
+  checklist:
+  - Revised all four weeks
+  - Completed two more mock interviews
+  - Passed the final exam (70%+)
+  - Updated my portfolio with the finished project
+  summary: Congratulations — you have completed 30 Days of DevOps. You can build, ship, run and observe software the way modern teams do. Keep going!
+  resources:
+  - title: Google SRE books
+    url: https://sre.google/books/
+  - title: CNCF Landscape
+    url: https://landscape.cncf.io/

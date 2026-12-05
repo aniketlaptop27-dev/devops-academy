@@ -1,0 +1,130 @@
+category: GITHUB_ACTIONS
+exercises:
+- slug: gha-first-workflow
+  title: Your first workflow
+  kind: editor
+  difficulty: BEGINNER
+  objective: Write a workflow that runs on every push.
+  description: 'Complete the workflow: trigger on `push`, one job called `hello` running on `ubuntu-latest`, with a checkout step (`actions/checkout@v4`) and a step that runs `echo "Hello CI"`.'
+  hint: 'on: push, jobs → hello → runs-on and steps (a list).'
+  expectedCommand: |
+    name: Hello
+    on: push
+    jobs:
+      hello:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: echo "Hello CI"
+  starterCode: |
+    name: Hello
+    on:
+    jobs:
+  validation:
+  - type: yamlValid
+  - type: yamlPathExists
+    path: 'on'
+  - type: yamlPathEquals
+    path: jobs.hello.runs-on
+    value: ubuntu-latest
+  - type: yamlPathEquals
+    path: jobs.hello.steps.0.uses
+    value: actions/checkout@v4
+  - type: textMatches
+    pattern: run:\s*echo
+    label: A step runs echo
+  explanation: Events trigger workflows; jobs run on runners; steps run in order. This tiny file is the skeleton of every pipeline.
+- slug: gha-ci-pipeline
+  title: Lint, test, then build
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Chain jobs with needs.
+  description: Add a `build` job that runs on `ubuntu-latest`, **only after `test` succeeds**, and runs `docker build -t app .` after checking out the code.
+  hint: 'Use needs: test in the build job.'
+  expectedCommand: |
+    name: CI
+    on: [push, pull_request]
+    jobs:
+      test:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: pip install -r requirements.txt
+          - run: pytest -q
+      build:
+        needs: test
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: docker build -t app .
+  starterCode: |
+    name: CI
+    on: [push, pull_request]
+    jobs:
+      test:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: pip install -r requirements.txt
+          - run: pytest -q
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: jobs.build.needs
+    value: test
+  - type: yamlPathEquals
+    path: jobs.build.runs-on
+    value: ubuntu-latest
+  - type: textMatches
+    pattern: docker build
+    label: build job runs docker build
+  explanation: '`needs` turns parallel jobs into stages. Builds only happen for code that passed tests.'
+- slug: gha-secrets-permissions
+  title: Secrets and least privilege
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Use a secret safely and restrict the token.
+  description: 'Make this workflow safer: add a top-level `permissions` block with `contents: read`, and pass the secret `DEPLOY_TOKEN` to the deploy step as an environment variable named `TOKEN` (instead of the hard-coded value).'
+  hint: permissions at the top level; env under the step with ${{ secrets.DEPLOY_TOKEN }}.
+  expectedCommand: |
+    name: Deploy
+    on:
+      push:
+        branches: [main]
+    permissions:
+      contents: read
+    jobs:
+      deploy:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - name: Deploy
+            run: ./deploy.sh
+            env:
+              TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+  starterCode: |
+    name: Deploy
+    on:
+      push:
+        branches: [main]
+    jobs:
+      deploy:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - name: Deploy
+            run: ./deploy.sh
+            env:
+              TOKEN: sk_live_12345
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: permissions.contents
+    value: read
+  - type: textMatches
+    pattern: TOKEN:\s*\$\{\{\s*secrets\.DEPLOY_TOKEN\s*\}\}
+    label: TOKEN comes from secrets.DEPLOY_TOKEN
+  - type: textMatches
+    pattern: ^(?![\s\S]*sk_live_)
+    label: No hard-coded token left in the file
+  explanation: Secrets belong in the secret store, and the automatic token should have only the permissions the job needs.

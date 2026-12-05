@@ -1,0 +1,264 @@
+course: computer-networking
+modules:
+  - slug: how-networks-work
+    title: How networks work
+    lessons:
+      - slug: ip-addresses-and-ports
+        title: IP addresses, subnets and ports
+        minutes: 25
+        summary: How machines find each other, and how one machine runs many services.
+        terms:
+          - term: IP address
+            definition: A numeric address identifying a machine on a network, such as 10.0.1.25.
+          - term: CIDR
+            definition: Notation for a range of addresses, like 10.0.0.0/16, where the number after the slash is how many bits are fixed.
+          - term: Port
+            definition: A number from 0 to 65535 that identifies a specific service on a machine, such as 443 for HTTPS.
+          - term: Private address
+            definition: An address from ranges reserved for internal networks (10.x, 172.16–31.x, 192.168.x) that is not routable on the internet.
+        resources:
+          - title: Cloudflare Learning — What is an IP address?
+            url: https://www.cloudflare.com/learning/dns/glossary/what-is-my-ip-address/
+          - title: AWS — VPC CIDR blocks
+            url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
+        content: |
+          ## Addresses
+
+          Every device on a network has an **IP address**. IPv4 addresses are four numbers from 0–255:
+
+          ```text
+          192.168.1.20      a laptop on a home network
+          10.0.1.25         a server inside a company or cloud network
+          142.250.183.14    a public server on the internet
+          127.0.0.1         "this machine" (localhost)
+          ```
+
+          **Private ranges** are used inside networks and are not reachable from the internet directly:
+
+          - `10.0.0.0/8`
+          - `172.16.0.0/12`
+          - `192.168.0.0/16`
+
+          A router uses **NAT** (network address translation) to let many private machines share one public address.
+
+          IPv6 addresses look like `2001:db8::1`. They solve the shortage of IPv4 addresses; the concepts are the same.
+
+          ## Subnets and CIDR
+
+          `10.0.0.0/16` means "the first 16 bits are fixed" → addresses `10.0.0.0` to `10.0.255.255` (65,536 addresses).
+
+          | CIDR | Addresses | Typical use |
+          | --- | --- | --- |
+          | `/16` | 65,536 | a whole cloud network (VPC) |
+          | `/24` | 256 | one subnet |
+          | `/28` | 16 | a tiny subnet |
+          | `/32` | 1 | exactly one address (common in firewall rules) |
+
+          In the cloud you will create a VPC such as `10.0.0.0/16` and split it into subnets like `10.0.1.0/24` (public) and `10.0.2.0/24` (private).
+
+          ## Ports: many services, one machine
+
+          An IP address gets you to a machine; a **port** gets you to a program on it.
+
+          | Port | Service |
+          | --- | --- |
+          | 22 | SSH |
+          | 53 | DNS |
+          | 80 | HTTP |
+          | 443 | HTTPS |
+          | 3306 / 5432 | MySQL / PostgreSQL |
+          | 6379 | Redis |
+          | 3000, 8080 | common for app servers in development |
+          | 9090 | Prometheus |
+
+          A connection is identified by source IP:port and destination IP:port — e.g. your laptop `192.168.1.20:51522` → server `203.0.113.10:443`.
+
+          ## TCP and UDP
+
+          - **TCP** — reliable, ordered, connection-based. Used by HTTP, SSH, databases.
+          - **UDP** — fast, no guarantee of delivery. Used by DNS lookups, video calls, metrics.
+
+          ## Looking at your own network
+
+          ```bash
+          ip a                 # your interfaces and addresses
+          ip route             # where traffic goes; "default via" is your gateway
+          ss -tuln             # which ports are listening on this machine
+          ping -c 3 8.8.8.8    # can I reach an IP?
+          ```
+
+          `ss -tuln` output like `0.0.0.0:80` means "listening on port 80 on every interface"; `127.0.0.1:5432` means "only reachable from this machine". That difference explains many "can't connect" problems.
+      - slug: dns-and-http
+        title: DNS, HTTP and HTTPS
+        minutes: 25
+        summary: How a name becomes an address, and how a browser talks to a server.
+        terms:
+          - term: DNS
+            definition: The Domain Name System — translates names like github.com into IP addresses.
+          - term: A record / CNAME
+            definition: DNS records — an A record maps a name to an IPv4 address; a CNAME points one name at another name.
+          - term: TLS
+            definition: The encryption layer that turns HTTP into HTTPS, using certificates to prove the server's identity.
+          - term: Status code
+            definition: A three-digit number in an HTTP response, such as 200 OK, 404 Not Found or 502 Bad Gateway.
+        resources:
+          - title: Cloudflare Learning — What is DNS?
+            url: https://www.cloudflare.com/learning/dns/what-is-dns/
+          - title: MDN — An overview of HTTP
+            url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+          - title: MDN — HTTP response status codes
+            url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+        content: |
+          ## What happens when you open https://example.com
+
+          ```mermaid
+          sequenceDiagram
+            participant B as Browser
+            participant R as DNS resolver
+            participant S as Web server
+            B->>R: What is the IP of example.com?
+            R-->>B: 93.184.215.14
+            B->>S: TCP connect to port 443
+            B->>S: TLS handshake (check certificate)
+            B->>S: GET / HTTP/1.1
+            S-->>B: 200 OK + HTML
+          ```
+
+          ## DNS
+
+          DNS is the internet's phone book. Common record types:
+
+          | Record | Example | Meaning |
+          | --- | --- | --- |
+          | `A` | `api.example.com → 203.0.113.10` | name to IPv4 |
+          | `AAAA` | `→ 2001:db8::10` | name to IPv6 |
+          | `CNAME` | `www → example.com` | alias to another name |
+          | `MX` | mail servers | where email goes |
+          | `TXT` | verification strings | domain ownership, email security |
+
+          Records have a **TTL** (time to live) — how long resolvers cache them. After changing DNS, old answers can persist until the TTL expires. "It's always DNS" is a well-known joke for a reason.
+
+          ```bash
+          nslookup github.com
+          dig github.com +short
+          cat /etc/hosts        # local overrides, checked before DNS
+          ```
+
+          ## HTTP
+
+          A request has a **method**, a **path**, **headers** and sometimes a **body**:
+
+          ```text
+          GET /api/users/42 HTTP/1.1
+          Host: api.example.com
+          Accept: application/json
+          ```
+
+          Methods: `GET` (read), `POST` (create), `PUT`/`PATCH` (update), `DELETE`.
+
+          Status codes tell you what happened:
+
+          | Range | Meaning | Examples |
+          | --- | --- | --- |
+          | 2xx | Success | 200 OK, 201 Created |
+          | 3xx | Redirect | 301 Moved Permanently, 302 Found |
+          | 4xx | Client error | 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests |
+          | 5xx | Server error | 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout |
+
+          **502/504** usually mean a proxy or load balancer could not get an answer from the app behind it — check whether the app is running and listening on the expected port.
+
+          ## curl: the DevOps engineer's browser
+
+          ```bash
+          curl https://example.com               # body
+          curl -I https://example.com            # headers only
+          curl -v https://example.com            # full conversation, including TLS
+          curl -s -o /dev/null -w "%{http_code}\n" https://example.com   # just the status code
+          ```
+
+          ## HTTPS and certificates
+
+          HTTPS = HTTP inside **TLS**. The server presents a **certificate** issued by a trusted authority proving it owns the domain. Free certificates come from Let's Encrypt; cloud load balancers can manage them for you. Expired certificates cause outages — automate renewal.
+  - slug: network-troubleshooting
+    title: Troubleshooting connections
+    lessons:
+      - slug: firewalls-and-debugging
+        title: Firewalls, load balancers and debugging connections
+        minutes: 25
+        summary: A layer-by-layer method for "it can't connect".
+        terms:
+          - term: Firewall
+            definition: Rules that allow or block traffic by address, port and protocol.
+          - term: Security group
+            definition: A cloud firewall attached to instances, allowing inbound traffic only on ports you open.
+          - term: Load balancer
+            definition: Spreads incoming requests across several servers and stops sending traffic to unhealthy ones.
+          - term: Reverse proxy
+            definition: A server like Nginx that receives requests and forwards them to an application behind it.
+        resources:
+          - title: Ubuntu — UFW firewall
+            url: https://documentation.ubuntu.com/server/how-to/security/firewalls/
+          - title: AWS — Security groups
+            url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+          - title: NGINX documentation
+            url: https://nginx.org/en/docs/
+        content: |
+          ## Work through the layers
+
+          When something "can't connect", test one layer at a time, from the bottom up:
+
+          | Step | Question | Command |
+          | --- | --- | --- |
+          | 1 | Does the name resolve? | `dig api.example.com +short` |
+          | 2 | Can I reach the machine? | `ping -c 3 <ip>` (may be blocked even when healthy) |
+          | 3 | Is the port open from here? | `nc -zv <ip> 443` or `curl -v https://...` |
+          | 4 | Is the service listening on the server? | `ss -tuln \| grep 443` |
+          | 5 | Does it answer locally on the server? | `curl -I http://localhost:8080` |
+          | 6 | What do the logs say? | `journalctl -u app -n 50`, `/var/log/nginx/error.log` |
+
+          If step 5 works but step 3 fails, the problem is between you and the server — usually a **firewall** or **security group**.
+
+          ## Firewalls on the server
+
+          Ubuntu ships with UFW:
+
+          ```bash
+          sudo ufw allow 22/tcp
+          sudo ufw allow 80,443/tcp
+          sudo ufw enable
+          sudo ufw status verbose
+          ```
+
+          Allow SSH **before** enabling the firewall on a remote server, or you will lock yourself out.
+
+          ## Firewalls in the cloud
+
+          Cloud servers have **security groups**. A typical web server:
+
+          | Direction | Port | Source | Why |
+          | --- | --- | --- | --- |
+          | Inbound | 443 | `0.0.0.0/0` | public HTTPS |
+          | Inbound | 22 | your IP `/32` | SSH from your address only |
+          | Outbound | all | `0.0.0.0/0` | updates, APIs |
+
+          Never open databases (5432, 3306) or SSH to `0.0.0.0/0`.
+
+          ## Reverse proxies and load balancers
+
+          ```text
+          user ──443──► load balancer ──► nginx (reverse proxy) ──8080──► app
+          ```
+
+          A common bug: the app listens on `127.0.0.1:8080` but the proxy runs in another container or machine and connects to the server's IP — so the connection is refused. Make the app listen on `0.0.0.0` (or the right interface) and restrict access with the firewall instead.
+
+          Load balancers send traffic only to targets that pass **health checks**, for example `GET /health` returning 200. If every target fails its health check you will see **502/503** errors at the load balancer even though the servers are up.
+
+          ## Reading the error
+
+          | Symptom | Likely meaning |
+          | --- | --- |
+          | `Could not resolve host` | DNS problem or typo |
+          | `Connection refused` | Reached the machine, nothing listening on that port |
+          | `Connection timed out` | Packets dropped — firewall, security group, wrong IP or route |
+          | `SSL certificate problem` | Expired, self-signed or wrong-name certificate |
+          | `HTTP 502 / 504` | Proxy reached, app behind it down or slow |

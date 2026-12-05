@@ -1,0 +1,188 @@
+course: kubernetes
+questions:
+- type: MCQ
+  topic: Architecture
+  difficulty: BEGINNER
+  prompt: Which component stores the cluster's state?
+  options:
+  - kubelet
+  - etcd
+  - kube-proxy
+  - scheduler
+  correct: 1
+  explanation: etcd is the key–value store behind the API server.
+- type: MCQ
+  topic: Architecture
+  difficulty: BEGINNER
+  prompt: Which component decides which node a new Pod runs on?
+  options:
+  - controller-manager
+  - scheduler
+  - kubelet
+  - etcd
+  correct: 1
+  explanation: The scheduler places Pods based on resources and constraints.
+- type: MCQ
+  topic: Architecture
+  difficulty: BEGINNER
+  prompt: What does the kubelet do?
+  options:
+  - Stores state
+  - Runs on each node and makes sure the containers for its Pods are running
+  - Routes HTTP traffic
+  - Builds images
+  correct: 1
+  explanation: The kubelet is the node agent.
+- type: MCQ
+  topic: Workloads
+  difficulty: BEGINNER
+  prompt: What is a Pod?
+  options:
+  - A cluster
+  - The smallest deployable unit — one or more containers sharing network and storage
+  - A node
+  - A namespace
+  correct: 1
+  explanation: Pods are disposable; Deployments manage them.
+- type: MCQ
+  topic: Workloads
+  difficulty: BEGINNER
+  prompt: Which object provides rolling updates and rollbacks for stateless apps?
+  options:
+  - Pod
+  - Service
+  - Deployment
+  - ConfigMap
+  correct: 2
+  explanation: Deployments manage ReplicaSets.
+- type: COMMAND
+  topic: kubectl
+  difficulty: BEGINNER
+  prompt: Apply the manifest `deployment.yaml`.
+  accepted:
+  - kubectl apply -f deployment.yaml
+  explanation: apply creates or updates resources declaratively.
+- type: COMMAND
+  topic: kubectl
+  difficulty: INTERMEDIATE
+  prompt: Roll back the Deployment `web` to its previous revision.
+  accepted:
+  - kubectl rollout undo deployment/web
+  - kubectl rollout undo deployment web
+  - kubectl rollout undo deploy/web
+  explanation: Rollbacks are one command.
+- type: SCENARIO
+  topic: Troubleshooting
+  difficulty: INTERMEDIATE
+  prompt: A Pod is in `ImagePullBackOff`. What is the most likely cause?
+  options:
+  - Out of memory
+  - Wrong image name/tag or missing registry credentials
+  - Liveness probe failing
+  - Too many replicas
+  correct: 1
+  explanation: Check the image reference and pull secrets with kubectl describe pod.
+- type: SCENARIO
+  topic: Troubleshooting
+  difficulty: INTERMEDIATE
+  prompt: A Pod is in `CrashLoopBackOff`. What should you run first?
+  options:
+  - kubectl delete namespace
+  - kubectl logs <pod> --previous
+  - kubectl scale --replicas=0
+  - Reinstall the cluster
+  correct: 1
+  explanation: The previous container's logs explain why it exited.
+- type: CONFIG
+  topic: Deployments
+  difficulty: INTERMEDIATE
+  prompt: This Deployment is rejected. Why?
+  code: |-
+    spec:
+      selector:
+        matchLabels:
+          app: web
+      template:
+        metadata:
+          labels:
+            app: frontend
+  language: yaml
+  options:
+  - replicas is missing
+  - The selector labels do not match the Pod template labels
+  - Deployments cannot have labels
+  - The image is missing a tag
+  correct: 1
+  explanation: selector.matchLabels must match template.metadata.labels.
+- type: MCQ
+  topic: Services
+  difficulty: BEGINNER
+  prompt: Why do you need a Service in front of Pods?
+  options:
+  - Pods cannot run without one
+  - Pod IPs change; a Service gives a stable name/IP and load-balances
+  - To build images
+  - To store secrets
+  correct: 1
+  explanation: Services provide stable discovery.
+- type: MCQ
+  topic: Services
+  difficulty: BEGINNER
+  prompt: Which Service type is reachable only from inside the cluster?
+  options:
+  - ClusterIP
+  - NodePort
+  - LoadBalancer
+  - ExternalName
+  correct: 0
+  explanation: ClusterIP is the default and internal.
+- type: SCENARIO
+  topic: Services
+  difficulty: INTERMEDIATE
+  prompt: '`kubectl get endpoints web` shows no addresses. What is the likely problem?'
+  options:
+  - The Service type is wrong
+  - The Service selector matches no ready Pods
+  - DNS is down
+  - The cluster is out of storage
+  correct: 1
+  explanation: Check labels and readiness probes.
+- type: TRUE_FALSE
+  topic: Secrets
+  difficulty: BEGINNER
+  prompt: Kubernetes Secrets are strongly encrypted by default, so their YAML is safe to commit to Git.
+  correct: 1
+  explanation: They are only base64-encoded by default.
+- type: MCQ
+  topic: Config
+  difficulty: BEGINNER
+  prompt: Where should non-secret configuration like LOG_LEVEL live?
+  options:
+  - Baked into the image
+  - A ConfigMap
+  - A PersistentVolume
+  - The node's /etc/hosts
+  correct: 1
+  explanation: Build once, configure per environment.
+- type: MCQ
+  topic: Probes
+  difficulty: INTERMEDIATE
+  prompt: What happens when a readiness probe fails?
+  options:
+  - The container restarts
+  - The Pod is removed from Service endpoints until it is ready
+  - The node is drained
+  - Nothing
+  correct: 1
+  explanation: Liveness failures restart; readiness failures stop traffic.
+- type: MCQ
+  topic: Namespaces
+  difficulty: BEGINNER
+  prompt: What are namespaces used for?
+  options:
+  - Storing images
+  - Logically separating resources for teams or environments
+  - Encrypting traffic
+  - Scheduling Pods
+  correct: 1
+  explanation: They also scope quotas and RBAC.

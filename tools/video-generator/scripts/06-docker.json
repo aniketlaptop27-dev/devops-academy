@@ -1,0 +1,357 @@
+[
+ {
+  "course": "docker-and-containerization",
+  "courseTitle": "Docker & Containerization",
+  "lesson": "why-containers",
+  "title": "Containers, images and Docker architecture",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Containers, images and Docker",
+    "subtitle": "\"It works on my machine\" \u2014 solved",
+    "say": "Apps need a specific runtime, libraries and settings, and machines differ. Containers package all of that, so an app runs the same everywhere. Let's see how."
+   },
+   {
+    "type": "bullets",
+    "title": "Containers versus virtual machines",
+    "say": null,
+    "points": [
+     [
+      "VMs include a full operating system",
+      "A virtual machine includes a whole guest operating system. It is measured in gigabytes and boots in minutes."
+     ],
+     [
+      "Containers share the host kernel",
+      "A container shares the host Linux kernel and isolates just the process. It starts in about a second."
+     ],
+     [
+      "Namespaces isolate, cgroups limit",
+      "Linux namespaces provide the isolation, and control groups limit CPU and memory."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "The pieces",
+    "say": null,
+    "points": [
+     [
+      "Image: a read-only template",
+      "An image is a read only template, built in layers."
+     ],
+     [
+      "Container: a running image",
+      "A container is a running instance of an image. One image can run as many containers."
+     ],
+     [
+      "Registry: where images are shared",
+      "A registry, like Docker Hub or GitHub Container Registry, stores and shares images."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Your first containers",
+    "lang": "bash",
+    "code": "docker run -d --name web -p 8080:80 nginx\ndocker ps\ncurl -I http://localhost:8080\ndocker logs web\ndocker stop web && docker rm web",
+    "say": "Docker run dash D starts {nginx|engine X} in the background. Dash P eight zero eight zero colon eighty maps a port on your machine to the container. Then list it, test it with curl, read its logs, stop it and remove it.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Two common gotchas",
+    "say": null,
+    "points": [
+     [
+      "-p is host:container",
+      "Port mapping is host first, then container. Forgetting it is the classic, the container is running but I cannot reach it."
+     ],
+     [
+      "Pin versions, avoid latest",
+      "And avoid the latest tag in production. Pin a version, so deployments are repeatable."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: containers are light and consistent, images are templates, and docker run with a name and a port is your daily starting point.",
+    "points": [
+     [
+      "Containers share the kernel",
+      ""
+     ],
+     [
+      "Image \u2192 container, stored in a registry",
+      ""
+     ],
+     [
+      "docker run -d --name -p",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "docker-and-containerization",
+  "courseTitle": "Docker & Containerization",
+  "lesson": "docker-commands",
+  "title": "Working with containers day to day",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Working with containers day to day",
+    "subtitle": "Inspect, debug and clean up",
+    "say": "Once containers are running, you need to configure, inspect and debug them. This video covers the commands you'll use every day."
+   },
+   {
+    "type": "code",
+    "title": "Useful run flags",
+    "lang": "bash",
+    "code": "docker run -d --name api \\\n  -p 3000:3000 \\\n  -e NODE_ENV=production \\\n  -v \"$PWD/data:/app/data\" \\\n  --restart unless-stopped \\\n  --memory 512m \\\n  myorg/api:1.2.0",
+    "say": "Dash E sets environment variables, dash V mounts a folder, restart unless stopped brings it back after crashes and reboots, and dash dash memory caps its RAM.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Debugging",
+    "lang": "bash",
+    "code": "docker logs -f api          # follow logs\ndocker exec -it api sh      # shell inside\ndocker inspect api          # full config as JSON\ndocker stats                # live CPU and memory",
+    "say": "Follow logs with dash F, open a shell inside a running container with exec dash I T, inspect its full configuration, and watch resource use with stats.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "When a container disappears",
+    "say": null,
+    "points": [
+     [
+      "It exits when its main process ends",
+      "A container stops as soon as its main process ends."
+     ],
+     [
+      "docker ps -a shows stopped ones",
+      "Docker P S dash A shows stopped containers too."
+     ],
+     [
+      "docker logs explains why",
+      "And docker logs usually tells you why it stopped."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Cleaning up",
+    "lang": "bash",
+    "code": "docker container prune\ndocker image prune\ndocker system df\ndocker system prune",
+    "say": "Docker can quietly fill a disk. Prune removes stopped containers and unused images, and system D F shows what's using space. Cleaning up is routine maintenance on servers and CI runners.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: configure with flags, debug with logs and exec, and prune regularly.",
+    "points": [
+     [
+      "-e, -v, --restart, --memory",
+      ""
+     ],
+     [
+      "logs, exec, inspect, stats",
+      ""
+     ],
+     [
+      "Prune regularly",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "docker-and-containerization",
+  "courseTitle": "Docker & Containerization",
+  "lesson": "dockerfiles",
+  "title": "Writing good Dockerfiles",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Writing good Dockerfiles",
+    "subtitle": "Caching, multi-stage builds and security",
+    "say": "A Dockerfile is the recipe for an image. In this video, you'll write one the way experienced teams do: fast to rebuild, small, and secure."
+   },
+   {
+    "type": "code",
+    "title": "A simple Dockerfile",
+    "lang": "dockerfile",
+    "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nUSER nobody\nEXPOSE 8000\nCMD [\"python\", \"app.py\"]",
+    "say": "Start from a small official base, set the working directory, install dependencies, copy the code, switch to a non root user, and set the start command. Run happens at build time, and C M D happens when the container starts.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Order for caching",
+    "say": null,
+    "points": [
+     [
+      "Each instruction is a cached layer",
+      "Every instruction creates a layer, and unchanged layers are reused."
+     ],
+     [
+      "Install dependencies before copying code",
+      "Copy the requirements file and install before copying the rest of the code."
+     ],
+     [
+      "Then code edits rebuild in seconds",
+      "Then editing your code does not reinstall every package."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Multi-stage builds",
+    "say": null,
+    "points": [
+     [
+      "Build in one stage",
+      "Compile or bundle the app in a build stage, with all the tools it needs."
+     ],
+     [
+      "Copy only the result into a slim stage",
+      "Copy only the finished output into a slim runtime stage."
+     ],
+     [
+      "Smaller, faster, safer images",
+      "The result is smaller, faster to pull, and has far fewer vulnerabilities."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Security basics",
+    "say": null,
+    "points": [
+     [
+      "Run as a non-root USER",
+      "Run as a non root user."
+     ],
+     [
+      "Never COPY secrets into an image",
+      "Never copy a dot E N V file or keys into an image. Anyone who pulls it can read them."
+     ],
+     [
+      ".dockerignore and image scanning",
+      "Use a docker ignore file, and scan images for known vulnerabilities in CI."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: order your Dockerfile for caching, use multi stage builds, and keep images small, non root and secret free.",
+    "points": [
+     [
+      "RUN at build, CMD at start",
+      ""
+     ],
+     [
+      "Dependencies before code",
+      ""
+     ],
+     [
+      "Multi-stage, non-root, no secrets",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "docker-and-containerization",
+  "courseTitle": "Docker & Containerization",
+  "lesson": "volumes-networks-compose",
+  "title": "Volumes, networks and Docker Compose",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Volumes, networks and Compose",
+    "subtitle": "Persistent data and multi-container apps",
+    "say": "Real apps have more than one container and data that must survive restarts. In this video, you'll use volumes, networks and Docker Compose."
+   },
+   {
+    "type": "bullets",
+    "title": "Containers are disposable, data is not",
+    "say": null,
+    "points": [
+     [
+      "Data inside a container is lost on removal",
+      "Anything written inside a container disappears when the container is removed."
+     ],
+     [
+      "Named volumes for databases",
+      "Use named volumes for databases and app data."
+     ],
+     [
+      "Bind mounts for development",
+      "Use bind mounts to share a folder from your machine while developing."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Networks",
+    "say": null,
+    "points": [
+     [
+      "Containers on one network find each other by name",
+      "On a user defined network, containers reach each other by name, through Docker\u2019s built in D N S."
+     ],
+     [
+      "The app connects to db:5432",
+      "So the app simply connects to D B colon five four three two."
+     ],
+     [
+      "Publish only what users need",
+      "Publish only the app's port. The database stays private."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Docker Compose",
+    "lang": "yaml",
+    "code": "services:\n  web:\n    build: .\n    ports: [\"8000:8000\"]\n    environment:\n      DATABASE_HOST: db\n  db:\n    image: postgres:16\n    volumes: [pgdata:/var/lib/postgresql/data]\nvolumes:\n  pgdata:",
+    "say": "Compose describes the whole app in one {YAML|yammel} file: a web service built from your Dockerfile, and a database with a named volume. Compose also creates the network, so web reaches D B by name.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Compose commands",
+    "lang": "bash",
+    "code": "docker compose up -d --build\ndocker compose ps\ndocker compose logs -f web\ndocker compose down       # volumes kept\ndocker compose down -v    # volumes deleted!",
+    "say": "Up dash D dash dash build starts everything, P S lists it, and logs follows a service. Down stops it but keeps your data, while down dash V also deletes volumes, so be careful.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: keep data in volumes, connect services by name, and describe the whole app with Compose. At larger scale, Kubernetes takes over.",
+    "points": [
+     [
+      "Volumes for data that must survive",
+      ""
+     ],
+     [
+      "Name-based networking",
+      ""
+     ],
+     [
+      "Compose for multi-container apps",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
+]

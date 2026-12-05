@@ -1,0 +1,46 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.773
+Once containers are running, you need to configure, inspect and debug them.
+
+2
+00:00:04.773 --> 00:00:07.909
+This video covers the commands you'll use every day.
+
+3
+00:00:08.359 --> 00:00:19.089
+Dash E sets environment variables, dash V mounts a folder, restart unless stopped brings it back after crashes and reboots, and dash dash memory caps its RAM.
+
+4
+00:00:19.539 --> 00:00:29.481
+Follow logs with dash F, open a shell inside a running container with exec dash I T, inspect its full configuration, and watch resource use with stats.
+
+5
+00:00:29.931 --> 00:00:32.683
+A container stops as soon as its main process ends.
+
+6
+00:00:33.033 --> 00:00:35.827
+Docker P S dash A shows stopped containers too.
+
+7
+00:00:36.177 --> 00:00:39.015
+And docker logs usually tells you why it stopped.
+
+8
+00:00:39.465 --> 00:00:41.560
+Docker can quietly fill a disk.
+
+9
+00:00:41.560 --> 00:00:47.779
+Prune removes stopped containers and unused images, and system D F shows what's using space.
+
+10
+00:00:47.779 --> 00:00:51.902
+Cleaning up is routine maintenance on servers and CI runners.
+
+11
+00:00:52.352 --> 00:00:57.365
+To recap: configure with flags, debug with logs and exec, and prune regularly.
+

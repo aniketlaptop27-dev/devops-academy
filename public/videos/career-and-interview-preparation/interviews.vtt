@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:05.356
+DevOps interviews test fundamentals, hands-on skills and how you think under pressure.
+
+2
+00:00:05.356 --> 00:00:09.274
+In this video, you'll learn what to expect and how to answer well.
+
+3
+00:00:09.724 --> 00:00:15.655
+A recruiter screen, then a technical screen on Linux, networking, Git, Docker and CI CD.
+
+4
+00:00:16.005 --> 00:00:20.037
+A hands on task, like fixing a Dockerfile or writing a pipeline.
+
+5
+00:00:20.387 --> 00:00:24.739
+Then system design, troubleshooting scenarios, and behavioural questions.
+
+6
+00:00:25.189 --> 00:00:29.327
+For the website is down, first check the scope: everyone, or some users?
+
+7
+00:00:29.677 --> 00:00:35.736
+Then work through the layers: D N S, load balancer, service status, logs, and recent changes.
+
+8
+00:00:36.086 --> 00:00:40.443
+Mitigate first, for example by rolling back, then find the root cause.
+
+9
+00:00:40.443 --> 00:00:41.377
+Think out loud.
+
+10
+00:00:41.827 --> 00:00:44.067
+Describe the situation and your task.
+
+11
+00:00:44.417 --> 00:00:45.953
+Explain the action you took.
+
+12
+00:00:46.303 --> 00:00:48.591
+And the result, ideally with a number.
+
+13
+00:00:48.591 --> 00:00:51.060
+Your academy projects make great stories.
+
+14
+00:00:51.510 --> 00:00:52.833
+Say you haven't used it.
+
+15
+00:00:53.183 --> 00:00:55.487
+Then reason from similar tools you do know.
+
+16
+00:00:55.837 --> 00:00:58.260
+Honesty plus reasoning is a good answer.
+
+17
+00:00:58.260 --> 00:00:59.229
+Bluffing is not.
+
+18
+00:00:59.679 --> 00:01:05.401
+To recap: prepare fundamentals, show a clear method, tell structured stories, and be honest.
+
+19
+00:01:05.401 --> 00:01:08.511
+Practise in Interview Prep and with the AI mentor.
+

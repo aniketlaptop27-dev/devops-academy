@@ -1,0 +1,71 @@
+category: BASH
+exercises:
+- slug: bash-first-script
+  title: Write and run a script
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Create a script file, make it executable and run it.
+  description: Create `hello.sh` that prints `Hello, DevOps!` (one `echo` line is enough), make it executable and run it with `./hello.sh`.
+  hint: echo 'echo "Hello, DevOps!"' > hello.sh, then chmod +x hello.sh, then ./hello.sh
+  expectedCommand: |-
+    echo 'echo "Hello, DevOps!"' > hello.sh
+    chmod +x hello.sh
+    ./hello.sh
+  validation:
+  - type: fileExists
+    path: ~/hello.sh
+  - type: commandUsed
+    pattern: ^\./hello\.sh
+    label: Ran ./hello.sh
+  - type: outputContains
+    text: Hello, DevOps!
+  explanation: A script is just commands in a file. On a real system you would start it with `#!/usr/bin/env bash` and `set -euo pipefail`.
+- slug: bash-variables
+  title: Use variables
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Store values in variables and use them in output.
+  description: Set a variable `APP` to `shop` and a variable `ENV` to `staging`, then print `Deploying shop to staging` using the variables (not by typing the words directly).
+  hint: NAME=value (no spaces around =), then echo "Deploying $APP to $ENV"
+  expectedCommand: |-
+    APP=shop
+    ENV=staging
+    echo "Deploying $APP to $ENV"
+  validation:
+  - type: commandUsed
+    pattern: ^APP=shop$
+    label: Set APP
+  - type: commandUsed
+    pattern: ^ENV=staging$
+    label: Set ENV
+  - type: commandUsed
+    pattern: \$\{?APP
+    label: Used $APP in a command
+  - type: outputContains
+    text: Deploying shop to staging
+  explanation: 'Variables make scripts reusable — change one value instead of editing every line. Always quote them: `"$APP"`.'
+- slug: bash-report-script
+  title: A system report script
+  kind: terminal
+  difficulty: INTERMEDIATE
+  objective: Build a multi-line script that reports on the system.
+  description: 'Create `report.sh` with three commands, one per line: `hostname`, `whoami` and `df -h`. Make it executable, run it, and save its output to `report.txt` with `./report.sh > report.txt`.'
+  hint: Write the first line with > and append the others with >>.
+  expectedCommand: |-
+    echo "hostname" > report.sh
+    echo "whoami" >> report.sh
+    echo "df -h" >> report.sh
+    chmod +x report.sh
+    ./report.sh > report.txt
+    cat report.txt
+  validation:
+  - type: fileContains
+    path: ~/report.sh
+    text: df -h
+  - type: fileContains
+    path: ~/report.txt
+    text: devops-lab
+  - type: fileContains
+    path: ~/report.txt
+    text: Filesystem
+  explanation: Scripts plus redirection produce reports you can schedule with cron or attach to tickets — the start of real automation.

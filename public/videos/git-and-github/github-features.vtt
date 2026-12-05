@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.035
+Hiring managers often look at your GitHub before an interview.
+
+2
+00:00:04.035 --> 00:00:09.530
+In this video, you'll learn how to use issues and how to make projects easy to understand.
+
+3
+00:00:09.980 --> 00:00:11.900
+Track bugs and tasks as issues.
+
+4
+00:00:12.250 --> 00:00:18.330
+Write fixes hash twelve in a pull request description, and the issue closes automatically when it merges.
+
+5
+00:00:18.680 --> 00:00:22.669
+GitHub Projects adds a to do, in progress and done board on top.
+
+6
+00:00:23.119 --> 00:00:26.362
+Start with what the project is, in one or two sentences.
+
+7
+00:00:26.712 --> 00:00:29.753
+Add an architecture diagram and the tech stack.
+
+8
+00:00:29.753 --> 00:00:32.536
+Mermaid diagrams render directly on GitHub.
+
+9
+00:00:32.886 --> 00:00:36.927
+Then exact steps to run it, how the pipeline works, and what you learned.
+
+10
+00:00:36.927 --> 00:00:39.030
+That last part is where you stand out.
+
+11
+00:00:39.480 --> 00:00:41.677
+Pin your best four to six repositories.
+
+12
+00:00:42.027 --> 00:00:46.849
+Create a profile README, a repository named exactly like your username.
+
+13
+00:00:47.199 --> 00:00:50.889
+A few finished projects with good READMEs beat many half finished ones.
+
+14
+00:00:51.339 --> 00:00:57.039
+To recap: track work in issues, write READMEs for busy readers, and curate your profile.
+
+15
+00:00:57.039 --> 00:01:03.905
+In the CI CD course, you'll add GitHub Actions workflows that make these projects look truly professional.
+

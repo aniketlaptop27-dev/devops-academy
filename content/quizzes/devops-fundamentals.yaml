@@ -1,0 +1,165 @@
+course: devops-fundamentals
+questions:
+- type: MCQ
+  topic: DevOps culture
+  difficulty: BEGINNER
+  prompt: What is the main goal of DevOps?
+  options:
+  - Replace developers with operations staff
+  - Deliver software changes quickly and reliably through shared ownership and automation
+  - Use as many tools as possible
+  - Release software once a year with a big launch
+  correct: 1
+  explanation: DevOps combines culture, practices and tools so teams can ship small changes often and safely.
+- type: TRUE_FALSE
+  topic: DevOps culture
+  difficulty: BEGINNER
+  prompt: DevOps is primarily a job title rather than a way of working.
+  correct: 1
+  explanation: DevOps is a set of practices and culture; job titles vary.
+- type: MULTI_SELECT
+  topic: DORA metrics
+  difficulty: BEGINNER
+  prompt: Which of these are DORA metrics? (choose all that apply)
+  options:
+  - Deployment frequency
+  - Lines of code written
+  - Change failure rate
+  - Time to restore service
+  - Number of meetings
+  correct:
+  - 0
+  - 2
+  - 3
+  explanation: The four DORA metrics are deployment frequency, lead time for changes, change failure rate and time to restore service.
+- type: MCQ
+  topic: Small batches
+  difficulty: BEGINNER
+  prompt: Why are small, frequent releases usually safer than large, rare ones?
+  options:
+  - They skip testing
+  - Each change is easier to test, understand and roll back
+  - They never fail
+  - Operations teams prefer them
+  correct: 1
+  explanation: Fewer changes per release means problems are easier to find and reverse.
+- type: MCQ
+  topic: Lifecycle
+  difficulty: BEGINNER
+  prompt: Which stage of the DevOps lifecycle turns source code into a deployable artifact?
+  options:
+  - Plan
+  - Build
+  - Monitor
+  - Operate
+  correct: 1
+  explanation: The build stage compiles, installs dependencies and packages code, e.g. into a container image.
+- type: MCQ
+  topic: CI/CD
+  difficulty: INTERMEDIATE
+  prompt: What is the difference between continuous delivery and continuous deployment?
+  options:
+  - There is none
+  - Delivery keeps builds ready to release with a manual approval; deployment releases every passing build automatically
+  - Delivery is for mobile apps only
+  - Deployment requires no tests
+  correct: 1
+  explanation: Continuous deployment removes the final manual approval step.
+- type: TRUE_FALSE
+  topic: CI/CD
+  difficulty: BEGINNER
+  prompt: In a good pipeline the same artifact is promoted from staging to production rather than being rebuilt.
+  correct: 0
+  explanation: '"Build once, deploy many" ensures what you tested is what you release.'
+- type: MCQ
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: Which tool category does Terraform belong to?
+  options:
+  - Configuration management
+  - Infrastructure as Code / provisioning
+  - Monitoring
+  - Version control
+  correct: 1
+  explanation: Terraform provisions infrastructure from declarative code.
+- type: MCQ
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: Which tool is primarily used for container orchestration?
+  options:
+  - Kubernetes
+  - Git
+  - Ansible
+  - Grafana
+  correct: 0
+  explanation: Kubernetes schedules, scales and heals containers across many machines.
+- type: MULTI_SELECT
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: Which of these are observability tools? (choose all that apply)
+  options:
+  - Prometheus
+  - Grafana
+  - Terraform
+  - Docker Compose
+  correct:
+  - 0
+  - 1
+  explanation: Prometheus collects metrics and Grafana visualises them.
+- type: SCENARIO
+  topic: Culture
+  difficulty: INTERMEDIATE
+  prompt: A release breaks production. The team lead wants to find who made the mistake and discipline them. What would a DevOps culture recommend instead?
+  options:
+  - Hide the incident
+  - A blameless postmortem focusing on systemic causes and improvements
+  - Ban all releases for a month
+  - Let operations handle it alone
+  correct: 1
+  explanation: Blameless postmortems surface the real causes and encourage people to report problems.
+- type: MCQ
+  topic: Lifecycle
+  difficulty: BEGINNER
+  prompt: Which stage gives the team feedback from real users and production systems?
+  options:
+  - Code
+  - Build
+  - Monitor
+  - Plan
+  correct: 2
+  explanation: Monitoring collects metrics, logs and traces from production.
+- type: TRUE_FALSE
+  topic: Environment
+  difficulty: BEGINNER
+  prompt: WSL lets you run a real Linux distribution inside Windows.
+  correct: 0
+  explanation: Windows Subsystem for Linux runs distributions like Ubuntu alongside Windows.
+- type: COMMAND
+  topic: Linux basics
+  difficulty: BEGINNER
+  prompt: Which command prints the name of the user you are logged in as?
+  accepted:
+  - whoami
+  explanation: '`whoami` prints the current user name.'
+- type: SCENARIO
+  topic: Safety
+  difficulty: INTERMEDIATE
+  prompt: You are about to try a lab that creates cloud resources. What should you do first?
+  options:
+  - Use your company production account
+  - Set up a billing alarm/budget in a practice account
+  - Share your access keys with a friend for help
+  - Skip clean-up to save time
+  correct: 1
+  explanation: A billing alarm protects you from unexpected charges; always practise in a separate account and clean up.
+- type: MCQ
+  topic: SDLC
+  difficulty: INTERMEDIATE
+  prompt: How does DevOps relate to the Software Development Life Cycle (SDLC)?
+  options:
+  - It replaces the SDLC entirely
+  - It makes each SDLC iteration smaller and faster and adds operational feedback
+  - It only applies to testing
+  - It removes the need for requirements
+  correct: 1
+  explanation: DevOps shortens the cycle and closes the loop with operations and monitoring.

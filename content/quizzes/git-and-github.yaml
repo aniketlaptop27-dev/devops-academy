@@ -1,0 +1,157 @@
+course: git-and-github
+questions:
+- type: COMMAND
+  topic: Basics
+  difficulty: BEGINNER
+  prompt: Start a new Git repository in the current folder.
+  accepted:
+  - git init
+  explanation: '`git init` creates the .git directory.'
+- type: COMMAND
+  topic: Basics
+  difficulty: BEGINNER
+  prompt: Stage every change in the current directory.
+  accepted:
+  - git add .
+  - git add -A
+  - git add --all
+  explanation: Staging prepares changes for the next commit.
+- type: COMMAND
+  topic: Basics
+  difficulty: BEGINNER
+  prompt: Commit staged changes with the message "Add README".
+  accepted:
+  - git commit -m "Add README"
+  - git commit -m 'Add README'
+  explanation: '`-m` supplies the commit message.'
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: What is the staging area?
+  options:
+  - A remote server
+  - The set of changes selected to go into the next commit
+  - A backup folder
+  - The list of branches
+  correct: 1
+  explanation: '`git add` moves changes into the staging area (index).'
+- type: COMMAND
+  topic: History
+  difficulty: BEGINNER
+  prompt: Show the commit history, one line per commit.
+  accepted:
+  - git log --oneline
+  explanation: Compact history view.
+- type: COMMAND
+  topic: Branches
+  difficulty: BEGINNER
+  prompt: Create a new branch called `feature/login` and switch to it (one command).
+  accepted:
+  - git switch -c feature/login
+  - git checkout -b feature/login
+  explanation: Both commands create and switch.
+- type: MCQ
+  topic: Branches
+  difficulty: INTERMEDIATE
+  prompt: What is a fast-forward merge?
+  options:
+  - A merge that deletes history
+  - Moving the branch pointer forward because the target had no new commits
+  - A merge that skips tests
+  - A force push
+  correct: 1
+  explanation: No merge commit is needed when history is linear.
+- type: SCENARIO
+  topic: Conflicts
+  difficulty: INTERMEDIATE
+  prompt: 'A merge stops with "CONFLICT (content): Merge conflict in config.yml". What do you do?'
+  options:
+  - Delete the repository
+  - Edit the file to the correct content, remove the markers, git add it and commit
+  - Run git push --force
+  - Ignore it and keep working
+  correct: 1
+  explanation: Resolve, stage and commit to finish the merge.
+- type: MCQ
+  topic: Undo
+  difficulty: INTERMEDIATE
+  prompt: Which command safely undoes a commit that has already been pushed to a shared branch?
+  options:
+  - git reset --hard
+  - git revert <commit>
+  - git commit --amend
+  - rm -rf .git
+  correct: 1
+  explanation: '`git revert` adds a new commit that reverses the change without rewriting history.'
+- type: MCQ
+  topic: Remotes
+  difficulty: BEGINNER
+  prompt: What is `origin`?
+  options:
+  - The first commit
+  - The default name for the remote you cloned from
+  - The main branch
+  - A GitHub feature
+  correct: 1
+  explanation: origin is the conventional name of the default remote.
+- type: SCENARIO
+  topic: Remotes
+  difficulty: INTERMEDIATE
+  prompt: '`git push` is rejected because the remote contains work you do not have. What is the normal fix?'
+  options:
+  - git push --force
+  - git pull, resolve any conflicts, then push
+  - Delete the remote branch
+  - Create a new repository
+  correct: 1
+  explanation: Integrate the remote changes first. Force-pushing would discard teammates' work.
+- type: TRUE_FALSE
+  topic: Security
+  difficulty: BEGINNER
+  prompt: Deleting a leaked password in a later commit is enough to make it safe.
+  correct: 1
+  explanation: It remains in history and may already be copied — revoke and rotate it.
+- type: MCQ
+  topic: Collaboration
+  difficulty: BEGINNER
+  prompt: What is a pull request?
+  options:
+  - A git command
+  - A request to merge a branch, with review and CI checks
+  - Downloading a repository
+  - A type of commit
+  correct: 1
+  explanation: PRs are where review and automated checks happen.
+- type: MULTI_SELECT
+  topic: Collaboration
+  difficulty: INTERMEDIATE
+  prompt: Which are good protections for the `main` branch? (choose all that apply)
+  options:
+  - Require pull requests
+  - Require status checks to pass
+  - Allow force pushes
+  - Block force pushes
+  correct:
+  - 0
+  - 1
+  - 3
+  explanation: Protect main so only reviewed, tested changes land.
+- type: FILL_BLANK
+  topic: Ignore
+  difficulty: BEGINNER
+  prompt: The file that lists paths Git should not track is called ____.
+  accepted:
+  - .gitignore
+  - gitignore
+  explanation: .gitignore keeps generated files and secrets out of the repo.
+- type: MCQ
+  topic: Messages
+  difficulty: BEGINNER
+  prompt: Which is the best commit message?
+  options:
+  - stuff
+  - fixed it
+  - Add health check endpoint to API
+  - asdfgh
+  correct: 2
+  explanation: Imperative, specific and short.

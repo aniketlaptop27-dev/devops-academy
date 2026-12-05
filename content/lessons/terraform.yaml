@@ -1,0 +1,290 @@
+course: terraform
+modules:
+  - slug: iac-basics
+    title: Infrastructure as Code
+    lessons:
+      - slug: why-iac
+        title: Why Infrastructure as Code
+        minutes: 20
+        summary: Declarative infrastructure, the Terraform workflow and your first configuration.
+        terms:
+          - term: Declarative
+            definition: You describe the end state you want; the tool works out the steps to get there.
+          - term: Provider
+            definition: A Terraform plugin that talks to an API, such as AWS, Azure, GitHub or Docker.
+          - term: Plan
+            definition: Terraform's preview of exactly what it will create, change or destroy.
+        resources:
+          - title: Terraform documentation
+            url: https://developer.hashicorp.com/terraform/docs
+          - title: Terraform tutorials
+            url: https://developer.hashicorp.com/terraform/tutorials
+        content: |
+          ## Click-ops doesn't scale
+
+          Creating servers by clicking in a web console is slow, error-prone and impossible to review. Six months later nobody remembers which checkbox was ticked.
+
+          **Infrastructure as Code (IaC)** describes infrastructure in text files that are versioned in Git, reviewed in pull requests and applied by a tool. The same code builds identical dev, staging and production environments.
+
+          ## Terraform in one picture
+
+          ```mermaid
+          flowchart LR
+            Code[.tf files] --> Init[terraform init] --> Plan[terraform plan] --> Apply[terraform apply]
+            Apply --> Cloud[(Real infrastructure)]
+            Apply --> State[(terraform.tfstate)]
+            State --> Plan
+          ```
+
+          ## Your first configuration
+
+          This example uses the **local** provider so it creates a file on your machine — no cloud account or cost needed.
+
+          ```hcl
+          terraform {
+            required_providers {
+              local = {
+                source  = "hashicorp/local"
+                version = "~> 2.5"
+              }
+            }
+          }
+
+          resource "local_file" "hello" {
+            filename = "${path.module}/hello.txt"
+            content  = "Hello from Terraform\n"
+          }
+          ```
+
+          ```bash
+          terraform init      # download providers
+          terraform fmt       # format code
+          terraform validate  # check syntax
+          terraform plan      # preview: "1 to add"
+          terraform apply     # make it so (type "yes")
+          terraform destroy   # remove everything this config manages
+          ```
+
+          Change the content and run `plan` again — Terraform shows a diff. That preview is the superpower: you see the impact **before** anything changes.
+
+          ## Declarative vs imperative
+
+          - Imperative (a script): "create a server; then open port 443".
+          - Declarative (Terraform): "there should be one server with port 443 open".
+
+          Run a script twice and you may get two servers. Run `terraform apply` twice and the second run says **No changes** — it is idempotent.
+
+          ## Terraform vs other tools
+
+          | Tool | Focus |
+          | --- | --- |
+          | Terraform / OpenTofu | Provisioning infrastructure across many providers |
+          | CloudFormation | AWS-only provisioning |
+          | Pulumi | IaC in general-purpose languages |
+          | Ansible | Configuring software on servers (covered next course) |
+      - slug: resources-variables-outputs
+        title: Resources, variables and outputs
+        minutes: 30
+        summary: Build an AWS network and server with inputs and outputs.
+        terms:
+          - term: Resource
+            definition: A block describing one piece of infrastructure, such as aws_instance or aws_s3_bucket.
+          - term: Variable
+            definition: An input to a configuration, set in terraform.tfvars, -var flags or environment variables.
+          - term: Output
+            definition: A value Terraform prints after apply and exposes to other configurations.
+          - term: Data source
+            definition: A read-only lookup of existing information, such as the latest Ubuntu AMI.
+        resources:
+          - title: Terraform AWS provider documentation
+            url: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
+          - title: Terraform — Input variables
+            url: https://developer.hashicorp.com/terraform/language/values/variables
+        content: |
+          ## A small AWS setup
+
+          `variables.tf`:
+
+          ```hcl
+          variable "region" {
+            type    = string
+            default = "eu-west-1"
+          }
+
+          variable "instance_type" {
+            type        = string
+            default     = "t3.micro"
+            description = "EC2 size for the web server"
+          }
+          ```
+
+          `main.tf`:
+
+          ```hcl
+          provider "aws" {
+            region = var.region
+          }
+
+          data "aws_ami" "ubuntu" {
+            most_recent = true
+            owners      = ["099720109477"] # Canonical
+            filter {
+              name   = "name"
+              values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+            }
+          }
+
+          resource "aws_security_group" "web" {
+            name = "web-sg"
+            ingress {
+              from_port   = 80
+              to_port     = 80
+              protocol    = "tcp"
+              cidr_blocks = ["0.0.0.0/0"]
+            }
+            egress {
+              from_port   = 0
+              to_port     = 0
+              protocol    = "-1"
+              cidr_blocks = ["0.0.0.0/0"]
+            }
+          }
+
+          resource "aws_instance" "web" {
+            ami                    = data.aws_ami.ubuntu.id
+            instance_type          = var.instance_type
+            vpc_security_group_ids = [aws_security_group.web.id]
+            user_data              = <<-EOT
+              #!/bin/bash
+              apt-get update -y && apt-get install -y nginx
+            EOT
+            tags = { Name = "devops-academy-web", Project = "devops-academy" }
+          }
+          ```
+
+          `outputs.tf`:
+
+          ```hcl
+          output "public_ip" {
+            value = aws_instance.web.public_ip
+          }
+          ```
+
+          Notice the **reference** `aws_security_group.web.id`. Terraform builds a dependency graph from references, so it creates the security group before the instance automatically.
+
+          ## Setting variables
+
+          ```hcl
+          # terraform.tfvars
+          instance_type = "t3.small"
+          ```
+
+          ```bash
+          terraform apply -var="region=us-east-1"
+          export TF_VAR_instance_type=t3.micro
+          ```
+
+          Never put secrets in `.tfvars` files committed to Git. Mark sensitive variables with `sensitive = true`.
+
+          ## Reading a plan
+
+          ```text
+            + create   ~ update in-place   -/+ destroy and then create replacement   - destroy
+          Plan: 2 to add, 0 to change, 0 to destroy.
+          ```
+
+          `-/+` (replacement) on a database or server means downtime or data loss — read every plan carefully, especially in production.
+
+          > Cost warning: this example creates a real EC2 instance. Use the free tier, and run `terraform destroy` when you are finished.
+  - slug: state-and-modules
+    title: State, modules and teamwork
+    lessons:
+      - slug: state-and-modules
+        title: State, remote backends and modules
+        minutes: 30
+        summary: Why state matters, how teams share it safely, and how to reuse code with modules.
+        terms:
+          - term: State
+            definition: Terraform's record mapping your configuration to real resource IDs, stored in terraform.tfstate.
+          - term: Remote backend
+            definition: Shared storage for state (such as S3) with locking so two people can't apply at once.
+          - term: Module
+            definition: A reusable folder of Terraform code with its own variables and outputs.
+          - term: Drift
+            definition: When real infrastructure no longer matches the code because someone changed it manually.
+        resources:
+          - title: Terraform — State
+            url: https://developer.hashicorp.com/terraform/language/state
+          - title: Terraform — S3 backend
+            url: https://developer.hashicorp.com/terraform/language/backend/s3
+          - title: Terraform — Modules
+            url: https://developer.hashicorp.com/terraform/language/modules
+        content: |
+          ## What state is
+
+          After `apply`, Terraform writes `terraform.tfstate`: which resource in your code corresponds to which real ID (`i-0abc123…`). On the next plan it compares **code ↔ state ↔ reality**.
+
+          State can contain secrets (database passwords, keys) in plain text. Therefore:
+
+          - **Never commit `*.tfstate` to Git.** Add it to `.gitignore`.
+          - Store it in a **remote backend** with encryption and restricted access.
+
+          ## Remote state with locking
+
+          ```hcl
+          terraform {
+            backend "s3" {
+              bucket       = "acme-terraform-state"
+              key          = "prod/network.tfstate"
+              region       = "eu-west-1"
+              encrypt      = true
+              use_lockfile = true
+            }
+          }
+          ```
+
+          Locking stops two people (or two pipelines) from applying at the same time and corrupting state.
+
+          ## Useful state commands
+
+          ```bash
+          terraform state list               # what Terraform manages
+          terraform state show aws_instance.web
+          terraform import aws_s3_bucket.logs my-existing-bucket   # adopt an existing resource
+          terraform plan -refresh-only       # detect drift without changing anything
+          ```
+
+          ## Modules
+
+          ```text
+          modules/
+            web-server/
+              main.tf  variables.tf  outputs.tf
+          envs/
+            staging/main.tf
+            prod/main.tf
+          ```
+
+          ```hcl
+          module "web" {
+            source        = "../../modules/web-server"
+            instance_type = "t3.small"
+            environment   = "prod"
+          }
+
+          output "web_ip" {
+            value = module.web.public_ip
+          }
+          ```
+
+          Modules keep environments consistent: staging and production use the same module with different inputs. The Terraform Registry also hosts community modules (for example a full VPC module).
+
+          ## Terraform in CI
+
+          A common pipeline:
+
+          1. On pull request: `terraform fmt -check`, `validate`, `plan` — post the plan as a PR comment.
+          2. A reviewer reads the plan.
+          3. On merge to main: `terraform apply` the reviewed plan.
+
+          Combined with remote state and locking, nobody runs `apply` from a laptop against production.

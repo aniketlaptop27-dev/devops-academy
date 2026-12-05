@@ -1,0 +1,185 @@
+course: linux-fundamentals
+questions:
+- type: COMMAND
+  topic: Navigation
+  difficulty: BEGINNER
+  prompt: Which command prints your current working directory?
+  accepted:
+  - pwd
+  explanation: '`pwd` = print working directory.'
+- type: COMMAND
+  topic: Navigation
+  difficulty: BEGINNER
+  prompt: Type the command that lists all files, including hidden ones, in long format.
+  accepted:
+  - ls -la
+  - ls -al
+  - ls -l -a
+  - ls -a -l
+  explanation: '`-l` gives the long format and `-a` includes dotfiles.'
+- type: MCQ
+  topic: Filesystem
+  difficulty: BEGINNER
+  prompt: Where are system-wide configuration files usually stored?
+  options:
+  - /var
+  - /etc
+  - /home
+  - /tmp
+  correct: 1
+  explanation: '`/etc` holds configuration such as /etc/ssh/sshd_config.'
+- type: MCQ
+  topic: Filesystem
+  difficulty: BEGINNER
+  prompt: Where should you look first for log files?
+  options:
+  - /var/log
+  - /bin
+  - /etc/logs
+  - /usr/share
+  correct: 0
+  explanation: Most services log to /var/log (or the systemd journal).
+- type: COMMAND
+  topic: Files
+  difficulty: BEGINNER
+  prompt: Create the nested directories `app/config/prod` in one command.
+  accepted:
+  - mkdir -p app/config/prod
+  explanation: '`-p` creates parent directories as needed.'
+- type: MCQ
+  topic: Permissions
+  difficulty: BEGINNER
+  prompt: What do the permissions `rwxr-xr--` mean?
+  options:
+  - Everyone can do everything
+  - Owner rwx, group r-x, others r--
+  - Owner r--, group r-x, others rwx
+  - Only root can read
+  correct: 1
+  explanation: The three triplets are owner, group, others.
+- type: FILL_BLANK
+  topic: Permissions
+  difficulty: BEGINNER
+  prompt: In numeric notation, `rw-r--r--` is ____.
+  accepted:
+  - '644'
+  explanation: rw- = 4+2 = 6, r-- = 4, r-- = 4.
+- type: COMMAND
+  topic: Permissions
+  difficulty: BEGINNER
+  prompt: Make `deploy.sh` executable (any correct chmod form).
+  accepted:
+  - chmod +x deploy.sh
+  - chmod u+x deploy.sh
+  - chmod a+x deploy.sh
+  - chmod 755 deploy.sh
+  - chmod 744 deploy.sh
+  - chmod 700 deploy.sh
+  explanation: Adding the execute bit lets you run `./deploy.sh`.
+- type: SCENARIO
+  topic: Permissions
+  difficulty: INTERMEDIATE
+  prompt: A teammate suggests `chmod 777` on a web app folder to fix a "Permission denied" error. What is the best response?
+  options:
+  - Do it — it always works
+  - Find which user the service runs as and grant that user only the access it needs
+  - Delete the folder
+  - Run the app as root
+  correct: 1
+  explanation: 777 lets anyone modify the files. Least privilege is safer.
+- type: MCQ
+  topic: Text
+  difficulty: BEGINNER
+  prompt: Which command shows the last 20 lines of a file?
+  options:
+  - head -n 20 file
+  - tail -n 20 file
+  - cat -20 file
+  - less 20 file
+  correct: 1
+  explanation: '`tail -n 20` prints the end of a file; `tail -f` follows it live.'
+- type: COMMAND
+  topic: Text
+  difficulty: BEGINNER
+  prompt: Search `app.log` for lines containing "error", ignoring case.
+  accepted:
+  - grep -i error app.log
+  - grep -i "error" app.log
+  - grep -i 'error' app.log
+  explanation: '`grep -i` performs a case-insensitive search.'
+- type: MCQ
+  topic: Pipes
+  difficulty: BEGINNER
+  prompt: What does the `|` character do in `cat access.log | grep 500 | wc -l`?
+  options:
+  - Runs commands in parallel
+  - Sends the output of one command as input to the next
+  - Writes to a file
+  - Comments out the rest
+  correct: 1
+  explanation: Pipes chain small tools together.
+- type: MCQ
+  topic: Redirection
+  difficulty: BEGINNER
+  prompt: What is the difference between `>` and `>>`?
+  options:
+  - No difference
+  - '`>` overwrites the file, `>>` appends to it'
+  - '`>>` overwrites, `>` appends'
+  - '`>` is for errors only'
+  correct: 1
+  explanation: '`>` truncates then writes; `>>` adds to the end.'
+- type: COMMAND
+  topic: Services
+  difficulty: BEGINNER
+  prompt: Show whether the `nginx` service is running using systemd.
+  accepted:
+  - systemctl status nginx
+  - sudo systemctl status nginx
+  explanation: '`systemctl status` shows state and recent logs.'
+- type: COMMAND
+  topic: Disk
+  difficulty: BEGINNER
+  prompt: Show disk usage per filesystem in human-readable units.
+  accepted:
+  - df -h
+  explanation: '`df -h` shows size, used and available space.'
+- type: MCQ
+  topic: SSH
+  difficulty: BEGINNER
+  prompt: Which file on the server holds the public keys allowed to log in for a user?
+  options:
+  - ~/.ssh/known_hosts
+  - ~/.ssh/authorized_keys
+  - ~/.ssh/config
+  - /etc/passwd
+  correct: 1
+  explanation: authorized_keys lists public keys; known_hosts records servers you have connected to.
+- type: SCENARIO
+  topic: SSH
+  difficulty: INTERMEDIATE
+  prompt: SSH refuses your key with "UNPROTECTED PRIVATE KEY FILE!". What fixes it?
+  options:
+  - chmod 600 on the private key
+  - chmod 777 on the private key
+  - Delete known_hosts
+  - Use a password instead forever
+  correct: 0
+  explanation: SSH refuses private keys that other users can read.
+- type: TRUE_FALSE
+  topic: Users
+  difficulty: BEGINNER
+  prompt: '`sudo` runs a single command with elevated (root) privileges.'
+  correct: 0
+  explanation: Prefer sudo for individual commands over logging in as root.
+- type: MCQ
+  topic: Processes
+  difficulty: INTERMEDIATE
+  prompt: Which signal does `kill -9` send?
+  options:
+  - SIGTERM (graceful)
+  - SIGKILL (forced, cannot be caught)
+  - SIGHUP
+  - SIGSTOP
+  correct: 1
+  explanation: '`-9` is SIGKILL; use it only when a graceful stop fails.'

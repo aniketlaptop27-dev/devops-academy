@@ -1,0 +1,172 @@
+course: devsecops
+questions:
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: What does "shift left" mean in DevSecOps?
+  options:
+  - Move servers to another region
+  - Run security checks earlier in development where fixes are cheaper
+  - Only test in production
+  - Delay security reviews
+  correct: 1
+  explanation: Finding issues at commit time beats finding them after release.
+- type: MCQ
+  topic: Scanning
+  difficulty: BEGINNER
+  prompt: What does SCA (software composition analysis) find?
+  options:
+  - Typos
+  - Known vulnerabilities in third-party dependencies
+  - Slow queries
+  - Unused CSS
+  correct: 1
+  explanation: Tools like Dependabot and Trivy flag vulnerable packages.
+- type: MCQ
+  topic: Scanning
+  difficulty: BEGINNER
+  prompt: What does SAST analyse?
+  options:
+  - Running applications over the network
+  - Source code for insecure patterns
+  - Cloud bills
+  - DNS records
+  correct: 1
+  explanation: Static analysis inspects code without running it.
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: What is a CVE?
+  options:
+  - A cloud provider
+  - A public identifier for a known vulnerability
+  - A container runtime
+  - An encryption algorithm
+  correct: 1
+  explanation: e.g. CVE-2021-44228 (Log4Shell).
+- type: SCENARIO
+  topic: Secrets
+  difficulty: INTERMEDIATE
+  prompt: You discover an AWS access key was pushed to a public repo an hour ago. What is the FIRST thing to do?
+  options:
+  - Delete the file in a new commit
+  - Revoke/rotate the key immediately
+  - Make the repo private
+  - Email the team
+  correct: 1
+  explanation: Assume it is compromised; disable it first, then clean up.
+- type: MULTI_SELECT
+  topic: Secrets
+  difficulty: BEGINNER
+  prompt: Which are good places for secrets? (choose all that apply)
+  options:
+  - A secrets manager
+  - CI encrypted secrets
+  - A committed .env file
+  - Runtime environment variables
+  correct:
+  - 0
+  - 1
+  - 3
+  explanation: Never commit secrets or bake them into images.
+- type: MCQ
+  topic: Images
+  difficulty: BEGINNER
+  prompt: Which reduces a container image's attack surface?
+  options:
+  - Using a full OS image with compilers
+  - Using a small, pinned base image and multi-stage builds
+  - Running as root
+  - Disabling scanning
+  correct: 1
+  explanation: Fewer packages, fewer vulnerabilities.
+- type: CONFIG
+  topic: Kubernetes
+  difficulty: INTERMEDIATE
+  prompt: What does this securityContext enforce?
+  code: |-
+    securityContext:
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+  language: yaml
+  options:
+  - Nothing
+  - The container cannot run as root, cannot gain privileges and has no extra Linux capabilities
+  - The Pod gets root on the node
+  - Networking is disabled
+  correct: 1
+  explanation: A strong default for most workloads.
+- type: SCENARIO
+  topic: Pipelines
+  difficulty: INTERMEDIATE
+  prompt: A new image scanner fails the build on hundreds of low-severity findings and developers start bypassing it. What is a better rollout?
+  options:
+  - Remove scanning
+  - Fail only on critical/high fixable issues at first, track the rest, tighten over time
+  - Fail on everything forever
+  - Scan only once a year
+  correct: 1
+  explanation: Security tools must be usable to stay enabled.
+- type: TRUE_FALSE
+  topic: Supply chain
+  difficulty: BEGINNER
+  prompt: Pinning third-party GitHub Actions to a specific version or commit SHA reduces supply-chain risk.
+  correct: 0
+  explanation: Unpinned references can change underneath you.
+- type: MCQ
+  topic: Least privilege
+  difficulty: INTERMEDIATE
+  prompt: Which is the least-privilege setting for a CI workflow that only needs to read the repository?
+  options:
+  - 'permissions: write-all'
+  - 'permissions: contents: read'
+  - No permissions block, defaults are fine
+  - Use a personal admin token
+  correct: 1
+  explanation: Grant the GITHUB_TOKEN only what the job needs.
+- type: MCQ
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: Which tool can scan container images, filesystems and IaC for issues?
+  options:
+  - Grafana
+  - Trivy
+  - Helm
+  - kubectl
+  correct: 1
+  explanation: Trivy covers images, dependencies, secrets and misconfiguration.
+- type: MCQ
+  topic: OWASP
+  difficulty: BEGINNER
+  prompt: What is the OWASP Top 10?
+  options:
+  - A list of top cloud providers
+  - A widely used awareness list of the most critical web application security risks
+  - A Kubernetes add-on
+  - A compliance law
+  correct: 1
+  explanation: Useful for prioritising application security work.
+- type: MCQ
+  topic: Hardening
+  difficulty: BEGINNER
+  prompt: Which SSH setting is a common hardening step on servers?
+  options:
+  - PermitRootLogin yes
+  - PasswordAuthentication no
+  - Port 0
+  - AllowAll yes
+  correct: 1
+  explanation: Use keys only; disable password logins.
+- type: SCENARIO
+  topic: IaC
+  difficulty: INTERMEDIATE
+  prompt: An IaC scan reports a security group allowing 0.0.0.0/0 on port 5432. What is the risk?
+  options:
+  - None
+  - The database is reachable from the whole internet
+  - It slows down Terraform
+  - Port 5432 is HTTPS
+  correct: 1
+  explanation: Restrict database access to application subnets or security groups.

@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.165
+What actually happens when you type a website address and press enter?
+
+2
+00:00:04.165 --> 00:00:08.079
+In this video, we'll follow the request from the name to the response.
+
+3
+00:00:08.529 --> 00:00:11.687
+First, D N S turns the name into an I P address.
+
+4
+00:00:12.037 --> 00:00:21.253
+Next, the browser opens a T C P connection on port four four three, and a T L S handshake checks the certificate and sets up encryption.
+
+5
+00:00:21.603 --> 00:00:28.152
+Finally, the browser sends an H T T P request, and the server returns a response with a status code.
+
+6
+00:00:28.602 --> 00:00:31.077
+An A record maps a name to an I P address.
+
+7
+00:00:31.427 --> 00:00:33.773
+A C name points one name at another name.
+
+8
+00:00:34.123 --> 00:00:37.463
+Every record has a T T L, how long it's cached.
+
+9
+00:00:37.463 --> 00:00:41.443
+After a change, old answers can linger until it expires.
+
+10
+00:00:41.443 --> 00:00:44.427
+That's why people joke: it's always D N S.
+
+11
+00:00:44.877 --> 00:00:48.120
+Two hundreds mean success, and three hundreds mean redirect.
+
+12
+00:00:48.470 --> 00:00:55.745
+Four hundreds are client errors: four oh four not found, four oh one unauthorized, four two nine too many requests.
+
+13
+00:00:56.095 --> 00:00:58.136
+Five hundreds are server errors.
+
+14
+00:00:58.136 --> 00:01:02.921
+A five oh two from a load balancer usually means the app behind it is down.
+
+15
+00:01:03.371 --> 00:01:10.860
+Curl dash capital I shows just the headers, and curl dash V shows the whole conversation, including the certificate.
+
+16
+00:01:10.860 --> 00:01:12.604
+Dig shows the D N S answer.
+
+17
+00:01:12.604 --> 00:01:15.638
+Together they let you check every step by hand.
+
+18
+00:01:16.088 --> 00:01:24.920
+To recap: a request moves through D N S, T C P, T L S and H T T P, and status codes tell you where things went wrong.
+

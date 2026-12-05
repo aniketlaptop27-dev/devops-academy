@@ -1,0 +1,159 @@
+course: cloud-and-aws
+questions:
+- type: MCQ
+  topic: Models
+  difficulty: BEGINNER
+  prompt: EC2 virtual machines are an example of which service model?
+  options:
+  - SaaS
+  - PaaS
+  - IaaS
+  - FaaS
+  correct: 2
+  explanation: You manage the OS and everything above it.
+- type: MCQ
+  topic: Regions
+  difficulty: BEGINNER
+  prompt: Why deploy across multiple availability zones?
+  options:
+  - It is cheaper
+  - To survive the failure of a single data centre
+  - AWS requires it
+  - To reduce latency to zero
+  correct: 1
+  explanation: AZs are isolated failure domains.
+- type: SCENARIO
+  topic: Responsibility
+  difficulty: INTERMEDIATE
+  prompt: A company leaves an S3 bucket public and data leaks. Under the shared responsibility model, whose responsibility was that?
+  options:
+  - AWS
+  - The customer
+  - Nobody
+  - The internet provider
+  correct: 1
+  explanation: Customers secure what they put in the cloud, including access configuration.
+- type: MCQ
+  topic: IAM
+  difficulty: BEGINNER
+  prompt: What does least privilege mean?
+  options:
+  - Everyone gets admin
+  - Grant only the permissions needed for the task
+  - Never use IAM
+  - Only root can log in
+  correct: 1
+  explanation: Minimise permissions to limit damage.
+- type: MCQ
+  topic: IAM
+  difficulty: INTERMEDIATE
+  prompt: How should an EC2 instance get permission to read from S3?
+  options:
+  - Store access keys in a file on the server
+  - Attach an IAM role to the instance
+  - Make the bucket public
+  - Use the root account keys
+  correct: 1
+  explanation: Roles provide temporary credentials automatically.
+- type: TRUE_FALSE
+  topic: IAM
+  difficulty: BEGINNER
+  prompt: You should use the AWS root user for everyday tasks.
+  correct: 1
+  explanation: Enable MFA on root and use it only for rare account-level tasks.
+- type: MCQ
+  topic: S3
+  difficulty: BEGINNER
+  prompt: What is S3?
+  options:
+  - A virtual machine service
+  - Object storage organised in buckets
+  - A DNS service
+  - A database engine
+  correct: 1
+  explanation: S3 stores objects (files) by key.
+- type: MCQ
+  topic: VPC
+  difficulty: INTERMEDIATE
+  prompt: What makes a subnet "public"?
+  options:
+  - Its name
+  - A route to an internet gateway
+  - It has no security group
+  - It uses IPv6
+  correct: 1
+  explanation: Public subnets route 0.0.0.0/0 to an internet gateway.
+- type: MCQ
+  topic: VPC
+  difficulty: INTERMEDIATE
+  prompt: How do servers in a private subnet download updates from the internet?
+  options:
+  - They cannot
+  - Through a NAT gateway
+  - Through Route 53
+  - Through S3
+  correct: 1
+  explanation: NAT allows outbound connections without inbound exposure.
+- type: MCQ
+  topic: Security groups
+  difficulty: INTERMEDIATE
+  prompt: Security groups are…
+  options:
+  - Stateless subnet rules
+  - Stateful firewalls attached to instances/interfaces
+  - IAM policies
+  - DNS records
+  correct: 1
+  explanation: Return traffic is allowed automatically because they are stateful.
+- type: COMMAND
+  topic: CLI
+  difficulty: BEGINNER
+  prompt: Which AWS CLI command shows which identity your credentials belong to?
+  accepted:
+  - aws sts get-caller-identity
+  explanation: The first thing to check when debugging AccessDenied.
+- type: COMMAND
+  topic: CLI
+  difficulty: BEGINNER
+  prompt: Copy `report.pdf` to the bucket `my-bucket` using the AWS CLI.
+  accepted:
+  - aws s3 cp report.pdf s3://my-bucket/
+  - aws s3 cp report.pdf s3://my-bucket
+  - aws s3 cp report.pdf s3://my-bucket/report.pdf
+  explanation: aws s3 cp works like cp with s3:// URLs.
+- type: MULTI_SELECT
+  topic: Cost
+  difficulty: BEGINNER
+  prompt: Which habits help avoid unexpected AWS bills? (choose all that apply)
+  options:
+  - Create a budget/billing alarm
+  - Tag resources
+  - Delete resources after labs
+  - Leave NAT gateways running when idle
+  correct:
+  - 0
+  - 1
+  - 2
+  explanation: Idle NAT gateways and Elastic IPs still cost money.
+- type: MCQ
+  topic: Services
+  difficulty: BEGINNER
+  prompt: Which AWS service provides managed Kubernetes?
+  options:
+  - ECS
+  - EKS
+  - EC2
+  - Lambda
+  correct: 1
+  explanation: Elastic Kubernetes Service.
+- type: MCQ
+  topic: Services
+  difficulty: BEGINNER
+  prompt: Which AWS service collects metrics and logs by default?
+  options:
+  - CloudWatch
+  - CloudFront
+  - Route 53
+  - IAM
+  correct: 0
+  explanation: CloudWatch is AWS's monitoring service.

@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:05.801
+GitHub is where teams share repositories, review each other's work and run automation.
+
+2
+00:00:05.801 --> 00:00:10.255
+In this video, you'll connect to GitHub, push, and use pull requests.
+
+3
+00:00:10.705 --> 00:00:13.194
+Add a remote called origin, then push.
+
+4
+00:00:13.194 --> 00:00:15.946
+Dash U remembers the branch for next time.
+
+5
+00:00:15.946 --> 00:00:20.793
+Pull downloads and merges other people's work, while fetch only downloads.
+
+6
+00:00:20.793 --> 00:00:25.575
+If a push is rejected, pull first, resolve any conflicts, and push again.
+
+7
+00:00:26.025 --> 00:00:30.761
+Push your branch and open a pull request into main, describing what changed and why.
+
+8
+00:00:31.111 --> 00:00:35.847
+Continuous integration runs on the pull request and reports a pass or fail.
+
+9
+00:00:36.197 --> 00:00:39.866
+A teammate reviews and approves, you merge, and you delete the branch.
+
+10
+00:00:40.316 --> 00:00:42.636
+Small pull requests get real reviews.
+
+11
+00:00:42.636 --> 00:00:44.455
+Huge ones get rubber stamped.
+
+12
+00:00:44.805 --> 00:00:48.517
+Comment on behaviour and risk, not on style a linter could catch.
+
+13
+00:00:48.867 --> 00:00:52.109
+Ask questions like, what happens if this list is empty?
+
+14
+00:00:52.559 --> 00:00:55.417
+Authenticate with S S H keys or a token.
+
+15
+00:00:55.417 --> 00:00:58.917
+GitHub does not accept account passwords for Git.
+
+16
+00:00:59.267 --> 00:01:02.228
+If you push a secret, assume it is compromised.
+
+17
+00:01:02.228 --> 00:01:04.308
+Revoke and rotate it immediately.
+
+18
+00:01:04.308 --> 00:01:07.459
+Deleting it later does not remove it from history.
+
+19
+00:01:07.809 --> 00:01:11.201
+And protect main, so only reviewed, tested changes land.
+
+20
+00:01:11.651 --> 00:01:18.563
+To recap: share work through remotes, merge through reviewed pull requests, and treat any leaked secret as compromised.
+

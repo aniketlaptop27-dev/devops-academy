@@ -1,0 +1,58 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.838
+Site reliability engineering applies software engineering to operations.
+
+2
+00:00:04.838 --> 00:00:10.191
+In this video, you'll learn how good teams respond to incidents and learn from them.
+
+3
+00:00:10.641 --> 00:00:15.932
+When an alert fires, acknowledge it and assess the impact: who is affected, and how badly.
+
+4
+00:00:16.282 --> 00:00:17.211
+Mitigate first.
+
+5
+00:00:17.211 --> 00:00:22.597
+Roll back, scale up or fail over to restore service, before hunting for the root cause.
+
+6
+00:00:22.947 --> 00:00:26.936
+Keep stakeholders updated, then fix properly and write a postmortem.
+
+7
+00:00:27.386 --> 00:00:29.797
+Write a timeline and describe the impact.
+
+8
+00:00:30.147 --> 00:00:31.779
+Look for systemic causes.
+
+9
+00:00:31.779 --> 00:00:36.611
+People make mistakes; systems should make mistakes hard and recovery easy.
+
+10
+00:00:36.961 --> 00:00:40.054
+Finish with action items, each with an owner and a date.
+
+11
+00:00:40.504 --> 00:00:44.216
+Reduce toil, the manual, repetitive work, by automating it.
+
+12
+00:00:44.566 --> 00:00:49.963
+Chaos engineering deliberately injects failures, to prove systems degrade gracefully.
+
+13
+00:00:50.313 --> 00:00:54.111
+And watch costs: right size, autoscale, and tag everything.
+
+14
+00:00:54.561 --> 00:01:00.193
+To recap: restore service first, learn without blame, and keep automating the boring work away.
+

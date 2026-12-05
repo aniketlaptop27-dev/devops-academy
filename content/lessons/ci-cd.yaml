@@ -1,0 +1,264 @@
+course: ci-cd
+modules:
+  - slug: ci-cd-concepts
+    title: CI/CD concepts
+    lessons:
+      - slug: what-is-ci-cd
+        title: Continuous integration and delivery
+        minutes: 20
+        summary: Why teams automate build, test and deploy — and what a good pipeline looks like.
+        terms:
+          - term: Continuous integration (CI)
+            definition: Merging small changes often, with every change automatically built and tested.
+          - term: Continuous delivery (CD)
+            definition: Keeping every passing build ready to release, so deploying is a routine, low-risk step.
+          - term: Runner
+            definition: The machine or container that executes pipeline jobs.
+          - term: Quality gate
+            definition: A pipeline check that must pass before a change can move on, such as tests or a security scan.
+        resources:
+          - title: GitHub Docs — Continuous integration
+            url: https://docs.github.com/en/actions/about-github-actions/about-continuous-integration-with-github-actions
+          - title: Martin Fowler — Continuous Integration
+            url: https://martinfowler.com/articles/continuousIntegration.html
+        content: |
+          ## The problem CI solves
+
+          Without CI, developers work alone for weeks and then try to combine everything — "integration hell". Bugs pile up, and nobody knows which change caused which failure.
+
+          With **CI**, every push triggers an automatic build and test run. Feedback arrives in minutes, while the change is fresh in your mind.
+
+          ## A typical pipeline
+
+          ```mermaid
+          flowchart LR
+            A[push / PR] --> B[Checkout]
+            B --> C[Install deps]
+            C --> D[Lint]
+            D --> E[Unit tests]
+            E --> F[Build image]
+            F --> G[Security scan]
+            G --> H{main branch?}
+            H -- yes --> I[Push image + deploy to staging]
+            I --> J[Smoke tests]
+            J --> K[Approve → production]
+          ```
+
+          - **Fail fast**: put quick checks (lint, unit tests) first.
+          - **Build once, deploy many**: the image built in CI is the exact one deployed to staging and production.
+          - **Same pipeline for everyone**: no manual "special" deployments.
+
+          ## Delivery vs deployment
+
+          | | Continuous delivery | Continuous deployment |
+          | --- | --- | --- |
+          | After tests pass | Ready to release | Released automatically |
+          | Production step | A person approves | No human step |
+          | Good for | Most teams, regulated industries | Teams with very strong tests and monitoring |
+
+          ## Deployment strategies
+
+          - **Rolling** — replace instances a few at a time (Kubernetes default).
+          - **Blue/green** — run the new version beside the old, then switch traffic all at once; instant rollback by switching back.
+          - **Canary** — send a small percentage of traffic to the new version, watch metrics, then increase.
+          - **Feature flags** — deploy code switched off, then turn it on for some users without redeploying.
+
+          ## Signs of a healthy pipeline
+
+          - Runs in under ~10–15 minutes.
+          - Rarely fails for reasons unrelated to the change ("flaky" tests get fixed, not ignored).
+          - A red build on `main` is treated as the team's top priority.
+          - Secrets come from the CI platform's secret store, never from the repository.
+  - slug: github-actions
+    title: GitHub Actions
+    lessons:
+      - slug: workflows-jobs-steps
+        title: Workflows, jobs and steps
+        minutes: 30
+        summary: Write your first GitHub Actions workflow in YAML.
+        terms:
+          - term: Workflow
+            definition: A YAML file in .github/workflows that defines automation triggered by events.
+          - term: Job
+            definition: A set of steps that run on the same runner; jobs run in parallel unless they declare needs.
+          - term: Action
+            definition: A reusable step published by GitHub or the community, used with uses.
+          - term: Matrix
+            definition: A way to run the same job across several versions or operating systems.
+        resources:
+          - title: GitHub Actions documentation
+            url: https://docs.github.com/en/actions
+          - title: Workflow syntax for GitHub Actions
+            url: https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions
+        content: |
+          ## Anatomy of a workflow
+
+          `.github/workflows/ci.yml`:
+
+          ```yaml
+          name: CI
+
+          on:
+            push:
+              branches: [main]
+            pull_request:
+
+          permissions:
+            contents: read
+
+          jobs:
+            test:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - uses: actions/setup-python@v5
+                  with:
+                    python-version: "3.12"
+                - name: Install dependencies
+                  run: pip install -r requirements.txt
+                - name: Lint
+                  run: ruff check .
+                - name: Test
+                  run: pytest -q
+          ```
+
+          | Key | Meaning |
+          | --- | --- |
+          | `on` | events that trigger the workflow (push, pull_request, schedule, workflow_dispatch) |
+          | `jobs` | one or more jobs, each on its own runner |
+          | `runs-on` | the runner image, e.g. `ubuntu-latest` |
+          | `steps` | run in order; each is either `uses:` (an action) or `run:` (shell commands) |
+          | `permissions` | what the automatic `GITHUB_TOKEN` may do — keep it minimal |
+
+          ## Jobs that depend on each other
+
+          ```yaml
+          jobs:
+            test:
+              runs-on: ubuntu-latest
+              steps: [...]
+            build:
+              needs: test            # only runs if test succeeds
+              runs-on: ubuntu-latest
+              steps: [...]
+          ```
+
+          ## Matrix builds
+
+          ```yaml
+          strategy:
+            matrix:
+              python-version: ["3.11", "3.12", "3.13"]
+          steps:
+            - uses: actions/setup-python@v5
+              with:
+                python-version: ${{ matrix.python-version }}
+          ```
+
+          ## Caching dependencies
+
+          Many setup actions cache for you: `actions/setup-node@v4` with `cache: npm`, `actions/setup-python@v5` with `cache: pip`. Caching can cut minutes off each run.
+
+          ## YAML pitfalls
+
+          - Indentation is **spaces only** and must be consistent.
+          - `on:` is a mapping; `branches: [main]` is a list.
+          - Quote values that look like numbers or booleans when you mean strings: `"3.10"` (otherwise it becomes `3.1`).
+
+          ## Seeing results
+
+          Open the **Actions** tab on GitHub: each run shows jobs, steps and full logs. Failed steps are expanded automatically. Required status checks on `main` block merging until the workflow passes.
+      - slug: secrets-and-delivery
+        title: Secrets, artifacts and delivering images
+        minutes: 30
+        summary: Build and push a Docker image, use secrets safely and add a deployment approval.
+        terms:
+          - term: Secret
+            definition: An encrypted value stored in GitHub settings and exposed to workflows as an environment variable.
+          - term: Environment
+            definition: A named deployment target (staging, production) that can require approvals and hold its own secrets.
+          - term: OIDC
+            definition: Lets a workflow get short-lived cloud credentials without storing long-lived keys in GitHub.
+        resources:
+          - title: GitHub Docs — Using secrets in GitHub Actions
+            url: https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions
+          - title: GitHub Docs — Publishing Docker images
+            url: https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-docker-images
+          - title: GitHub Docs — Managing environments for deployment
+            url: https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment
+        content: |
+          ## Build and push to GitHub Container Registry
+
+          ```yaml
+          name: Release image
+          on:
+            push:
+              branches: [main]
+
+          permissions:
+            contents: read
+            packages: write
+
+          jobs:
+            image:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - uses: docker/login-action@v3
+                  with:
+                    registry: ghcr.io
+                    username: ${{ github.actor }}
+                    password: ${{ secrets.GITHUB_TOKEN }}
+                - uses: docker/build-push-action@v6
+                  with:
+                    push: true
+                    tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          ```
+
+          Tagging with the commit SHA means every image traces back to the exact code that built it.
+
+          ## Secrets
+
+          Add secrets in **Settings → Secrets and variables → Actions** and read them as `${{ secrets.NAME }}`:
+
+          ```yaml
+          - name: Deploy
+            run: ./deploy.sh
+            env:
+              API_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          ```
+
+          Rules:
+
+          - GitHub masks secret values in logs, but never `echo` them deliberately.
+          - Workflows triggered from **forks** do not receive secrets — that protects you from malicious PRs.
+          - Prefer **OIDC** for cloud deployments: the workflow exchanges a short-lived token for temporary AWS/Azure/GCP credentials, so there is no long-lived key to leak.
+          - Pin third-party actions to a version tag or commit SHA.
+
+          ## Environments and approvals
+
+          ```yaml
+          deploy-production:
+            needs: image
+            runs-on: ubuntu-latest
+            environment: production      # can require a reviewer to approve
+            steps:
+              - run: echo "Deploying ${{ github.sha }}"
+          ```
+
+          In repository settings, configure the `production` environment with **required reviewers**. The job pauses until someone approves — that is continuous **delivery**.
+
+          ## Artifacts
+
+          Pass files between jobs or keep reports:
+
+          ```yaml
+          - uses: actions/upload-artifact@v4
+            with:
+              name: test-report
+              path: reports/
+          ```
+
+          ## Other CI tools
+
+          The same ideas apply to **GitLab CI** (`.gitlab-ci.yml`), **Jenkins** (a `Jenkinsfile` in Groovy), CircleCI and Azure Pipelines. Learn one well and the others are mostly syntax.

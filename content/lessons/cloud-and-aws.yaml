@@ -1,0 +1,155 @@
+course: cloud-and-aws
+modules:
+  - slug: cloud-basics
+    title: Cloud fundamentals
+    lessons:
+      - slug: what-is-cloud
+        title: What cloud computing is
+        minutes: 20
+        summary: IaaS, PaaS and SaaS, regions and availability zones, and the shared responsibility model.
+        terms:
+          - term: Region
+            definition: A geographic area with its own set of data centres, such as eu-west-1 (Ireland).
+          - term: Availability zone (AZ)
+            definition: One or more isolated data centres inside a region; spreading across AZs protects against a single site failing.
+          - term: Shared responsibility model
+            definition: The cloud provider secures the infrastructure; you secure what you put on it — data, access, configuration.
+        resources:
+          - title: AWS — What is cloud computing?
+            url: https://aws.amazon.com/what-is-cloud-computing/
+          - title: AWS — Shared responsibility model
+            url: https://aws.amazon.com/compliance/shared-responsibility-model/
+          - title: AWS Free Tier
+            url: https://aws.amazon.com/free/
+        content: |
+          ## Renting instead of buying
+
+          Cloud computing means using servers, storage, databases and networks over the internet, paying for what you use, and creating or deleting them in minutes with an API call.
+
+          ## Service models
+
+          | Model | You manage | Provider manages | Example |
+          | --- | --- | --- | --- |
+          | IaaS | OS, runtime, app, data | hardware, network, virtualisation | EC2 virtual machines |
+          | PaaS | app and data | everything below | Elastic Beanstalk, App Runner |
+          | SaaS | just your use of it | everything | Gmail, GitHub |
+          | Serverless / FaaS | function code | servers, scaling | AWS Lambda |
+
+          ## Regions and availability zones
+
+          ```text
+          Region: eu-west-1
+          ├── AZ eu-west-1a   (data centre)
+          ├── AZ eu-west-1b
+          └── AZ eu-west-1c
+          ```
+
+          Production systems run in **at least two AZs** so a fire, flood or power cut at one site doesn't take them down. Choose a region close to your users and compliant with data rules.
+
+          ## Shared responsibility
+
+          AWS is responsible for the security **of** the cloud (buildings, hardware, hypervisor). You are responsible for security **in** the cloud: who can log in, which ports are open, whether data is encrypted, and patching your servers.
+
+          Most cloud breaches are configuration mistakes: public storage buckets, leaked access keys, databases open to the internet.
+
+          ## Cost: the part beginners forget
+
+          - Create a **billing alarm / budget** before anything else.
+          - Use the **free tier** and the smallest instance sizes for practice.
+          - **Delete resources** when a lab is done. Stopped instances still cost money for their disks; Elastic IPs and NAT gateways cost money even when idle.
+          - Tag everything (`Project=devops-academy`) so you can find and clean it up.
+      - slug: core-aws-services
+        title: Core AWS services — IAM, EC2, S3 and VPC
+        minutes: 35
+        summary: The four services every DevOps engineer uses on AWS.
+        terms:
+          - term: IAM
+            definition: Identity and Access Management — users, roles and policies that control who can do what.
+          - term: EC2
+            definition: Elastic Compute Cloud — virtual machines (instances).
+          - term: S3
+            definition: Simple Storage Service — object storage in buckets.
+          - term: VPC
+            definition: Virtual Private Cloud — your private network in AWS with subnets, route tables and gateways.
+        resources:
+          - title: AWS IAM — Security best practices
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+          - title: Amazon EC2 User Guide
+            url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+          - title: Amazon S3 User Guide
+            url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+          - title: Amazon VPC User Guide
+            url: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html
+        content: |
+          ## IAM — who can do what
+
+          - **Root user** — the account owner. Enable MFA, then lock it away and don't use it day to day.
+          - **IAM users / Identity Center users** — people.
+          - **Roles** — identities that services (EC2, Lambda, CI pipelines) *assume* to get temporary credentials.
+          - **Policies** — JSON documents granting permissions.
+
+          ```json
+          {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow",
+              "Action": ["s3:GetObject"],
+              "Resource": "arn:aws:s3:::my-app-assets/*"
+            }]
+          }
+          ```
+
+          Follow **least privilege**: grant only the actions and resources needed. Prefer roles over long-lived access keys.
+
+          ## EC2 — virtual machines
+
+          Choosing an instance means picking an **AMI** (OS image), an **instance type** (e.g. `t3.micro`), a **subnet**, a **security group** and a **key pair** for SSH.
+
+          ```bash
+          aws ec2 describe-instances --query "Reservations[].Instances[].[InstanceId,State.Name,PublicIpAddress]" --output table
+          ssh -i ~/.ssh/lab.pem ubuntu@<public-ip>
+          ```
+
+          **User data** runs a script on first boot — handy for installing Nginx or Docker automatically.
+
+          ## S3 — object storage
+
+          Buckets hold objects (files) addressed by key. Used for backups, static websites, logs, build artifacts and Terraform state.
+
+          ```bash
+          aws s3 mb s3://my-unique-bucket-name-12345
+          aws s3 cp report.pdf s3://my-unique-bucket-name-12345/reports/
+          aws s3 ls s3://my-unique-bucket-name-12345 --recursive
+          ```
+
+          Keep **Block Public Access** on unless you deliberately host public content. Turn on versioning for important buckets.
+
+          ## VPC — your network
+
+          ```mermaid
+          flowchart TB
+            IGW[Internet gateway] --- PUB
+            subgraph VPC[VPC 10.0.0.0/16]
+              PUB[Public subnet 10.0.1.0/24<br/>load balancer, bastion]
+              PRIV[Private subnet 10.0.2.0/24<br/>app servers, database]
+              PUB --> NAT[NAT gateway] 
+              PRIV --> NAT
+            end
+          ```
+
+          - A **public subnet** has a route to an internet gateway.
+          - A **private subnet** does not; its servers reach the internet (for updates) through a NAT gateway but can't be reached from it.
+          - **Security groups** are stateful firewalls on instances; **network ACLs** are stateless rules on subnets.
+
+          ## Other services you'll meet
+
+          RDS (managed databases), ELB (load balancers), Route 53 (DNS), CloudWatch (metrics and logs), ECR (image registry), EKS (managed Kubernetes), Lambda (serverless functions).
+
+          ## The AWS CLI
+
+          ```bash
+          aws configure        # or aws configure sso
+          aws sts get-caller-identity   # who am I?
+          ```
+
+          `get-caller-identity` is the first command to run when "access denied" errors appear — it shows which identity the CLI is actually using.

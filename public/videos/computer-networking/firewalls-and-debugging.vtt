@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.265
+When something can't connect, guessing wastes hours.
+
+2
+00:00:03.265 --> 00:00:08.890
+In this video, you'll learn a layer by layer method, and how firewalls and load balancers fit in.
+
+3
+00:00:09.340 --> 00:00:11.134
+One: does the name resolve?
+
+4
+00:00:11.134 --> 00:00:11.665
+Use dig.
+
+5
+00:00:12.015 --> 00:00:14.845
+Two: can you reach the port from where you are?
+
+6
+00:00:14.845 --> 00:00:16.410
+Use curl dash V or netcat.
+
+7
+00:00:16.760 --> 00:00:19.450
+Three: on the server, is anything listening?
+
+8
+00:00:19.450 --> 00:00:19.939
+Use S S.
+
+9
+00:00:20.289 --> 00:00:23.596
+Four: does it answer locally, and what do the logs say?
+
+10
+00:00:23.596 --> 00:00:27.265
+If it works locally but not from outside, suspect a firewall.
+
+11
+00:00:27.715 --> 00:00:32.301
+Connection refused means you reached the machine, but nothing is listening on that port.
+
+12
+00:00:32.651 --> 00:00:38.753
+Connection timed out means packets were silently dropped, usually by a firewall or security group.
+
+13
+00:00:39.103 --> 00:00:45.268
+And a five oh two or five oh four means the proxy is fine, but the app behind it is down or slow.
+
+14
+00:00:45.718 --> 00:00:49.317
+On Ubuntu, the simple firewall allows ports by rule.
+
+15
+00:00:49.317 --> 00:00:55.270
+Always allow S S H before enabling it on a remote server, or you'll lock yourself out.
+
+16
+00:00:55.270 --> 00:00:58.454
+In the cloud, security groups do the same job.
+
+17
+00:00:58.904 --> 00:01:01.720
+A load balancer spreads requests across servers.
+
+18
+00:01:02.070 --> 00:01:05.206
+It only sends traffic to targets that pass their health checks.
+
+19
+00:01:05.556 --> 00:01:11.159
+A common bug is an app listening only on one two seven, so the proxy cannot reach it.
+
+20
+00:01:11.159 --> 00:01:15.839
+Listen on all interfaces and restrict access with the firewall instead.
+
+21
+00:01:16.289 --> 00:01:24.310
+To recap: debug layer by layer, read the error type carefully, and remember that firewalls and health checks are the usual suspects.
+

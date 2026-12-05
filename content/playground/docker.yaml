@@ -1,0 +1,105 @@
+category: DOCKER
+exercises:
+- slug: docker-run-nginx
+  title: Run a web server container
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Start nginx in the background and publish a port.
+  description: Run the `nginx` image detached, name the container `web`, and publish host port `8080` to container port `80`. Check it with `docker ps`.
+  hint: docker run -d --name NAME -p HOST:CONTAINER IMAGE
+  expectedCommand: |-
+    docker run -d --name web -p 8080:80 nginx
+    docker ps
+  validation:
+  - type: dockerContainerRunning
+    name: web
+  - type: commandUsed
+    pattern: -p\s+8080:80
+    label: Published port 8080 → 80
+  - type: outputContains
+    text: 0.0.0.0:8080->80/tcp
+  explanation: '`-d` runs in the background, `--name` gives a stable handle, and `-p 8080:80` maps host to container. Without `-p` the container runs but you cannot reach it.'
+- slug: docker-lifecycle
+  title: Stop and remove a container
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Clean up a running container properly.
+  description: A container named `old-api` is running. Stop it, remove it, and confirm with `docker ps -a` that it is gone.
+  hint: docker stop, then docker rm (or docker rm -f in one step).
+  expectedCommand: |-
+    docker stop old-api
+    docker rm old-api
+    docker ps -a
+  initialState:
+    images:
+    - nginx
+  validation:
+  - type: dockerContainerMissing
+    name: old-api
+  - type: commandUsed
+    pattern: ^docker ps -a
+    label: Checked all containers with docker ps -a
+  explanation: Stopped containers still exist until removed. `docker ps -a` shows them; `docker container prune` removes all stopped ones.
+- slug: docker-build
+  title: Build an image from a Dockerfile
+  kind: terminal
+  difficulty: INTERMEDIATE
+  objective: Write a Dockerfile and build a tagged image.
+  description: |-
+    Create a `Dockerfile` in `~/webapp` with these three lines:
+
+    ```dockerfile
+    FROM python:3.12-slim
+    COPY . /app
+    CMD ["python", "/app/app.py"]
+    ```
+
+    Then build it with the tag `webapp:1.0` and list your images.
+  hint: Use echo with > for the first line and >> for the rest, then docker build -t webapp:1.0 .
+  expectedCommand: |-
+    cd webapp
+    echo "FROM python:3.12-slim" > Dockerfile
+    echo "COPY . /app" >> Dockerfile
+    echo 'CMD ["python", "/app/app.py"]' >> Dockerfile
+    docker build -t webapp:1.0 .
+    docker images
+  initialState:
+    files:
+      webapp/app.py: |
+        print("hello")
+  validation:
+  - type: fileContains
+    path: ~/webapp/Dockerfile
+    text: FROM python:3.12-slim
+  - type: dockerImageExists
+    image: webapp:1.0
+  - type: outputContains
+    text: webapp
+  explanation: Each Dockerfile instruction becomes a layer. Tagging with a version (`webapp:1.0`) makes deployments repeatable — avoid relying on `latest`.
+- slug: docker-compose-up
+  title: Start an app with Docker Compose
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Bring up a two-service stack.
+  description: In `~/stack` there is a `docker-compose.yml` defining `web` and `cache`. Start the stack with Docker Compose and list the running containers.
+  hint: docker compose up -d, then docker compose ps or docker ps.
+  expectedCommand: |-
+    cd stack
+    docker compose up -d
+    docker ps
+  initialState:
+    files:
+      stack/docker-compose.yml: |
+        services:
+          web:
+            image: nginx
+            ports:
+              - "8080:80"
+          cache:
+            image: redis
+  validation:
+  - type: dockerContainerRunning
+    name: stack-web-1
+  - type: dockerContainerRunning
+    name: stack-cache-1
+  explanation: Compose names containers `<project>-<service>-<n>` and creates a shared network so `web` can reach `cache` by name.

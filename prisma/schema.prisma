@@ -1,0 +1,824 @@
+// DevOps Academy — database schema (SQLite via libSQL, Prisma 7).
+// Lists are stored as JSON arrays (SQLite has no native array type); see lib/json.ts for typed helpers.
+//
+// Conventions
+//   * ids are cuid strings; every table has createdAt/updatedAt where rows change.
+//   * Learning content (courses, lessons, challenge days, labs, projects, quizzes, playground
+//     exercises) is authored as files in /content and loaded by prisma/seed.ts, then editable
+//     by admins. Nothing is hard-coded in the frontend.
+//   * Auth tables (User, Session, Account, Verification) follow Better Auth's expected shape.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  student
+  instructor
+  admin
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+/// Where a video comes from. Keeps "only a script exists" separate from "a video exists".
+enum VideoSource {
+  EXTERNAL_EMBED // verified third-party video (e.g. YouTube) — url required
+  AI_SCRIPT // only a generated lecture/narration script exists — no playable media
+  AI_AUDIO // generated narration audio exists — url points to audio
+  AI_RENDERED // an actually rendered video file exists — url points to video
+}
+
+enum QuizKind {
+  LESSON
+  COURSE
+  CHALLENGE_DAY
+  WEEKLY_ASSESSMENT
+  FINAL_EXAM
+  MOCK_INTERVIEW
+  PRACTICE
+}
+
+enum QuestionType {
+  MCQ
+  MULTI_SELECT
+  TRUE_FALSE
+  FILL_BLANK
+  COMMAND
+  SCENARIO
+  CONFIG // YAML / Dockerfile / HCL questions
+}
+
+enum ChallengeMode {
+  SEQUENTIAL
+  FLEXIBLE
+}
+
+enum ChallengeStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum PlaygroundCategory {
+  LINUX
+  GIT
+  DOCKER
+  NETWORKING
+  BASH
+  YAML
+  GITHUB_ACTIONS
+  TERRAFORM
+  ANSIBLE
+  KUBERNETES
+}
+
+enum BookmarkTarget {
+  LESSON
+  CHALLENGE_DAY
+  LAB
+  PROJECT
+  PLAYGROUND_EXERCISE
+  INTERVIEW_QUESTION
+}
+
+enum NoteKind {
+  NOTE
+  COMMAND
+  SNIPPET
+}
+
+enum CertificateKind {
+  COURSE
+  CHALLENGE
+}
+
+enum AIMode {
+  BEGINNER
+  PROFESSIONAL
+}
+
+enum AIMessageRole {
+  USER
+  ASSISTANT
+}
+
+enum AIContentKind {
+  LECTURE_SCRIPT
+  VIDEO_OUTLINE
+  TUTORIAL
+  NARRATION_SCRIPT
+  SUBTITLES
+  LESSON_SUMMARY
+  QUIZ
+  ASSIGNMENT
+  PRACTICAL_EXAMPLES
+  STORYBOARD_PROMPTS
+}
+
+enum AIContentStatus {
+  DRAFT
+  APPROVED
+  PUBLISHED
+  REJECTED
+}
+
+enum ActivityType {
+  LESSON_COMPLETED
+  CHALLENGE_DAY_COMPLETED
+  QUIZ_SUBMITTED
+  PLAYGROUND_EXERCISE_PASSED
+  LAB_COMPLETED
+  PROJECT_COMPLETED
+  ACHIEVEMENT_EARNED
+  STUDY_SESSION
+}
+
+// ───────────────────────────── Auth (Better Auth) ─────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(student)
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions            Session[]
+  accounts            Account[]
+  enrollments         CourseEnrollment[]
+  lessonProgress      LessonProgress[]
+  quizAttempts        QuizAttempt[]
+  challengeEnrollment ChallengeEnrollment?
+  playgroundAttempts  PlaygroundAttempt[]
+  labCompletions      LabCompletion[]
+  projectCompletions  ProjectCompletion[]
+  bookmarks           Bookmark[]
+  notes               PersonalNote[]
+  achievements        UserAchievement[]
+  certificates        Certificate[]
+  aiConversations     AIConversation[]
+  aiContentDrafts     AIContentDraft[]
+  activities          StudyActivity[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  expiresAt      DateTime
+  token          String   @unique
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // hashed by Better Auth (scrypt) — never plain text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────────────────────── Course library ─────────────────────────────
+
+model Course {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  order          Int
+  title          String
+  summary        String
+  description    String // markdown
+  difficulty     Difficulty
+  estimatedHours Int
+  tools          Json       @default("[]")
+  prerequisites  Json       @default("[]")
+  objectives     Json       @default("[]")
+  topics         Json       @default("[]") // syllabus topics, used for search and the module outline
+  icon           String? // lucide icon name
+  published      Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  modules      Module[]
+  enrollments  CourseEnrollment[]
+  quizzes      Quiz[]
+  questions    Question[]
+  labs         Lab[]
+  notes        PersonalNote[]
+  certificates Certificate[]
+
+  @@index([published, order])
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  slug      String
+  order     Int
+  title     String
+  summary   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lessons Lesson[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, order])
+}
+
+model Lesson {
+  id              String     @id @default(cuid())
+  moduleId        String
+  module          Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  slug            String
+  order           Int
+  title           String
+  summary         String?
+  content         String // markdown tutorial
+  difficulty      Difficulty @default(BEGINNER)
+  durationMinutes Int        @default(15)
+  keyTerms        Json? // [{ term, definition }]
+  resources       Json       @default("[]") // [{ title, url }] official documentation links
+  published       Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  videos           Video[]
+  progress         LessonProgress[]
+  quizzes          Quiz[]
+  notes            PersonalNote[]
+  aiConversations  AIConversation[]
+  aiContentDrafts  AIContentDraft[]
+  lastInEnrollment CourseEnrollment[] @relation("LastLesson")
+
+  @@unique([moduleId, slug])
+  @@index([moduleId, order])
+}
+
+model Video {
+  id              String        @id @default(cuid())
+  title           String
+  source          VideoSource
+  url             String? // required for EXTERNAL_EMBED / AI_AUDIO / AI_RENDERED (validated in code)
+  youtubeId       String?
+  channel         String? // who published it (for attribution)
+  durationSeconds Int?
+  chapters        Json? // [{ title, startSeconds }]
+  transcript      String?
+  subtitlesUrl    String?
+  script          String? // AI_SCRIPT body
+  verifiedAt      DateTime? // when a human confirmed the external link plays and matches the lesson
+  order           Int           @default(0)
+  lessonId        String?
+  lesson          Lesson?       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  challengeDayId  String?
+  challengeDay    ChallengeDay? @relation(fields: [challengeDayId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([lessonId])
+  @@index([challengeDayId])
+}
+
+model CourseEnrollment {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId     String
+  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lastLessonId String?
+  lastLesson   Lesson?   @relation("LastLesson", fields: [lastLessonId], references: [id], onDelete: SetNull)
+  enrolledAt   DateTime  @default(now())
+  completedAt  DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id                   String         @id @default(cuid())
+  userId               String
+  user                 User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId             String
+  lesson               Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  status               ProgressStatus @default(IN_PROGRESS)
+  videoPositionSeconds Int            @default(0)
+  lastViewedAt         DateTime       @default(now())
+  completedAt          DateTime?
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+}
+
+// ───────────────────────────── 30 Days to DevOps ─────────────────────────────
+
+model ChallengeDay {
+  id               String   @id @default(cuid())
+  dayNumber        Int      @unique // relative day 1–30, never a calendar date
+  week             Int
+  title            String
+  summary          String
+  topics           Json     @default("[]")
+  objectives       Json     @default("[]")
+  estimatedMinutes Int
+  notes            String   @default("") // markdown written explanation (authored in Phase 4)
+  keyTerms         Json? // [{ term, definition }]
+  demonstration    String? // markdown
+  commands         Json? // [{ command, explanation }]
+  assignment       String? // markdown
+  checklist        Json     @default("[]")
+  dailySummary     String?
+  resources        Json     @default("[]") // [{ title, url }]
+  nextPreview      String?
+  isAssessment     Boolean  @default(false)
+  projectMilestone String?
+  published        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  videos   Video[]
+  quizzes  Quiz[]
+  progress ChallengeProgress[]
+}
+
+/// One active run of the challenge per user. "Restart" increments attempt and clears progress.
+model ChallengeEnrollment {
+  id          String          @id @default(cuid())
+  userId      String          @unique
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode        ChallengeMode   @default(FLEXIBLE)
+  status      ChallengeStatus @default(ACTIVE)
+  attempt     Int             @default(1)
+  currentDay  Int             @default(1)
+  startedAt   DateTime        @default(now())
+  pausedAt    DateTime?
+  completedAt DateTime?
+  updatedAt   DateTime        @updatedAt
+
+  progress ChallengeProgress[]
+}
+
+model ChallengeProgress {
+  id             String              @id @default(cuid())
+  enrollmentId   String
+  enrollment     ChallengeEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  challengeDayId String
+  challengeDay   ChallengeDay        @relation(fields: [challengeDayId], references: [id], onDelete: Cascade)
+  status         ProgressStatus      @default(IN_PROGRESS)
+  checklistDone  Json                @default("[]") // indexes of completed checklist items
+  quizScore      Int? // percentage of best attempt
+  completedAt    DateTime?
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([enrollmentId, challengeDayId])
+  @@index([challengeDayId])
+}
+
+// ───────────────────────────── Quizzes & assessments ─────────────────────────────
+
+model Quiz {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  title               String
+  description         String?
+  kind                QuizKind
+  timeLimitSeconds    Int? // null = untimed
+  passingScore        Int           @default(70) // percent
+  questionsPerAttempt Int? // null = all linked questions; otherwise a random draw each attempt
+  shuffle             Boolean       @default(true)
+  courseId            String?
+  course              Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lessonId            String?
+  lesson              Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  challengeDayId      String?
+  challengeDay        ChallengeDay? @relation(fields: [challengeDayId], references: [id], onDelete: SetNull)
+  published           Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  @@index([courseId])
+  @@index([lessonId])
+  @@index([challengeDayId])
+}
+
+/// Question bank. A question can appear in several quizzes (e.g. a lesson quiz and the final exam).
+model Question {
+  id              String       @id @default(cuid())
+  key             String       @unique // stable id from /content, e.g. "linux-fundamentals:07"
+  type            QuestionType
+  prompt          String // markdown
+  codeSnippet     String?
+  codeLanguage    String?
+  explanation     String // shown after answering
+  difficulty      Difficulty   @default(BEGINNER)
+  topic           String
+  tags            Json         @default("[]")
+  acceptedAnswers Json         @default("[]") // FILL_BLANK / COMMAND: normalised accepted strings
+  points          Int          @default(1)
+  courseId        String?
+  course          Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  answers Answer[]
+  quizzes QuizQuestion[]
+
+  @@index([courseId])
+  @@index([topic])
+}
+
+/// An answer option for MCQ / MULTI_SELECT / TRUE_FALSE / SCENARIO questions.
+model Answer {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  isCorrect  Boolean  @default(false)
+  order      Int      @default(0)
+
+  @@index([questionId])
+}
+
+model QuizQuestion {
+  quizId     String
+  quiz       Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  order      Int      @default(0)
+
+  @@id([quizId, questionId])
+  @@index([questionId])
+}
+
+model QuizAttempt {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId           String
+  quiz             Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionIds      Json      @default("[]") // the exact draw shown in this attempt
+  responses        Json? // { [questionId]: string | string[] }
+  score            Int? // points earned
+  maxScore         Int?
+  percent          Int?
+  passed           Boolean?
+  startedAt        DateTime  @default(now())
+  submittedAt      DateTime?
+  timeSpentSeconds Int?
+
+  @@index([userId, quizId])
+  @@index([quizId])
+}
+
+// ───────────────────────────── Playground, labs, projects ─────────────────────────────
+
+model PlaygroundExercise {
+  id              String             @id @default(cuid())
+  slug            String             @unique
+  category        PlaygroundCategory
+  kind            String             @default("terminal") // "terminal" (simulated shell) or "editor" (YAML/HCL/manifest)
+  starterCode     String? // editor exercises start from this text
+  order           Int
+  title           String
+  description     String // markdown
+  objective       String
+  difficulty      Difficulty         @default(BEGINNER)
+  hint            String?
+  expectedCommand String?
+  expectedOutput  String?
+  validation      Json // rules evaluated by the simulator, e.g. [{ type: "dirExists", path: "devops-practice" }]
+  initialState    Json? // starting simulated filesystem / repo / container state
+  explanation     String // shown on success
+  published       Boolean            @default(true)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  attempts PlaygroundAttempt[]
+
+  @@unique([category, order])
+}
+
+model PlaygroundAttempt {
+  id         String             @id @default(cuid())
+  userId     String
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise   PlaygroundExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  commands   Json               @default("[]") // the simulated commands the learner typed (never executed on a real shell)
+  passed     Boolean
+  createdAt  DateTime           @default(now())
+
+  @@index([userId, exerciseId])
+  @@index([exerciseId])
+}
+
+model Lab {
+  id              String     @id @default(cuid())
+  number          Int        @unique
+  slug            String     @unique
+  title           String
+  difficulty      Difficulty
+  tools           Json       @default("[]")
+  objective       String
+  theory          String // markdown
+  prerequisites   Json       @default("[]")
+  expectedOutput  String?
+  commonErrors    Json? // [{ error, cause, fix }]
+  troubleshooting String? // markdown
+  submission      String? // markdown
+  checklist       Json       @default("[]")
+  courseId        String?
+  course          Course?    @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  published       Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  exercises   LabExercise[]
+  completions LabCompletion[]
+
+  @@index([courseId])
+}
+
+/// One step of a lab: an instruction, the commands to run on the learner's own machine, and what they should see.
+model LabExercise {
+  id             String  @id @default(cuid())
+  labId          String
+  lab            Lab     @relation(fields: [labId], references: [id], onDelete: Cascade)
+  order          Int
+  title          String
+  instruction    String // markdown
+  commands       Json    @default("[]")
+  expectedOutput String?
+  hint           String?
+
+  @@unique([labId, order])
+}
+
+model LabCompletion {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  labId         String
+  lab           Lab       @relation(fields: [labId], references: [id], onDelete: Cascade)
+  checklistDone Json      @default("[]")
+  completedAt   DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, labId])
+}
+
+model Project {
+  id                  String     @id @default(cuid())
+  number              Int        @unique
+  slug                String     @unique
+  title               String
+  overview            String // markdown
+  useCase             String
+  difficulty          Difficulty
+  estimatedHours      Int
+  architectureMermaid String?
+  techStack           Json       @default("[]")
+  prerequisites       Json       @default("[]")
+  folderStructure     String?
+  files               Json? // [{ path, language, content }]
+  steps               String // markdown, step by step
+  testing             String? // markdown
+  troubleshooting     String? // markdown
+  readmeTemplate      String? // markdown
+  interviewQuestions  Json? // [{ question, answer }]
+  published           Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  completions ProjectCompletion[]
+}
+
+model ProjectCompletion {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  repoUrl     String?
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, projectId])
+}
+
+// ───────────────────────────── Interview preparation ─────────────────────────────
+
+model InterviewQuestion {
+  id         String     @id @default(cuid())
+  key        String     @unique // stable id from /content
+  category   String // linux, networking, git, docker, cicd, aws, terraform, ansible, kubernetes, prometheus, grafana, devsecops
+  level      Difficulty
+  isScenario Boolean    @default(false)
+  question   String
+  answer     String // markdown
+  followUps  Json       @default("[]")
+  order      Int        @default(0)
+  published  Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([category, level])
+}
+
+// ───────────────────────────── Personal: bookmarks, notes ─────────────────────────────
+
+model Bookmark {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType BookmarkTarget
+  targetId   String
+  createdAt  DateTime       @default(now())
+
+  @@unique([userId, targetType, targetId])
+}
+
+model PersonalNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      NoteKind @default(NOTE)
+  title     String
+  body      String
+  language  String? // for snippets
+  tags      Json     @default("[]")
+  courseId  String?
+  course    Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lessonId  String?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, courseId])
+}
+
+// ───────────────────────────── Achievements & certificates ─────────────────────────────
+
+model Achievement {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  category    String
+  icon        String? // lucide icon name
+  criteria    Json // evaluated by lib/progress/achievements.ts, e.g. { type: "courseCompleted", course: "linux-fundamentals" }
+  createdAt   DateTime @default(now())
+
+  users UserAchievement[]
+}
+
+model UserAchievement {
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  earnedAt      DateTime    @default(now())
+
+  @@id([userId, achievementId])
+}
+
+/// Issued by DevOps Academy for completing platform content. Not an accredited professional certification.
+model Certificate {
+  id       String          @id @default(cuid())
+  serial   String          @unique
+  userId   String
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind     CertificateKind
+  title    String
+  courseId String?
+  course   Course?         @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  issuedAt DateTime        @default(now())
+
+  @@index([userId])
+}
+
+// ───────────────────────────── AI mentor & AI-assisted authoring ─────────────────────────────
+
+model AIConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  mode      AIMode   @default(BEGINNER)
+  lessonId  String? // lesson context given to the mentor
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages AIMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AIMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           AIMessageRole
+  content        String
+  model          String?
+  tokensIn       Int?
+  tokensOut      Int?
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+/// Admin-reviewed AI drafts (scripts, outlines, quizzes…). A draft is never shown to students until published.
+model AIContentDraft {
+  id          String          @id @default(cuid())
+  kind        AIContentKind
+  status      AIContentStatus @default(DRAFT)
+  title       String
+  prompt      String
+  content     String
+  model       String
+  lessonId    String?
+  lesson      Lesson?         @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  createdById String
+  createdBy   User            @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([status, kind])
+}
+
+// ───────────────────────────── Activity (streaks, study time, recent activity) ─────────────────────────────
+
+model StudyActivity {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      ActivityType
+  refId     String? // id of the lesson / day / quiz / exercise involved
+  label     String // human-readable, e.g. "Completed Day 3: Linux filesystem"
+  minutes   Int          @default(0)
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}

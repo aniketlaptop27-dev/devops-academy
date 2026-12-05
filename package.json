@@ -1,0 +1,67 @@
+{
+  "name": "devops-academy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive, AI-assisted platform that teaches DevOps from absolute beginner to professional.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "setup": "tsx scripts/setup.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "db:reset": "tsx scripts/reset.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@libsql/client": "0.17.4",
+    "@prisma/adapter-libsql": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.27",
+    "clsx": "2.1.1",
+    "geist": "1.9.2",
+    "highlight.js": "11.12.0",
+    "lucide-react": "1.77.0",
+    "mermaid": "12.3.0",
+    "next": "16.4.6",
+    "next-themes": "0.4.6",
+    "pdf-lib": "1.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "recharts": "3.11.0",
+    "rehype-highlight": "7.0.2",
+    "remark-gfm": "4.0.1",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.7.3",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "dotenv": "17.2.3",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  },
+  "overrides": {
+    "effect": "3.22.4"
+  }
+}

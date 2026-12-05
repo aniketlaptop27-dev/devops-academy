@@ -1,0 +1,82 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:06.362
+Almost every AWS architecture uses four services: I A M, E C 2, S 3 and V P C.
+
+2
+00:00:06.362 --> 00:00:12.005
+In this video, you'll learn what each one does and how to use it safely.
+
+3
+00:00:12.455 --> 00:00:14.560
+The root user owns the account.
+
+4
+00:00:14.560 --> 00:00:18.364
+Turn on multi factor authentication, then stop using it.
+
+5
+00:00:18.714 --> 00:00:25.861
+Services use roles to get temporary credentials, and policies grant specific actions on specific resources.
+
+6
+00:00:26.211 --> 00:00:30.456
+Follow least privilege, and prefer roles over long lived access keys.
+
+7
+00:00:30.906 --> 00:00:37.477
+E C 2 gives you virtual machines: pick an image, a size, a subnet, a security group and a key pair.
+
+8
+00:00:37.827 --> 00:00:42.520
+User data runs a script at first boot, for example to install a web server.
+
+9
+00:00:42.870 --> 00:00:48.025
+S 3 stores files in buckets, for backups, websites, logs and Terraform state.
+
+10
+00:00:48.025 --> 00:00:51.574
+Keep public access blocked unless you really mean it.
+
+11
+00:00:52.024 --> 00:00:54.130
+A V P C is your private network.
+
+12
+00:00:54.130 --> 00:00:57.485
+Public subnets have a route to an internet gateway.
+
+13
+00:00:57.835 --> 00:01:02.913
+Private subnets reach out through a NAT gateway, but cannot be reached from the internet.
+
+14
+00:01:03.263 --> 00:01:06.088
+Security groups are firewalls on instances.
+
+15
+00:01:06.088 --> 00:01:10.687
+Open four four three to the world, and S S H only to your own address.
+
+16
+00:01:11.137 --> 00:01:17.366
+When you see access denied, the first command to run is A W S S T S get caller identity.
+
+17
+00:01:17.366 --> 00:01:21.472
+It shows exactly which identity the command line is using.
+
+18
+00:01:21.472 --> 00:01:26.710
+Then S 3 copy works like copy, and describe instances lists your machines.
+
+19
+00:01:27.160 --> 00:01:34.645
+To recap: control access with I A M, compute with E C 2, store with S 3, and isolate with a V P C.
+
+20
+00:01:34.645 --> 00:01:37.165
+Always clean up after practising.
+

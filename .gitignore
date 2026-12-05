@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Prisma generated client (rebuilt by `npm install` / `prisma generate`)
+lib/generated/
+
+# env files — commit only .env.example
+.env
+.env.*
+!.env.example
+
+# testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs
+*.log
+npm-debug.log*
+
+# local SQLite database
+data/
+dist/
+tools/video-generator/cache/
+tools/video-generator/frames/
+tools/video-generator/out/

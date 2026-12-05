@@ -1,0 +1,571 @@
+days:
+- day: 8
+  minutes: 60
+  quizCourses:
+  - docker-and-containerization
+  objectives:
+  - Explain what containers are and how they differ from VMs
+  - Describe images, containers, registries and the Docker daemon
+  - Run, inspect and remove containers
+  terms:
+  - term: Image
+    definition: A read-only template with an app and its dependencies.
+  - term: Container
+    definition: A running instance of an image.
+  - term: Registry
+    definition: Where images are stored and shared, e.g. Docker Hub or GHCR.
+  notes: |
+    ## The problem containers solve
+
+    "It works on my machine" happens because machines differ: runtime versions, libraries, OS settings. A **container** packages the app with everything it needs, so it runs the same on a laptop, CI runner and server.
+
+    ## Containers vs VMs
+
+    A VM includes a whole guest operating system and takes minutes to boot. A container shares the host's Linux kernel and isolates only the process — it starts in about a second and is measured in megabytes.
+
+    ## The pieces
+
+    - **Image** — built in layers from a Dockerfile, stored in a **registry**.
+    - **Container** — a running image. Many containers can come from one image.
+    - **Docker daemon** — the service that builds and runs containers; the `docker` CLI talks to it.
+
+    ## First commands
+
+    `docker run hello-world`, `docker run -d --name web -p 8080:80 nginx`, `docker ps`, `docker logs web`, `docker stop web`, `docker rm web`, `docker images`.
+
+    `-p 8080:80` maps **host** port 8080 to **container** port 80. Forgetting it is the classic "the container is running but I can't reach it".
+
+    Install Docker Desktop (Windows/macOS) or Docker Engine (Linux) today, or use the Docker Playground first.
+  demonstration: |
+    ```bash
+    docker run -d --name web -p 8080:80 nginx
+    docker ps
+    curl -I http://localhost:8080     # Server: nginx
+    docker logs web                   # access log lines from your curl
+    docker exec -it web sh -c 'nginx -v'
+    docker stop web && docker rm web
+    ```
+  commands:
+  - command: docker run -d --name web -p 8080:80 nginx
+    explanation: Start nginx in the background on port 8080.
+  - command: docker ps -a
+    explanation: List all containers.
+  - command: docker logs -f web
+    explanation: Follow a container’s logs.
+  - command: docker exec -it web sh
+    explanation: Open a shell inside a running container.
+  - command: docker rm -f web
+    explanation: Force-remove a container.
+  assignment: |
+    1. Install Docker and run `docker run hello-world`.
+    2. Run nginx on port 8080, open it in your browser, then read the logs.
+    3. Run a throwaway Alpine shell: `docker run --rm -it alpine sh`, look around (`cat /etc/os-release`), exit — the container disappears.
+    4. Write a note comparing containers and VMs in your own words.
+  checklist:
+  - Installed Docker (or completed the Docker Playground basics)
+  - Ran nginx and reached it in a browser
+  - Used docker logs and docker exec
+  - Wrote a containers vs VMs note
+  summary: You know what containers are, why DevOps relies on them, and how to run and inspect them.
+  resources:
+  - title: Docker — Get started
+    url: https://docs.docker.com/get-started/
+  - title: Docker — What is a container?
+    url: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/
+- day: 9
+  minutes: 75
+  quizCourses:
+  - docker-and-containerization
+  objectives:
+  - Write a Dockerfile for a small app
+  - Use layer caching and a .dockerignore
+  - Build smaller, safer images with multi-stage builds and a non-root user
+  terms:
+  - term: Dockerfile
+    definition: Instructions for building an image.
+  - term: Layer cache
+    definition: Docker reuses unchanged layers to speed up builds.
+  - term: Multi-stage build
+    definition: Building in one stage and copying only the result into a small runtime stage.
+  notes: |
+    ## A Dockerfile for a Python web app
+
+    ```dockerfile
+    FROM python:3.12-slim
+    WORKDIR /app
+    COPY requirements.txt .
+    RUN pip install --no-cache-dir -r requirements.txt
+    COPY . .
+    USER nobody
+    EXPOSE 8000
+    CMD ["python", "app.py"]
+    ```
+
+    - Copy `requirements.txt` and install **before** copying the code, so code edits don't reinstall dependencies.
+    - `RUN` happens at build time; `CMD` at container start.
+    - `USER` avoids running as root.
+
+    ## .dockerignore
+
+    ```text
+    .git
+    __pycache__
+    .env
+    ```
+
+    Keeps builds fast and secrets out of images.
+
+    ## Multi-stage builds
+
+    Compile or install dev tools in a `build` stage, then `COPY --from=build` only the output into a slim runtime image. Smaller images pull faster and have fewer vulnerabilities.
+
+    ## Tagging
+
+    `docker build -t flask-app:1.0 .` — use real version tags, not just `latest`.
+  demonstration: |
+    `app.py`:
+
+    ```python
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200); self.end_headers(); self.wfile.write(b"Hello from a container\n")
+    HTTPServer(("0.0.0.0", 8000), H).serve_forever()
+    ```
+
+    ```bash
+    echo "" > requirements.txt
+    docker build -t hello-py:1.0 .
+    docker run -d -p 8000:8000 --name hello hello-py:1.0
+    curl http://localhost:8000          # Hello from a container
+    docker images hello-py              # note the size
+    ```
+
+    Note the app listens on `0.0.0.0` — listening on `127.0.0.1` inside a container makes it unreachable from outside.
+  commands:
+  - command: docker build -t app:1.0 .
+    explanation: Build an image from the Dockerfile in this folder.
+  - command: docker history app:1.0
+    explanation: Show the layers of an image.
+  - command: docker image ls
+    explanation: List images and sizes.
+  - command: docker run --rm app:1.0
+    explanation: Run and remove the container when it exits.
+  assignment: |
+    1. Containerise a tiny app (the Python example above, or a Node/Go "hello world").
+    2. Add a `.dockerignore` and run as a non-root user.
+    3. Change one line of code and rebuild — notice which steps say `CACHED`.
+    4. Commit the app and Dockerfile to `devops-30-days/day9/`.
+  checklist:
+  - Wrote a Dockerfile and built an image
+  - Ran the container and reached it with curl
+  - Added .dockerignore and a non-root USER
+  - Observed layer caching on rebuild
+  - Committed the work to GitHub
+  summary: You can package your own application as an image following the practices real teams use.
+  resources:
+  - title: Dockerfile reference
+    url: https://docs.docker.com/reference/dockerfile/
+  - title: Docker — Building best practices
+    url: https://docs.docker.com/build/building/best-practices/
+- day: 10
+  minutes: 75
+  quizCourses:
+  - docker-and-containerization
+  objectives:
+  - Persist data with volumes
+  - Connect containers on a user-defined network
+  - Run a multi-container app with Docker Compose
+  terms:
+  - term: Volume
+    definition: Docker-managed storage that survives container removal.
+  - term: Bridge network
+    definition: A private network where containers reach each other by name.
+  - term: Docker Compose
+    definition: Runs multi-container apps from a YAML file.
+  notes: |
+    ## Data outlives containers
+
+    Without a volume, data written inside a container is lost when it is removed. Use **named volumes** for databases (`-v pgdata:/var/lib/postgresql/data`) and **bind mounts** for development (`-v "$PWD:/app"`).
+
+    ## Networks
+
+    Containers on the same user-defined network find each other **by name** — the app connects to `db:5432`, not an IP.
+
+    ## Compose
+
+    ```yaml
+    services:
+      web:
+        build: .
+        ports: ["8000:8000"]
+        environment:
+          REDIS_HOST: cache
+        depends_on: [cache]
+      cache:
+        image: redis:7
+    volumes: {}
+    ```
+
+    `docker compose up -d --build`, `docker compose ps`, `docker compose logs -f`, `docker compose down`.
+
+    Compose creates the network for you. It is ideal for local development and single-server setups; Kubernetes takes over at scale (Week 4).
+  demonstration: |
+    ```bash
+    docker volume create notes
+    docker run --rm -v notes:/data alpine sh -c 'echo "persisted" > /data/msg.txt'
+    docker run --rm -v notes:/data alpine cat /data/msg.txt     # persisted
+
+    docker network create app-net
+    docker run -d --name cache --network app-net redis:7
+    docker run --rm --network app-net redis:7 redis-cli -h cache ping   # PONG
+    ```
+  commands:
+  - command: docker volume ls
+    explanation: List volumes.
+  - command: docker network create app-net
+    explanation: Create a user-defined network.
+  - command: docker compose up -d --build
+    explanation: Build and start all services.
+  - command: docker compose logs -f web
+    explanation: Follow one service’s logs.
+  - command: docker compose down -v
+    explanation: Stop everything and delete volumes (data lost).
+  assignment: |
+    1. Write a `compose.yaml` with your Day 9 app plus Redis (or PostgreSQL with a named volume).
+    2. Make the app read the database/cache host from an environment variable.
+    3. Prove data persists: write data, `docker compose down`, `up` again, and read it back.
+    4. Commit `compose.yaml` to your repository.
+  checklist:
+  - Used a named volume and saw data persist
+  - Connected two containers by name on a network
+  - Ran a two-service app with Docker Compose
+  - Committed compose.yaml to GitHub
+  summary: You can run complete multi-container applications locally with persistent data — exactly what you will automate in CI next.
+  resources:
+  - title: Docker — Volumes
+    url: https://docs.docker.com/engine/storage/volumes/
+  - title: Docker Compose documentation
+    url: https://docs.docker.com/compose/
+- day: 11
+  minutes: 60
+  quizCourses:
+  - ci-cd
+  objectives:
+  - Read and write YAML correctly
+  - Explain workflows, jobs, steps and runners
+  - Create a first GitHub Actions workflow
+  terms:
+  - term: YAML
+    definition: A human-friendly data format using indentation, used by most DevOps tools.
+  - term: Workflow
+    definition: An automation file in .github/workflows triggered by events.
+  - term: Runner
+    definition: The machine that executes a workflow’s jobs.
+  notes: |
+    ## YAML in five rules
+
+    1. Indentation with **spaces** (never tabs) defines structure.
+    2. `key: value` makes a map; `- item` makes a list.
+    3. Strings usually need no quotes — but quote values like `"3.10"`, `"yes"`, `"on"` that YAML would otherwise turn into numbers or booleans.
+    4. `|` starts a multi-line block.
+    5. `#` starts a comment.
+
+    ## GitHub Actions structure
+
+    ```yaml
+    name: CI
+    on: [push, pull_request]
+    jobs:
+      hello:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: echo "Hello from $(uname -a)"
+          - run: ls -la
+    ```
+
+    - **Event** (`on`) triggers a **workflow**.
+    - A workflow has **jobs** that run on **runners**.
+    - A job has ordered **steps**: `uses:` (a reusable action) or `run:` (shell commands).
+
+    Push this file to `.github/workflows/ci.yml` and watch it in the **Actions** tab.
+  demonstration: |
+    A workflow that lints shell scripts in your repo on every push:
+
+    ```yaml
+    name: Lint scripts
+    on: [push, pull_request]
+    jobs:
+      shellcheck:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - name: Run ShellCheck
+            run: shellcheck scripts/*.sh
+    ```
+
+    Break a script on purpose (an unquoted variable) and push — the run fails and shows you the line.
+  commands:
+  - command: mkdir -p .github/workflows
+    explanation: Create the workflows folder.
+  - command: git add .github && git commit -m "Add CI" && git push
+    explanation: Commit and push a workflow.
+  - command: python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" ci.yml
+    explanation: Quickly check a YAML file parses.
+  assignment: |
+    1. Add `.github/workflows/ci.yml` to `devops-30-days` that checks out the code and runs ShellCheck on your scripts.
+    2. Push and confirm it goes green in the Actions tab.
+    3. Make it fail on purpose, read the logs, fix it.
+    4. Complete the YAML Playground exercises.
+  checklist:
+  - Completed the YAML Playground exercises
+  - Added a workflow to my repository
+  - Saw a green run and a deliberately red run
+  - Read job logs in the Actions tab
+  summary: You can read and write YAML confidently and have a working GitHub Actions workflow in your repository.
+  resources:
+  - title: GitHub Actions documentation
+    url: https://docs.github.com/en/actions
+  - title: Workflow syntax
+    url: https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions
+  - title: YAML specification (reference)
+    url: https://yaml.org/spec/1.2.2/
+- day: 12
+  minutes: 75
+  quizCourses:
+  - ci-cd
+  objectives:
+  - Build a CI pipeline with lint, test and build stages
+  - Use job dependencies, caching and matrices
+  - Protect main with required status checks
+  terms:
+  - term: Continuous integration
+    definition: Building and testing every change automatically.
+  - term: Status check
+    definition: A CI result shown on a pull request that can be required before merging.
+  - term: Matrix
+    definition: Running a job across several versions or platforms.
+  notes: |
+    ## A realistic CI workflow
+
+    ```yaml
+    name: CI
+    on:
+      push: { branches: [main] }
+      pull_request:
+    permissions:
+      contents: read
+    jobs:
+      test:
+        runs-on: ubuntu-latest
+        strategy:
+          matrix:
+            python-version: ["3.11", "3.12"]
+        steps:
+          - uses: actions/checkout@v4
+          - uses: actions/setup-python@v5
+            with:
+              python-version: ${{ matrix.python-version }}
+              cache: pip
+          - run: pip install -r requirements.txt pytest ruff
+          - run: ruff check .
+          - run: pytest -q
+      build:
+        needs: test
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: docker build -t app:${{ github.sha }} .
+    ```
+
+    - **Fail fast**: lint and unit tests first.
+    - `needs` makes `build` wait for `test`.
+    - `permissions: contents: read` limits the token.
+
+    ## Protect main
+
+    In **Settings → Branches/Rules**, require a pull request and the `test` check before merging. Now broken code can't reach `main`.
+  demonstration: |
+    Add a test to your Day 9 app:
+
+    ```python
+    # test_app.py
+    def add(a, b): return a + b
+    def test_add(): assert add(2, 3) == 5
+    ```
+
+    Push a branch with a failing test, open a PR, and watch the required check block the merge. Fix it, push again, and merge once it's green.
+  commands:
+  - command: pytest -q
+    explanation: Run Python tests quietly.
+  - command: ruff check .
+    explanation: Lint Python code.
+  - command: docker build -t app:$(git rev-parse --short HEAD) .
+    explanation: Tag an image with the current commit.
+  assignment: |
+    1. Extend your workflow with lint → test → docker build jobs, with `needs` between them.
+    2. Add at least one real test for your app.
+    3. Enable branch protection on `main` requiring the test job.
+    4. Open a PR with a failing test, see it blocked, fix it and merge.
+  checklist:
+  - Pipeline has lint, test and build stages
+  - Added at least one automated test
+  - Enabled a required status check on main
+  - Saw a PR blocked by failing CI and then fixed it
+  summary: 'Your repository now has real continuous integration: every change is linted, tested and built, and main is protected.'
+  resources:
+  - title: GitHub — Building and testing Python
+    url: https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-python
+  - title: GitHub — About protected branches
+    url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+- day: 13
+  minutes: 75
+  quizCourses:
+  - ci-cd
+  - docker-and-containerization
+  objectives:
+  - Publish Docker images from CI to a registry
+  - Use secrets and environments safely
+  - Describe deployment strategies
+  terms:
+  - term: Continuous delivery
+    definition: Every passing build is ready to deploy with one approval.
+  - term: GHCR
+    definition: GitHub Container Registry, at ghcr.io.
+  - term: Environment
+    definition: A deployment target in GitHub that can require approvals and hold secrets.
+  notes: |
+    ## Build once, deploy many
+
+    CI builds an image tagged with the commit SHA and pushes it to a registry. That exact image is deployed to staging, then production.
+
+    ```yaml
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+    ```
+
+    ## Secrets
+
+    Store credentials in repository or environment secrets and read them with `${{ secrets.NAME }}`. Never echo them. For cloud deployments prefer **OIDC** short-lived credentials over stored keys.
+
+    ## Approvals
+
+    A job with `environment: production` can require a reviewer — that is continuous **delivery**.
+
+    ## Strategies
+
+    Rolling (gradual replacement), blue/green (switch traffic between two versions), canary (small % first), feature flags (deploy dark, enable later).
+  demonstration: |
+    After the workflow runs, open your repository's **Packages** section: the image `ghcr.io/<you>/devops-30-days:<sha>` is there. Pull it anywhere:
+
+    ```bash
+    docker pull ghcr.io/<you>/devops-30-days:<sha>
+    docker run -d -p 8000:8000 ghcr.io/<you>/devops-30-days:<sha>
+    ```
+
+    The same artifact runs on your laptop as in CI — no "works on my machine".
+  commands:
+  - command: docker tag app:1.0 ghcr.io/you/app:1.0
+    explanation: Tag an image for a registry.
+  - command: docker push ghcr.io/you/app:1.0
+    explanation: Upload an image.
+  - command: docker pull ghcr.io/you/app:1.0
+    explanation: Download an image.
+  assignment: |
+    1. Add a job that builds and pushes your image to GHCR on pushes to `main` only.
+    2. Add a `deploy-staging` job using `environment: staging` that just echoes the image tag (no real server yet).
+    3. Configure the environment to require your approval and try it.
+    4. Pull and run the published image locally.
+  checklist:
+  - Pipeline pushes an image tagged with the commit SHA
+  - Image is visible in GitHub Packages
+  - Added an environment with a required approval
+  - Pulled and ran the published image
+  summary: Your pipeline now delivers versioned, traceable images — the input to every deployment in the coming weeks.
+  resources:
+  - title: GitHub — Publishing Docker images
+    url: https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-docker-images
+  - title: GitHub — Using secrets
+    url: https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions
+- day: 14
+  minutes: 90
+  quizCourses:
+  - docker-and-containerization
+  - ci-cd
+  objectives:
+  - Review containers, YAML and CI/CD
+  - Complete the Week 2 project milestone
+  - Pass the Week 2 assessment
+  terms:
+  - term: Pipeline
+    definition: The automated path from commit to deployable artifact.
+  - term: Artifact
+    definition: The output of a build, here a container image.
+  notes: |
+    ## Week 2 in one picture
+
+    ```mermaid
+    flowchart LR
+      Code[git push] --> Lint --> Test --> Build[docker build] --> Push[push to GHCR] --> Approve[approval] --> Deploy
+    ```
+
+    This week you learned to:
+
+    - run, inspect and clean up containers;
+    - write Dockerfiles with caching, `.dockerignore`, non-root users and multi-stage builds;
+    - persist data with volumes and connect services with Compose;
+    - write YAML and GitHub Actions workflows;
+    - build a CI pipeline with lint, tests and branch protection;
+    - publish versioned images and gate deployments with approvals.
+
+    ## Project milestone
+
+    Your `devops-30-days` repository should now have a containerised app, a `compose.yaml`, a CI workflow that lints, tests, builds and pushes an image, and a README explaining it with a pipeline diagram. That is already a solid portfolio project — the **Projects** section's "Dockerised Python web app" and "CI pipeline" projects go deeper.
+
+    ## Assessment
+
+    Fifteen questions on Docker and CI/CD, 25 minutes, 70% to pass. You can retake it.
+  demonstration: |
+    A README section worth copying:
+
+    ~~~markdown
+    ## CI/CD
+    Every pull request runs lint and tests. Merges to `main` build an image tagged with the commit SHA and push it to GHCR. Deployment to staging requires approval.
+
+    ```mermaid
+    flowchart LR
+      PR --> Lint --> Test --> Build --> GHCR --> Staging
+    ```
+    ~~~
+  commands:
+  - command: docker compose up -d --build
+    explanation: Bring your app up locally to double-check it.
+  - command: git log --oneline --graph
+    explanation: Review the week’s history.
+  assignment: |
+    1. Make sure your repository meets the milestone above and the pipeline is green.
+    2. Update the README with a pipeline diagram and "How to run locally" instructions.
+    3. Take the **Week 2 assessment**.
+  checklist:
+  - Pipeline is green on main
+  - README documents the app, compose and pipeline
+  - Passed the Week 2 assessment (70%+)
+  summary: Halfway there. You can containerise an app and deliver it through an automated, protected pipeline — core DevOps skills.
+  resources:
+  - title: Docker Docs
+    url: https://docs.docker.com/
+  - title: GitHub Actions documentation
+    url: https://docs.github.com/en/actions

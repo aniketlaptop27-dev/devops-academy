@@ -1,0 +1,115 @@
+category: GIT
+exercises:
+- slug: git-first-commit
+  title: Your first commit
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Initialise a repository and make a commit.
+  description: Create a folder `my-app`, initialise a Git repository inside it, add a `README.md` containing `# My App`, and commit it with the message `Add README`.
+  hint: git init, then git add, then git commit -m "..."
+  expectedCommand: |-
+    mkdir my-app
+    cd my-app
+    git init
+    echo "# My App" > README.md
+    git add README.md
+    git commit -m "Add README"
+  validation:
+  - type: gitInitialized
+    path: ~/my-app
+  - type: gitCommitCount
+    path: ~/my-app
+    min: 1
+  - type: gitClean
+    path: ~/my-app
+  explanation: 'Every Git project starts with init → add → commit. The working tree is now clean: everything is safely recorded in history.'
+- slug: git-status-staging
+  title: Understand the staging area
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Commit only some of your changes.
+  description: A repository `~/site` already has one commit. Create two new files, `index.html` and `notes.txt`. Stage and commit **only** `index.html` with the message `Add home page`, then run `git status` to see `notes.txt` still untracked.
+  hint: git add takes a specific file name.
+  expectedCommand: |-
+    cd site
+    touch index.html notes.txt
+    git add index.html
+    git commit -m "Add home page"
+    git status
+  initialState:
+    files:
+      site/README.md: |
+        # Site
+    gitInit:
+    - site
+  validation:
+  - type: gitCommitCount
+    path: ~/site
+    min: 2
+  - type: outputContains
+    text: notes.txt
+  - type: commandUsed
+    pattern: ^git add index\.html$
+    label: Staged only index.html
+  explanation: The staging area lets you choose exactly what goes into each commit, so commits stay focused and easy to review.
+- slug: git-branch-merge
+  title: Branch and merge
+  kind: terminal
+  difficulty: INTERMEDIATE
+  objective: Work on a feature branch and merge it.
+  description: In `~/app` (already a repository with one commit), create and switch to a branch `feature/health`. Add `health.txt` containing `ok`, commit it, switch back to `main` and merge the branch.
+  hint: git switch -c (or checkout -b), commit, git switch main, git merge feature/health
+  expectedCommand: |-
+    cd app
+    git switch -c feature/health
+    echo ok > health.txt
+    git add .
+    git commit -m "Add health check"
+    git switch main
+    git merge feature/health
+  initialState:
+    files:
+      app/README.md: |
+        # App
+    gitInit:
+    - app
+  validation:
+  - type: gitBranchExists
+    path: ~/app
+    branch: feature/health
+  - type: gitCurrentBranch
+    path: ~/app
+    branch: main
+  - type: fileExists
+    path: ~/app/health.txt
+  - type: gitClean
+    path: ~/app
+  explanation: Branches isolate work until it's ready. Because main had no new commits, Git fast-forwarded — no merge commit was needed.
+- slug: git-remote-push
+  title: Connect a remote and push
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Add a GitHub remote and push your branch.
+  description: In `~/service` (a repository with one commit), add a remote named `origin` pointing to `git@github.com:you/service.git`, list remotes with `git remote -v`, and push `main`.
+  hint: git remote add origin <url>, then git push origin main (or git push -u origin main).
+  expectedCommand: |-
+    cd service
+    git remote add origin git@github.com:you/service.git
+    git remote -v
+    git push -u origin main
+  initialState:
+    files:
+      service/main.py: |
+        print("hi")
+    gitInit:
+    - service
+  validation:
+  - type: commandUsed
+    pattern: '^git remote add origin '
+    label: Added the origin remote
+  - type: outputContains
+    text: "origin\tgit@github.com:you/service.git (push)"
+  - type: commandUsed
+    pattern: ^git push
+    label: Pushed to the remote
+  explanation: '`origin` is the conventional name for your main remote. In the playground the push is simulated — on your machine it uploads commits to GitHub.'

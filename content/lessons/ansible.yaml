@@ -1,0 +1,205 @@
+course: ansible
+modules:
+  - slug: ansible-basics
+    title: Ansible basics
+    lessons:
+      - slug: inventory-and-adhoc
+        title: Configuration management, inventory and ad-hoc commands
+        minutes: 25
+        summary: Agentless automation over SSH, inventories and your first commands.
+        terms:
+          - term: Configuration management
+            definition: Keeping many servers in a defined, consistent state — packages, files, users, services.
+          - term: Inventory
+            definition: The list of hosts Ansible manages, grouped (e.g. web, db).
+          - term: Module
+            definition: A unit of work Ansible runs on a host, such as apt, copy, service or user.
+          - term: Agentless
+            definition: Ansible needs nothing installed on managed servers except SSH and Python.
+        resources:
+          - title: Ansible documentation
+            url: https://docs.ansible.com/
+          - title: Ansible — Getting started
+            url: https://docs.ansible.com/ansible/latest/getting_started/index.html
+          - title: Ansible — How to build your inventory
+            url: https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html
+        content: |
+          ## Terraform creates, Ansible configures
+
+          Terraform is great at **creating** servers, networks and databases. Ansible is great at **configuring** what runs on them: installing packages, writing config files, creating users, restarting services. Many teams use both.
+
+          Ansible connects over **SSH**, runs modules, and leaves nothing behind — no agent to install or patch.
+
+          ## Install
+
+          ```bash
+          python3 -m pip install --user ansible
+          ansible --version
+          ```
+
+          Ansible runs from Linux or macOS (on Windows, use WSL).
+
+          ## Inventory
+
+          `inventory.ini`:
+
+          ```ini
+          [web]
+          web1 ansible_host=203.0.113.11
+          web2 ansible_host=203.0.113.12
+
+          [db]
+          db1 ansible_host=203.0.113.21
+
+          [all:vars]
+          ansible_user=ubuntu
+          ansible_ssh_private_key_file=~/.ssh/lab.pem
+          ```
+
+          The same in YAML (`inventory.yml`):
+
+          ```yaml
+          all:
+            vars:
+              ansible_user: ubuntu
+            children:
+              web:
+                hosts:
+                  web1: { ansible_host: 203.0.113.11 }
+                  web2: { ansible_host: 203.0.113.12 }
+          ```
+
+          ## Ad-hoc commands
+
+          ```bash
+          ansible all -i inventory.ini -m ping                       # can I reach every host?
+          ansible web -i inventory.ini -a "uptime"                   # run a command
+          ansible web -i inventory.ini -m apt -a "name=nginx state=present" --become
+          ```
+
+          - `-m` chooses the module, `-a` passes its arguments.
+          - `--become` uses sudo.
+
+          `ping` here is not ICMP ping — it checks SSH login and Python on the host and replies `pong`.
+
+          ## Idempotency
+
+          Run the `apt` command twice. The first run reports **changed**; the second reports **ok** because nginx is already present. Ansible modules describe the *desired state* and only act if reality differs — the same idea as Terraform.
+      - slug: playbooks
+        title: Playbooks, handlers, variables and roles
+        minutes: 35
+        summary: Write repeatable playbooks and organise them with roles.
+        terms:
+          - term: Playbook
+            definition: A YAML file of plays; each play maps a group of hosts to a list of tasks.
+          - term: Handler
+            definition: A task that runs only when notified by a change, typically to restart a service.
+          - term: Role
+            definition: A standard folder structure bundling tasks, handlers, templates and defaults for reuse.
+          - term: Template
+            definition: A Jinja2 file with variables, rendered into a config file on each host.
+        resources:
+          - title: Ansible — Playbook guide
+            url: https://docs.ansible.com/ansible/latest/playbook_guide/index.html
+          - title: Ansible — Roles
+            url: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html
+          - title: Ansible — Encrypting content with Ansible Vault
+            url: https://docs.ansible.com/ansible/latest/vault_guide/index.html
+        content: |
+          ## A complete playbook
+
+          `site.yml`:
+
+          ```yaml
+          - name: Configure web servers
+            hosts: web
+            become: true
+            vars:
+              site_title: DevOps Academy
+            tasks:
+              - name: Install nginx
+                ansible.builtin.apt:
+                  name: nginx
+                  state: present
+                  update_cache: true
+
+              - name: Deploy home page
+                ansible.builtin.template:
+                  src: templates/index.html.j2
+                  dest: /var/www/html/index.html
+                  mode: "0644"
+                notify: Reload nginx
+
+              - name: Ensure nginx is running and enabled
+                ansible.builtin.service:
+                  name: nginx
+                  state: started
+                  enabled: true
+
+            handlers:
+              - name: Reload nginx
+                ansible.builtin.service:
+                  name: nginx
+                  state: reloaded
+          ```
+
+          `templates/index.html.j2`:
+
+          ```html
+          <h1>{{ site_title }}</h1>
+          <p>Served by {{ inventory_hostname }}</p>
+          ```
+
+          ```bash
+          ansible-playbook -i inventory.ini site.yml --check --diff   # dry run with diffs
+          ansible-playbook -i inventory.ini site.yml
+          ```
+
+          The **handler** only runs if the template actually changed — nginx isn't reloaded needlessly.
+
+          ## Reading the recap
+
+          ```text
+          PLAY RECAP
+          web1 : ok=4 changed=1 unreachable=0 failed=0
+          ```
+
+          `unreachable` means SSH failed; `failed` means a task errored. A second run should show `changed=0`.
+
+          ## Variables and facts
+
+          Variables can live in the play, in `group_vars/web.yml`, `host_vars/web1.yml` or on the command line (`-e`). Ansible also gathers **facts** like `ansible_distribution` and `ansible_memtotal_mb` that you can use in conditions:
+
+          ```yaml
+          - name: Only on Ubuntu
+            ansible.builtin.debug:
+              msg: "This is Ubuntu {{ ansible_distribution_version }}"
+            when: ansible_distribution == "Ubuntu"
+          ```
+
+          ## Roles
+
+          ```bash
+          ansible-galaxy role init roles/nginx
+          ```
+
+          ```text
+          roles/nginx/
+            tasks/main.yml   handlers/main.yml   templates/   defaults/main.yml
+          ```
+
+          ```yaml
+          - hosts: web
+            become: true
+            roles:
+              - nginx
+          ```
+
+          ## Secrets with Vault
+
+          ```bash
+          ansible-vault create group_vars/db/vault.yml
+          ansible-playbook site.yml --ask-vault-pass
+          ```
+
+          Vault encrypts variable files so passwords can live safely in Git.

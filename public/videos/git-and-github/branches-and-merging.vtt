@@ -1,0 +1,66 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.339
+Branches let you work on a feature without disturbing the main code.
+
+2
+00:00:04.339 --> 00:00:09.210
+In this video, you'll create branches, merge them, and calmly resolve a conflict.
+
+3
+00:00:09.660 --> 00:00:14.266
+A branch is just a label pointing at a commit, so creating one is instant.
+
+4
+00:00:14.266 --> 00:00:17.191
+Switch dash C creates a branch and moves to it.
+
+5
+00:00:17.191 --> 00:00:21.735
+When the work is done, switch back to main, merge, and delete the branch.
+
+6
+00:00:22.185 --> 00:00:26.398
+If main hasn't changed since you branched, Git simply moves main forward.
+
+7
+00:00:26.398 --> 00:00:27.667
+That's a fast forward.
+
+8
+00:00:28.017 --> 00:00:32.625
+If both branches have new commits, Git creates a merge commit with two parents.
+
+9
+00:00:32.975 --> 00:00:36.559
+Merging small changes often keeps conflicts rare and easy.
+
+10
+00:00:37.009 --> 00:00:41.671
+When both branches change the same line, Git stops and marks the conflict.
+
+11
+00:00:41.671 --> 00:00:48.097
+Edit the file to the correct final content, delete the markers, then git add and git commit to finish.
+
+12
+00:00:48.097 --> 00:00:50.428
+Conflicts are normal, not a disaster.
+
+13
+00:00:50.878 --> 00:00:56.318
+Trunk based development uses short lived branches that merge into main within a day or two.
+
+14
+00:00:56.668 --> 00:01:00.764
+GitHub flow is branch, pull request, review, merge and deploy.
+
+15
+00:01:01.114 --> 00:01:06.362
+Whatever you choose, protect main: require pull requests and passing checks before merging.
+
+16
+00:01:06.812 --> 00:01:12.743
+To recap: branch freely, merge often, and resolve conflicts by editing, staging and committing.
+

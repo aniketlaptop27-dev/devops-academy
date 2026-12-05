@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.469
+There are hundreds of DevOps tools.
+
+2
+00:00:02.469 --> 00:00:05.576
+The trick is to learn the job each category does.
+
+3
+00:00:05.576 --> 00:00:09.317
+Once you know one tool in a category, the next one is easy.
+
+4
+00:00:09.767 --> 00:00:11.390
+Everything runs on Linux.
+
+5
+00:00:11.390 --> 00:00:15.676
+Git tracks every change, and Bash and Python automate small tasks.
+
+6
+00:00:16.026 --> 00:00:18.445
+Pipelines build, test and deploy.
+
+7
+00:00:18.445 --> 00:00:22.917
+We use GitHub Actions; GitLab CI and Jenkins do the same job.
+
+8
+00:00:23.267 --> 00:00:28.451
+Docker packages apps into containers, and Kubernetes runs those containers at scale.
+
+9
+00:00:28.901 --> 00:00:33.189
+Terraform creates cloud resources like networks and servers from code.
+
+10
+00:00:33.539 --> 00:00:37.208
+Ansible configures the software on those servers, consistently.
+
+11
+00:00:37.558 --> 00:00:44.235
+AWS is where we rent infrastructure, and Prometheus with Grafana show us what our systems are doing.
+
+12
+00:00:44.685 --> 00:00:49.229
+A commit triggers a pipeline that produces a container image in a registry.
+
+13
+00:00:49.579 --> 00:00:53.462
+Terraform has already created the network and the Kubernetes cluster.
+
+14
+00:00:53.812 --> 00:00:58.633
+Kubernetes runs the image, and Prometheus and Grafana watch it in production.
+
+15
+00:00:59.083 --> 00:01:03.926
+Tools change every few years, but Linux and networking explain most problems.
+
+16
+00:01:04.276 --> 00:01:07.263
+The answer is usually in the log, if you read it slowly.
+
+17
+00:01:07.613 --> 00:01:13.095
+And an automation mindset: if you do something twice, script it, and if you script it, put it in Git.
+
+18
+00:01:13.545 --> 00:01:21.033
+To recap: learn what each category does, see how they connect from commit to monitoring, and invest in fundamentals.
+
+19
+00:01:21.033 --> 00:01:23.551
+This academy follows exactly that path.
+

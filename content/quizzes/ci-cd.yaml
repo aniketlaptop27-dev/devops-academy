@@ -1,0 +1,193 @@
+course: ci-cd
+questions:
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: What is continuous integration?
+  options:
+  - Deploying once a month
+  - Merging small changes often, with each change automatically built and tested
+  - Writing documentation
+  - Manual testing before release
+  correct: 1
+  explanation: CI catches problems minutes after they are introduced.
+- type: MCQ
+  topic: Concepts
+  difficulty: BEGINNER
+  prompt: Why put lint and unit tests early in a pipeline?
+  options:
+  - They are the slowest
+  - Fail fast — cheap checks give feedback quickly
+  - They are optional
+  - To delay deployment
+  correct: 1
+  explanation: Run quick checks first so failures are found quickly.
+- type: MCQ
+  topic: Strategies
+  difficulty: INTERMEDIATE
+  prompt: Which deployment strategy sends a small percentage of traffic to the new version first?
+  options:
+  - Recreate
+  - Blue/green
+  - Canary
+  - Big bang
+  correct: 2
+  explanation: Canary releases limit the blast radius.
+- type: MCQ
+  topic: Strategies
+  difficulty: INTERMEDIATE
+  prompt: What makes blue/green deployments easy to roll back?
+  options:
+  - They skip tests
+  - Traffic can be switched back to the old (blue) environment instantly
+  - They use fewer servers
+  - They delete the old version
+  correct: 1
+  explanation: Both versions run side by side.
+- type: FILL_BLANK
+  topic: GitHub Actions
+  difficulty: BEGINNER
+  prompt: GitHub Actions workflow files live in the ____ directory.
+  accepted:
+  - .github/workflows
+  - .github/workflows/
+  explanation: Each YAML file there is a workflow.
+- type: CONFIG
+  topic: GitHub Actions
+  difficulty: INTERMEDIATE
+  prompt: When does this workflow run?
+  code: |-
+    on:
+      push:
+        branches: [main]
+      pull_request:
+  language: yaml
+  options:
+  - Only on a schedule
+  - On pushes to main and on pull requests
+  - Only manually
+  - On every branch push but never on PRs
+  correct: 1
+  explanation: 'Two triggers: push to main, and pull_request events.'
+- type: CONFIG
+  topic: GitHub Actions
+  difficulty: INTERMEDIATE
+  prompt: 'What does `needs: test` do here?'
+  code: |-
+    jobs:
+      test:
+        runs-on: ubuntu-latest
+        steps: [...]
+      build:
+        needs: test
+        runs-on: ubuntu-latest
+        steps: [...]
+  language: yaml
+  options:
+  - Runs build and test in parallel
+  - Runs build only after test succeeds
+  - Skips test
+  - Runs test inside build
+  correct: 1
+  explanation: needs creates a dependency between jobs.
+- type: MCQ
+  topic: GitHub Actions
+  difficulty: BEGINNER
+  prompt: 'What does `uses: actions/checkout@v4` do?'
+  options:
+  - Deploys to production
+  - Clones the repository into the runner
+  - Installs Docker
+  - Creates a release
+  correct: 1
+  explanation: Most workflows start by checking out the code.
+- type: MCQ
+  topic: GitHub Actions
+  difficulty: BEGINNER
+  prompt: How do you read a repository secret named DEPLOY_TOKEN in a workflow?
+  options:
+  - $DEPLOY_TOKEN
+  - ${{ secrets.DEPLOY_TOKEN }}
+  - env.DEPLOY_TOKEN
+  - secrets:DEPLOY_TOKEN
+  correct: 1
+  explanation: Secrets are exposed through the secrets context.
+- type: TRUE_FALSE
+  topic: Security
+  difficulty: INTERMEDIATE
+  prompt: Workflows triggered by pull requests from forks receive the repository's secrets by default.
+  correct: 1
+  explanation: Fork PRs do not get secrets, protecting you from malicious contributions.
+- type: MCQ
+  topic: Security
+  difficulty: ADVANCED
+  prompt: What is the main advantage of OIDC for cloud deployments from CI?
+  options:
+  - It is faster
+  - No long-lived cloud keys need to be stored — short-lived credentials are issued per run
+  - It removes IAM
+  - It works offline
+  correct: 1
+  explanation: Short-lived credentials limit damage if something leaks.
+- type: MCQ
+  topic: Delivery
+  difficulty: BEGINNER
+  prompt: Why tag images with the commit SHA?
+  options:
+  - SHAs are shorter
+  - Every image traces back to the exact code that produced it
+  - Registries require it
+  - It encrypts the image
+  correct: 1
+  explanation: Traceability and reproducibility.
+- type: MCQ
+  topic: Delivery
+  difficulty: INTERMEDIATE
+  prompt: How do you require a human approval before a production deployment job in GitHub Actions?
+  options:
+  - Add a sleep step
+  - Use an environment with required reviewers
+  - Make the repo private
+  - Use a matrix
+  correct: 1
+  explanation: Environments can require reviewers before jobs run.
+- type: SCENARIO
+  topic: Pipelines
+  difficulty: INTERMEDIATE
+  prompt: The CI pipeline on main has been red for two days and people keep merging. What should the team do?
+  options:
+  - Disable CI
+  - Treat fixing main as top priority and block merges until it is green
+  - Ignore it
+  - Delete the failing tests
+  correct: 1
+  explanation: A red main breaks the safety net for everyone.
+- type: CONFIG
+  topic: YAML
+  difficulty: INTERMEDIATE
+  prompt: This step sets python-version to 3.1 instead of 3.10. Why?
+  code: |-
+    with:
+      python-version: 3.10
+  language: yaml
+  options:
+  - GitHub rounds versions
+  - YAML parses 3.10 as a number; quote it as "3.10"
+  - Python 3.10 does not exist
+  - Indentation is wrong
+  correct: 1
+  explanation: Quote values that look numeric but are strings.
+- type: MULTI_SELECT
+  topic: Tools
+  difficulty: BEGINNER
+  prompt: Which are CI/CD platforms? (choose all that apply)
+  options:
+  - GitHub Actions
+  - GitLab CI
+  - Jenkins
+  - Prometheus
+  correct:
+  - 0
+  - 1
+  - 2
+  explanation: Prometheus is a monitoring system.

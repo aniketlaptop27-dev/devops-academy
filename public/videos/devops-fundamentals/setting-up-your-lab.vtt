@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.949
+Before the hands-on work, let's set up a safe place to practise.
+
+2
+00:00:03.949 --> 00:00:10.191
+You can start in the built-in Playground with nothing installed, but labs and projects need a real terminal.
+
+3
+00:00:10.641 --> 00:00:13.951
+On Windows, use the Windows Subsystem for Linux.
+
+4
+00:00:13.951 --> 00:00:16.572
+It runs real Ubuntu alongside Windows.
+
+5
+00:00:16.922 --> 00:00:21.743
+On a Mac, the built-in Terminal works for most commands, and Homebrew installs tools.
+
+6
+00:00:22.093 --> 00:00:24.611
+On Linux, you already have everything you need.
+
+7
+00:00:25.061 --> 00:00:29.774
+Open PowerShell as Administrator and run w s l dash dash install.
+
+8
+00:00:29.774 --> 00:00:36.879
+Restart when asked, then open Ubuntu from the Start menu and create a Linux username and password.
+
+9
+00:00:37.329 --> 00:00:38.924
+Try these four commands.
+
+10
+00:00:38.924 --> 00:00:46.032
+Who am I shows your user, P W D shows where you are, L S lists files, and you name dash A shows the kernel.
+
+11
+00:00:46.032 --> 00:00:47.825
+If they work, you're ready.
+
+12
+00:00:48.275 --> 00:00:50.440
+Never practise on a work server.
+
+13
+00:00:50.440 --> 00:00:54.227
+Use WSL, a virtual machine, or a separate cloud account.
+
+14
+00:00:54.577 --> 00:00:59.719
+Read every command first, especially anything with sudo or rm dash r f.
+
+15
+00:01:00.069 --> 00:01:07.514
+In the cloud, set a billing alarm before creating anything, and never paste passwords or access keys anywhere public.
+
+16
+00:01:07.964 --> 00:01:13.583
+To recap: get a Linux terminal, check it with four simple commands, and follow the safety rules.
+
+17
+00:01:13.583 --> 00:01:17.329
+In the Linux course, you'll learn what those commands really do.
+

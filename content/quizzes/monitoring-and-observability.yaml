@@ -1,0 +1,173 @@
+course: monitoring-and-observability
+questions:
+- type: MULTI_SELECT
+  topic: Signals
+  difficulty: BEGINNER
+  prompt: Which are the three main observability signals? (choose all that apply)
+  options:
+  - Metrics
+  - Logs
+  - Traces
+  - Tickets
+  correct:
+  - 0
+  - 1
+  - 2
+  explanation: Metrics, logs and traces.
+- type: MULTI_SELECT
+  topic: Golden signals
+  difficulty: BEGINNER
+  prompt: Which are Google's four golden signals? (choose all that apply)
+  options:
+  - Latency
+  - Traffic
+  - Errors
+  - Saturation
+  - Team size
+  correct:
+  - 0
+  - 1
+  - 2
+  - 3
+  explanation: Monitor these for every user-facing service.
+- type: SCENARIO
+  topic: Alerting
+  difficulty: INTERMEDIATE
+  prompt: Which alert is most useful for waking someone up at night?
+  options:
+  - CPU above 70% for 1 minute
+  - More than 2% of user requests failing for 5 minutes
+  - A new deployment started
+  - Disk usage changed
+  correct: 1
+  explanation: Alert on user-facing symptoms.
+- type: MCQ
+  topic: SLO
+  difficulty: BEGINNER
+  prompt: What is an SLO?
+  options:
+  - A type of log
+  - A reliability target such as 99.9% successful requests over 30 days
+  - A Prometheus exporter
+  - A dashboard
+  correct: 1
+  explanation: Service level objectives guide reliability work.
+- type: MCQ
+  topic: SLO
+  difficulty: INTERMEDIATE
+  prompt: With a 99.9% availability SLO over 30 days, roughly how much total downtime is allowed?
+  options:
+  - About 43 minutes
+  - About 7 hours
+  - About 3 days
+  - Zero
+  correct: 0
+  explanation: 0.1% of 43,200 minutes ≈ 43 minutes.
+- type: MCQ
+  topic: Prometheus
+  difficulty: BEGINNER
+  prompt: How does Prometheus usually collect metrics?
+  options:
+  - Apps push to it by email
+  - It scrapes /metrics endpoints over HTTP on an interval
+  - From log files only
+  - From Grafana
+  correct: 1
+  explanation: Prometheus is pull-based.
+- type: MCQ
+  topic: Prometheus
+  difficulty: BEGINNER
+  prompt: What is node_exporter?
+  options:
+  - A Grafana plugin
+  - An exporter exposing Linux host metrics like CPU, memory and disk
+  - A Kubernetes controller
+  - A log shipper
+  correct: 1
+  explanation: Exporters expose metrics for systems that do not natively.
+- type: MCQ
+  topic: PromQL
+  difficulty: INTERMEDIATE
+  prompt: Why wrap a counter in rate()?
+  options:
+  - Counters are strings
+  - A counter only grows; rate() gives the per-second increase
+  - rate() makes it a histogram
+  - It is required for gauges
+  correct: 1
+  explanation: Totals are rarely useful; rates are.
+- type: CONFIG
+  topic: PromQL
+  difficulty: INTERMEDIATE
+  prompt: What does this query return?
+  code: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
+  language: promql
+  options:
+  - Total requests
+  - The fraction of requests that returned 5xx errors
+  - Average latency
+  - CPU usage
+  correct: 1
+  explanation: Error ratio over the last 5 minutes.
+- type: FILL_BLANK
+  topic: PromQL
+  difficulty: BEGINNER
+  prompt: The metric that is 1 when a scrape target is reachable and 0 otherwise is ____.
+  accepted:
+  - up
+  explanation: '`up` is generated for every target.'
+- type: MCQ
+  topic: Metric types
+  difficulty: BEGINNER
+  prompt: Memory currently in use is best represented as a…
+  options:
+  - Counter
+  - Gauge
+  - Histogram
+  - Trace
+  correct: 1
+  explanation: Gauges go up and down.
+- type: CONFIG
+  topic: Alerting
+  difficulty: INTERMEDIATE
+  prompt: 'What does `for: 5m` do in this rule?'
+  code: |-
+    - alert: HighErrorRate
+      expr: error_ratio > 0.02
+      for: 5m
+  language: yaml
+  options:
+  - Checks every 5 minutes
+  - The condition must stay true for 5 minutes before the alert fires
+  - Silences the alert for 5 minutes
+  - Deletes data older than 5 minutes
+  correct: 1
+  explanation: Avoids paging on brief spikes.
+- type: MCQ
+  topic: Grafana
+  difficulty: BEGINNER
+  prompt: What is a Grafana data source?
+  options:
+  - A dashboard
+  - A connection to a backend like Prometheus or Loki
+  - An alert
+  - A plugin store
+  correct: 1
+  explanation: Panels query data sources.
+- type: MCQ
+  topic: Grafana
+  difficulty: BEGINNER
+  prompt: Why use dashboard variables like $instance?
+  options:
+  - To store passwords
+  - To filter every panel without duplicating dashboards
+  - To speed up Prometheus
+  - They are required
+  correct: 1
+  explanation: One dashboard, many targets.
+- type: TRUE_FALSE
+  topic: Latency
+  difficulty: INTERMEDIATE
+  prompt: Averages are the best way to understand user-facing latency.
+  correct: 1
+  explanation: Averages hide slow outliers; use percentiles like p95/p99.

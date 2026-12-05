@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.980
+Real apps have more than one container and data that must survive restarts.
+
+2
+00:00:04.980 --> 00:00:08.954
+In this video, you'll use volumes, networks and Docker Compose.
+
+3
+00:00:09.404 --> 00:00:13.863
+Anything written inside a container disappears when the container is removed.
+
+4
+00:00:14.213 --> 00:00:17.349
+Use named volumes for databases and app data.
+
+5
+00:00:17.699 --> 00:00:21.432
+Use bind mounts to share a folder from your machine while developing.
+
+6
+00:00:21.882 --> 00:00:28.090
+On a user defined network, containers reach each other by name, through Docker’s built in D N S.
+
+7
+00:00:28.440 --> 00:00:31.981
+So the app simply connects to D B colon five four three two.
+
+8
+00:00:32.331 --> 00:00:34.015
+Publish only the app's port.
+
+9
+00:00:34.015 --> 00:00:35.638
+The database stays private.
+
+10
+00:00:36.088 --> 00:00:44.879
+Compose describes the whole app in one YAML file: a web service built from your Dockerfile, and a database with a named volume.
+
+11
+00:00:44.879 --> 00:00:49.101
+Compose also creates the network, so web reaches D B by name.
+
+12
+00:00:49.551 --> 00:00:55.538
+Up dash D dash dash build starts everything, P S lists it, and logs follows a service.
+
+13
+00:00:55.538 --> 00:01:01.733
+Down stops it but keeps your data, while down dash V also deletes volumes, so be careful.
+
+14
+00:01:02.183 --> 00:01:08.775
+To recap: keep data in volumes, connect services by name, and describe the whole app with Compose.
+
+15
+00:01:08.775 --> 00:01:11.399
+At larger scale, Kubernetes takes over.
+

@@ -1,0 +1,35 @@
+category: docker
+label: Docker
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is the difference between an image and a container?
+  answer: |
+    An image is a read-only, layered template; a container is a running (or stopped) instance of an image with its own writable layer, process, network and mounts.
+  followUps: []
+- level: BEGINNER
+  scenario: false
+  question: CMD vs ENTRYPOINT?
+  answer: |
+    `ENTRYPOINT` sets the executable that always runs; `CMD` provides default arguments (or the default command if there is no ENTRYPOINT) and is easily overridden by `docker run image <args>`.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you make Docker images smaller and more secure?
+  answer: |
+    Use slim/distroless base images, multi-stage builds, order layers for caching, combine and clean up package installs, use `.dockerignore`, run as a non-root user, pin versions, and scan images in CI.
+  followUps:
+  - What is a multi-stage build?
+- level: INTERMEDIATE
+  scenario: true
+  question: A container keeps restarting. How do you debug it?
+  answer: |
+    `docker ps -a` for the exit code, `docker logs <c>` (and `--previous` in Kubernetes), `docker inspect` for OOMKilled/State, run the image interactively with a shell to test the command, check env vars, mounted config and that the app binds `0.0.0.0` on the expected port.
+  followUps:
+  - What does exit code 137 mean?
+- level: ADVANCED
+  scenario: false
+  question: How do containers achieve isolation?
+  answer: |
+    Linux **namespaces** isolate PIDs, network, mounts, users, IPC and hostname; **cgroups** limit CPU/memory/I/O; capabilities, seccomp and AppArmor/SELinux restrict privileges. Containers share the host kernel, which is why isolation is weaker than VMs.
+  followUps: []

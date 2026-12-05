@@ -1,0 +1,46 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.109
+Prometheus is the most widely used open source metrics system.
+
+2
+00:00:04.109 --> 00:00:10.085
+In this video, you'll see how it collects metrics, how to query them, and how to write an alert.
+
+3
+00:00:10.535 --> 00:00:16.849
+Prometheus pulls metrics by scraping a slash metrics endpoint on each target, every fifteen seconds.
+
+4
+00:00:17.199 --> 00:00:22.298
+Exporters, like node exporter, expose metrics for systems that do not have their own.
+
+5
+00:00:22.648 --> 00:00:26.808
+Alerts go to Alertmanager, which groups them and sends notifications.
+
+6
+00:00:27.258 --> 00:00:29.653
+Up is one for each reachable target.
+
+7
+00:00:29.653 --> 00:00:34.376
+Counters only ever grow, so wrap them in rate to get per second values.
+
+8
+00:00:34.376 --> 00:00:38.501
+Dividing five hundreds by all requests gives your error ratio.
+
+9
+00:00:38.951 --> 00:00:43.372
+An alert rule has an expression, a for duration, labels and a summary.
+
+10
+00:00:43.372 --> 00:00:47.036
+For five minutes means a brief spike won't wake anyone up.
+
+11
+00:00:47.486 --> 00:00:57.513
+To recap: Prometheus scrapes targets, PromQL turns raw counters into rates and ratios, and alert rules with a for duration catch real problems.
+

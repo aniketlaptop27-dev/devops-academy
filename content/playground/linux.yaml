@@ -1,0 +1,111 @@
+category: LINUX
+exercises:
+- slug: linux-navigate
+  title: Navigate the filesystem
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Create a practice folder and move into it.
+  description: Create a directory called `devops-practice` in your home folder, then change into it. Finish with `pwd` to confirm where you are.
+  hint: Use mkdir to create the folder and cd to enter it.
+  expectedCommand: |-
+    mkdir devops-practice
+    cd devops-practice
+    pwd
+  expectedOutput: /home/student/devops-practice
+  validation:
+  - type: dirExists
+    path: ~/devops-practice
+  - type: cwdIs
+    path: ~/devops-practice
+  - type: commandUsed
+    pattern: ^pwd$
+    label: Confirmed your location with pwd
+  explanation: '`mkdir` creates directories and `cd` changes your working directory. `pwd` prints where you are — a habit that prevents running commands in the wrong place.'
+- slug: linux-files
+  title: Create and organise files
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Build a small project structure with files.
+  description: Inside `~/project`, create the folders `scripts`, `configs` and `logs` (in one command if you can), then create an empty file `configs/app.conf`. List the result with `ls -la`.
+  hint: mkdir -p accepts several paths at once; touch creates empty files.
+  expectedCommand: |-
+    mkdir -p project/scripts project/configs project/logs
+    touch project/configs/app.conf
+    ls -la project
+  validation:
+  - type: dirExists
+    path: ~/project/scripts
+  - type: dirExists
+    path: ~/project/configs
+  - type: dirExists
+    path: ~/project/logs
+  - type: fileExists
+    path: ~/project/configs/app.conf
+  - type: commandUsed
+    pattern: ^ls -(la|al)
+    label: Listed with ls -la
+  explanation: Consistent folder structures make projects easy to navigate. `mkdir -p` also creates missing parents and does not fail if a folder already exists.
+- slug: linux-write-read
+  title: Write, append and read a file
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Use redirection to build a file.
+  description: Create `notes.txt` containing the line `Linux is fun` using `echo` and `>`. Then append the line `DevOps is fun too` with `>>`. Finally print the file with `cat`.
+  hint: '`>` overwrites, `>>` appends.'
+  expectedCommand: |-
+    echo "Linux is fun" > notes.txt
+    echo "DevOps is fun too" >> notes.txt
+    cat notes.txt
+  validation:
+  - type: fileContains
+    path: ~/notes.txt
+    text: Linux is fun
+  - type: fileContains
+    path: ~/notes.txt
+    text: DevOps is fun too
+  - type: outputContains
+    text: |-
+      Linux is fun
+      DevOps is fun too
+  explanation: Redirection lets any command write to files. Mixing up `>` and `>>` is a classic way to wipe a log file — now you know the difference.
+- slug: linux-permissions
+  title: Fix a permission problem
+  kind: terminal
+  difficulty: BEGINNER
+  objective: Make a script executable and run it.
+  description: A script `deploy.sh` already exists in your home folder, but running `./deploy.sh` fails with "Permission denied". Make it executable and run it.
+  hint: Add the execute bit with chmod.
+  expectedCommand: |-
+    chmod +x deploy.sh
+    ./deploy.sh
+  initialState:
+    files:
+      deploy.sh: |
+        echo "Deploying version 1.0"
+  validation:
+  - type: commandUsed
+    pattern: ^chmod (\+x|u\+x|a\+x|7[0-7][0-7]) deploy\.sh
+    label: Made deploy.sh executable
+  - type: outputContains
+    text: Deploying version 1.0
+  explanation: Scripts need the execute (`x`) permission to run as `./script`. `chmod +x` adds it; `chmod 755` sets rwxr-xr-x explicitly.
+- slug: linux-logs
+  title: Search a log file
+  kind: terminal
+  difficulty: INTERMEDIATE
+  objective: Find SSH logins in the system log.
+  description: The file `/var/log/syslog` contains several services' messages. Use `grep` to show only the lines about `sshd`, then count how many lines the whole file has with `wc -l`.
+  hint: grep PATTERN FILE, and wc -l FILE (or pipe cat into wc -l).
+  expectedCommand: |-
+    grep sshd /var/log/syslog
+    wc -l /var/log/syslog
+  validation:
+  - type: commandUsed
+    pattern: grep .*sshd
+    label: Searched for sshd with grep
+  - type: outputContains
+    text: Accepted publickey
+  - type: commandUsed
+    pattern: wc -l
+    label: Counted lines with wc -l
+  explanation: '`grep` filters lines and `wc -l` counts them. Combined with pipes (`grep error app.log | wc -l`) they answer "how many errors?" in seconds.'

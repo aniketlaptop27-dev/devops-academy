@@ -1,0 +1,145 @@
+course: devsecops
+modules:
+  - slug: shift-left
+    title: Security in the pipeline
+    lessons:
+      - slug: shift-left-security
+        title: Shifting security left
+        minutes: 25
+        summary: Threats to the software supply chain and the scans that catch them early.
+        terms:
+          - term: Shift left
+            definition: Moving security checks earlier in development, where problems are cheaper to fix.
+          - term: SAST
+            definition: Static application security testing — scanning source code for vulnerable patterns.
+          - term: SCA
+            definition: Software composition analysis — finding known vulnerabilities (CVEs) in dependencies.
+          - term: CVE
+            definition: A public identifier for a known vulnerability, such as CVE-2021-44228 (Log4Shell).
+        resources:
+          - title: OWASP Top 10
+            url: https://owasp.org/www-project-top-ten/
+          - title: GitHub Docs — Code security
+            url: https://docs.github.com/en/code-security
+          - title: Trivy documentation
+            url: https://trivy.dev/
+        content: |
+          ## Why DevSecOps
+
+          If security is a review at the end, it either blocks releases or gets skipped. **DevSecOps** builds security checks into everyday work so they run automatically on every change.
+
+          ## What can go wrong
+
+          | Risk | Example | Defence |
+          | --- | --- | --- |
+          | Leaked secrets | AWS key committed to GitHub | secret scanning, pre-commit hooks, rotation |
+          | Vulnerable dependencies | An old library with a known CVE | SCA (Dependabot, Trivy, npm audit) |
+          | Insecure code | SQL injection, missing auth checks | SAST (CodeQL, Semgrep), code review |
+          | Vulnerable images | Base image with outdated OpenSSL | image scanning, small base images, rebuilds |
+          | Misconfiguration | Public S3 bucket, open security group | IaC scanning (Checkov, Trivy config) |
+          | Supply-chain attack | A compromised action or package | pin versions/SHAs, review new dependencies |
+
+          ## A secure pipeline
+
+          ```mermaid
+          flowchart LR
+            C[commit] --> S1[secret scan] --> S2[lint + SAST] --> T[tests] --> B[build image]
+            B --> S3[image + dependency scan] --> S4[IaC scan] --> D[deploy]
+          ```
+
+          ## Trivy in GitHub Actions
+
+          ```yaml
+          - name: Scan image
+            uses: aquasecurity/trivy-action@0.28.0
+            with:
+              image-ref: ghcr.io/acme/shop:${{ github.sha }}
+              severity: CRITICAL,HIGH
+              exit-code: "1"          # fail the build on findings
+              ignore-unfixed: true
+          ```
+
+          Locally:
+
+          ```bash
+          trivy image python:3.12-slim
+          trivy fs .            # dependencies and secrets in a project
+          trivy config ./terraform
+          ```
+
+          ## Built-in GitHub features
+
+          - **Dependabot alerts and updates** — PRs that bump vulnerable dependencies.
+          - **Secret scanning and push protection** — blocks pushes containing known token formats.
+          - **CodeQL code scanning** — SAST for many languages.
+
+          ## Being practical
+
+          Don't fail builds on every low-severity finding — teams will start ignoring the tool. Start with **critical and high, fixable** issues, track the rest, and tighten over time.
+      - slug: secrets-and-hardening
+        title: Secrets management and hardening
+        minutes: 25
+        summary: Keep credentials out of code, follow least privilege and harden containers and clusters.
+        terms:
+          - term: Secrets manager
+            definition: A service that stores, rotates and audits access to secrets, such as AWS Secrets Manager or HashiCorp Vault.
+          - term: Least privilege
+            definition: Giving every person and service only the permissions it needs, nothing more.
+          - term: Rotation
+            definition: Regularly replacing a secret so a leaked copy stops working.
+        resources:
+          - title: OWASP — Secrets Management Cheat Sheet
+            url: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+          - title: Kubernetes — Security checklist
+            url: https://kubernetes.io/docs/concepts/security/security-checklist/
+          - title: Docker Docs — Security
+            url: https://docs.docker.com/engine/security/
+        content: |
+          ## Where secrets belong
+
+          | Never | Instead |
+          | --- | --- |
+          | Hard-coded in source | Environment variables at runtime |
+          | Committed `.env` files | `.env` in `.gitignore`; an `.env.example` with blank values |
+          | Baked into Docker images | Injected at runtime (env, mounted files) |
+          | Plain-text in Terraform state in Git | Remote, encrypted state; secrets manager |
+          | Long-lived CI keys | OIDC short-lived credentials |
+
+          ## If a secret leaks
+
+          1. **Revoke/rotate it immediately** — assume it's already been used.
+          2. Check logs for unauthorised use.
+          3. Remove it from the code; rewriting Git history is optional clean-up, not the fix.
+          4. Add a guard (secret scanning, pre-commit hook) so it can't happen again.
+
+          ## Least privilege everywhere
+
+          - IAM policies scoped to specific actions and resources.
+          - CI tokens with minimal `permissions:`.
+          - Kubernetes RBAC: service accounts can only read what they need.
+          - Databases: the app user can't drop tables.
+
+          ## Container hardening checklist
+
+          - Small, pinned, regularly rebuilt base images.
+          - Run as **non-root**; read-only root filesystem where possible.
+          - Drop Linux capabilities you don't need; never use `--privileged` casually.
+          - Set CPU/memory limits.
+
+          ```yaml
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ```
+
+          ## Server hardening checklist
+
+          - SSH keys only; no root login.
+          - Firewall: only required ports open.
+          - Automatic security updates.
+          - Centralised logs and alerts on suspicious activity.
+
+          Security is never "done" — it's a habit built into every pipeline and review.

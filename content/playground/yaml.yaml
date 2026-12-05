@@ -1,0 +1,81 @@
+category: YAML
+exercises:
+- slug: yaml-fix-indentation
+  title: Fix broken indentation
+  kind: editor
+  difficulty: BEGINNER
+  objective: Make an invalid YAML file parse correctly.
+  description: This config is invalid because of inconsistent indentation. Fix it so it parses and `server.port` is `8080`.
+  hint: Children of a key must be indented by the same number of spaces (two is conventional).
+  expectedCommand: |
+    server:
+      host: 0.0.0.0
+      port: 8080
+    logging:
+      level: info
+  starterCode: |
+    server:
+      host: 0.0.0.0
+       port: 8080
+    logging:
+     level: info
+        debug: false
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: server.port
+    value: 8080
+  - type: yamlPathEquals
+    path: logging.level
+    value: info
+  explanation: YAML uses indentation for structure. Mixing indent levels under the same parent is the most common YAML error in CI files and Kubernetes manifests.
+- slug: yaml-lists-maps
+  title: Lists and maps
+  kind: editor
+  difficulty: BEGINNER
+  objective: Describe services with a list of maps.
+  description: 'Write YAML with a top-level key `services` containing a **list** of two items. Each item has `name` and `port`: `web` on `80` and `api` on `3000`.'
+  hint: 'A list item starts with "- " and can contain key: value pairs.'
+  expectedCommand: |
+    services:
+      - name: web
+        port: 80
+      - name: api
+        port: 3000
+  starterCode: |
+    # describe two services here
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: services.0.name
+    value: web
+  - type: yamlPathEquals
+    path: services.1.port
+    value: 3000
+  explanation: 'Lists of maps are everywhere in DevOps YAML: workflow steps, container lists, Ansible tasks.'
+- slug: yaml-strings
+  title: Quote the tricky values
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Keep strings as strings.
+  description: YAML turns some unquoted values into numbers or booleans. Edit the file so `version` stays the **string** `"3.10"` and `answer` stays the string `"no"`.
+  hint: Wrap the values in double quotes.
+  expectedCommand: |
+    python:
+      version: "3.10"
+    survey:
+      answer: "no"
+  starterCode: |
+    python:
+      version: 3.10
+    survey:
+      answer: no
+  validation:
+  - type: yamlValid
+  - type: textMatches
+    pattern: version:\s*["']3\.10["']
+    label: version is quoted as "3.10"
+  - type: textMatches
+    pattern: answer:\s*["']no["']
+    label: answer is quoted as "no"
+  explanation: Unquoted `3.10` becomes the number 3.1 and some parsers read `no` as false. Quote values that only look like numbers or booleans.

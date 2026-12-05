@@ -1,0 +1,117 @@
+category: ANSIBLE
+exercises:
+- slug: ansible-inventory
+  title: Write an inventory
+  kind: editor
+  difficulty: BEGINNER
+  objective: Group hosts in a YAML inventory.
+  description: Complete the YAML inventory so the `web` group contains hosts `web1` (ansible_host `10.0.1.11`) and `web2` (ansible_host `10.0.1.12`).
+  hint: all → children → web → hosts → web1/web2 → ansible_host
+  expectedCommand: |
+    all:
+      vars:
+        ansible_user: ubuntu
+      children:
+        web:
+          hosts:
+            web1:
+              ansible_host: 10.0.1.11
+            web2:
+              ansible_host: 10.0.1.12
+  starterCode: |
+    all:
+      vars:
+        ansible_user: ubuntu
+      children:
+        web:
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: all.children.web.hosts.web1.ansible_host
+    value: 10.0.1.11
+  - type: yamlPathEquals
+    path: all.children.web.hosts.web2.ansible_host
+    value: 10.0.1.12
+  explanation: 'Groups let you target many hosts at once: `ansible web -m ping`.'
+- slug: ansible-playbook-nginx
+  title: Install nginx with a playbook
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Write tasks that install and start a service.
+  description: 'Complete the play: it targets `web` with `become: true`. Add a task using `ansible.builtin.apt` that ensures `nginx` is `present`, and a task using `ansible.builtin.service` that ensures nginx is `started` and `enabled: true`.'
+  hint: tasks is a list; each task has a name and one module with its arguments.
+  expectedCommand: |
+    - name: Web servers
+      hosts: web
+      become: true
+      tasks:
+        - name: Install nginx
+          ansible.builtin.apt:
+            name: nginx
+            state: present
+        - name: Start nginx
+          ansible.builtin.service:
+            name: nginx
+            state: started
+            enabled: true
+  starterCode: |
+    - name: Web servers
+      hosts: web
+      become: true
+      tasks:
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: 0.become
+    value: true
+  - type: textMatches
+    pattern: ansible\.builtin\.apt:\s*\n\s+name:\s*nginx\s*\n\s+state:\s*present
+    label: 'apt task installs nginx (state: present)'
+  - type: textMatches
+    pattern: ansible\.builtin\.service:[\s\S]*state:\s*started
+    label: service task starts nginx
+  - type: textMatches
+    pattern: enabled:\s*(true|yes)
+    label: nginx enabled at boot
+  explanation: Each task declares a desired state. Running the play twice changes nothing the second time — idempotency.
+- slug: ansible-handler
+  title: Restart only when config changes
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Use notify and a handler.
+  description: 'The template task changes nginx''s config. Make it `notify: Reload nginx`, and add a `handlers` section with a handler named `Reload nginx` that uses `ansible.builtin.service` to set nginx to `reloaded`.'
+  hint: notify goes on the task; handlers sits at the same level as tasks.
+  expectedCommand: |
+    - hosts: web
+      become: true
+      tasks:
+        - name: Configure nginx
+          ansible.builtin.template:
+            src: nginx.conf.j2
+            dest: /etc/nginx/nginx.conf
+          notify: Reload nginx
+      handlers:
+        - name: Reload nginx
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
+  starterCode: |
+    - hosts: web
+      become: true
+      tasks:
+        - name: Configure nginx
+          ansible.builtin.template:
+            src: nginx.conf.j2
+            dest: /etc/nginx/nginx.conf
+  validation:
+  - type: yamlValid
+  - type: yamlPathEquals
+    path: 0.tasks.0.notify
+    value: Reload nginx
+  - type: yamlPathEquals
+    path: 0.handlers.0.name
+    value: Reload nginx
+  - type: textMatches
+    pattern: state:\s*reloaded
+    label: handler reloads nginx
+  explanation: Handlers run once at the end of the play, and only if a notifying task reported a change.

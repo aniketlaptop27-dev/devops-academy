@@ -1,0 +1,43 @@
+category: networking
+label: Networking
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What happens when you type a URL into a browser?
+  answer: |
+    DNS resolves the name to an IP; the browser opens a TCP connection to port 443, performs a TLS handshake (verifying the certificate), sends an HTTP request, and the server (often via load balancer/reverse proxy) returns a response that the browser renders, fetching further resources the same way.
+  followUps:
+  - Where can caching happen along the way?
+- level: BEGINNER
+  scenario: false
+  question: What is the difference between TCP and UDP?
+  answer: |
+    TCP is connection-oriented, reliable and ordered (handshake, retransmissions) — used for HTTP, SSH, databases. UDP is connectionless with no delivery guarantee but low overhead — used for DNS queries, streaming, VoIP and many metrics protocols.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: Explain CIDR notation with an example.
+  answer: |
+    `10.0.0.0/16` means the first 16 bits are the network, leaving 16 bits for hosts: 65,536 addresses (10.0.0.0–10.0.255.255). A `/24` has 256 addresses. In the cloud you might split a /16 VPC into /24 subnets per AZ and tier.
+  followUps:
+  - How many usable hosts are in a /28 on AWS?
+- level: INTERMEDIATE
+  scenario: true
+  question: '"Connection refused" vs "connection timed out" — what do they tell you?'
+  answer: |
+    **Refused**: the host was reached and actively rejected the connection — nothing is listening on that port (or a firewall sent a reset). **Timed out**: packets got no response — usually a firewall/security group dropping traffic, wrong IP or a routing problem.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: Users report intermittent 502 errors from the load balancer. How do you debug?
+  answer: |
+    A 502 means the LB could not get a valid response from a target. Check target health and health-check config, app logs for crashes/restarts (OOM kills, deploys), timeouts between LB and app (keep-alive mismatches), and whether some instances are unhealthy. Correlate with deploy times and metrics.
+  followUps:
+  - What is the difference between 502 and 504?
+- level: ADVANCED
+  scenario: false
+  question: How does DNS resolution work end to end?
+  answer: |
+    The stub resolver asks a recursive resolver; on a cache miss it queries a root server (→ TLD servers), the TLD server (→ authoritative servers for the domain), then the authoritative server for the record. Answers are cached by each layer for the record TTL. `/etc/hosts` and local caches are checked first.
+  followUps:
+  - What problems can a long TTL cause during a migration?

@@ -1,0 +1,139 @@
+course: career-and-interview-preparation
+modules:
+  - slug: getting-hired
+    title: Getting hired
+    lessons:
+      - slug: portfolio
+        title: Building a portfolio that gets interviews
+        minutes: 20
+        summary: Which projects to show and how to present them.
+        terms:
+          - term: Portfolio project
+            definition: A complete, documented project on GitHub that demonstrates real DevOps skills end to end.
+          - term: STAR method
+            definition: Situation, Task, Action, Result — a structure for answering behavioural questions.
+        resources:
+          - title: GitHub Docs — Setting up your profile
+            url: https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/about-your-profile
+          - title: roadmap.sh — DevOps roadmap
+            url: https://roadmap.sh/devops
+        content: |
+          ## Show, don't list
+
+          A resume line saying "Docker, Kubernetes, Terraform" is weak. A GitHub repository where those tools build, test and deploy a real app — with a clear README and a diagram — is strong.
+
+          ## Three projects are enough
+
+          Pick projects that together cover the whole lifecycle:
+
+          1. **Containerised app with CI/CD** — Dockerfile, GitHub Actions running tests, building and pushing an image.
+          2. **Infrastructure as Code** — Terraform creating a VPC and server (or a cluster), with remote state and a pipeline running `plan` on PRs.
+          3. **Kubernetes + monitoring** — the app deployed to a cluster with Prometheus and Grafana dashboards, ideally via GitOps.
+
+          The Projects section of this academy is designed to produce exactly these.
+
+          ## README checklist
+
+          - One-sentence summary and a screenshot or diagram.
+          - Tech stack.
+          - How to run it locally — tested on a fresh machine.
+          - How the pipeline works.
+          - Challenges you hit and how you solved them — this is what interviewers ask about.
+          - Cost note and clean-up commands for cloud resources.
+
+          ## Resume tips
+
+          - Lead with impact: "Built a CI/CD pipeline that cut deploy time from 30 min to 6 min" beats "Responsible for CI/CD".
+          - Put a link to your GitHub at the top.
+          - Keep it to one page early in your career.
+          - Mirror keywords from the job description honestly.
+
+          ## Certifications
+
+          Vendor certifications (AWS Cloud Practitioner / Solutions Architect Associate, CKA/CKAD, Terraform Associate) help pass HR filters. Projects prove you can do the work. Aim for both if you can, but projects first.
+      - slug: interviews
+        title: Acing DevOps interviews
+        minutes: 25
+        summary: What each interview stage tests and how to answer well.
+        terms:
+          - term: Scenario question
+            definition: An open question like "the site is slow — what do you do?" testing structured troubleshooting.
+          - term: System design
+            definition: An interview where you design an architecture and discuss trade-offs.
+        resources:
+          - title: Google SRE — Effective troubleshooting
+            url: https://sre.google/sre-book/effective-troubleshooting/
+        content: |
+          ## Typical stages
+
+          1. **Recruiter screen** — motivation, experience, salary expectations.
+          2. **Technical screen** — fundamentals: Linux, networking, Git, Docker, CI/CD.
+          3. **Hands-on task** — fix a broken Dockerfile, write a pipeline, debug a server, or a take-home.
+          4. **System design / scenarios** — design a deployment, troubleshoot an outage.
+          5. **Behavioural** — teamwork, incidents, learning.
+
+          ## Answering scenario questions
+
+          Interviewers care more about your **method** than the final answer. Think out loud:
+
+          > "The website is down." — First I'd check scope: all users or some? Then work through the layers: DNS resolves? Load balancer healthy targets? Is the service running (`systemctl status`, `kubectl get pods`)? What do the logs say? Did anything change recently — a deploy, a config change, a certificate expiry? I'd mitigate first — roll back the last deploy if it correlates — then find root cause and write a postmortem.
+
+          A structured answer like that beats a lucky guess.
+
+          ## Behavioural questions with STAR
+
+          *"Tell me about a time something broke."*
+
+          - **Situation**: our staging deploy failed every Friday.
+          - **Task**: I was asked to find out why.
+          - **Action**: I compared logs, found a cron job filling the disk, added log rotation and a disk alert.
+          - **Result**: no failures in three months; the alert caught a similar issue elsewhere.
+
+          Your academy projects are valid stories — talk about the bugs you fixed.
+
+          ## When you don't know
+
+          Say so, then reason: "I haven't used Nomad, but I'd expect it to schedule workloads like Kubernetes does; I'd check how it handles service discovery." Honesty plus reasoning is a good answer. Bluffing is not.
+
+          ## Practise here
+
+          - **Interview Prep** — 60+ questions across 12 categories with model answers and follow-ups.
+          - **Mock interview** — timed self-assessment.
+          - **AI Mentor → Interview me** — a conversational practice round with feedback.
+      - slug: career-paths
+        title: Career paths and your first 90 days
+        minutes: 15
+        summary: DevOps, SRE, platform and cloud roles — and how to keep growing.
+        terms:
+          - term: Platform engineering
+            definition: Building internal tools and paved roads that let developers ship safely by themselves.
+          - term: Junior / mid / senior
+            definition: Levels that roughly reflect scope — tasks, systems, then organisation-wide direction.
+        resources:
+          - title: DORA — Capabilities
+            url: https://dora.dev/capabilities/
+        content: |
+          ## Related roles
+
+          | Role | Focus |
+          | --- | --- |
+          | DevOps engineer | CI/CD, automation, infrastructure, helping teams ship |
+          | Site reliability engineer | reliability, SLOs, incident response, performance |
+          | Platform engineer | internal developer platforms, Kubernetes, golden paths |
+          | Cloud engineer | cloud architecture, networking, cost and security in a provider |
+          | DevSecOps / security engineer | security tooling and policy in the delivery process |
+
+          Job titles vary between companies — read the responsibilities, not just the title.
+
+          ## Your first 90 days in a new job
+
+          - **Weeks 1–4**: learn the architecture, deploy something small, read runbooks and postmortems, ask lots of questions.
+          - **Weeks 5–8**: pick a piece of toil and automate it; improve a piece of documentation you struggled with.
+          - **Weeks 9–12**: own a small project end to end; join the on-call rotation as a shadow.
+
+          ## Keep growing
+
+          - Read postmortems from other companies.
+          - Contribute to open source — documentation fixes count.
+          - Teach: write blog posts about your projects.
+          - Revisit fundamentals; senior engineers are often just very good at Linux and networking.

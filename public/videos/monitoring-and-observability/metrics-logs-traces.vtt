@@ -1,0 +1,98 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.819
+Monitoring answers known questions, like is the CPU high.
+
+2
+00:00:03.819 --> 00:00:08.452
+Observability lets you answer questions you didn't know you'd need to ask.
+
+3
+00:00:08.452 --> 00:00:10.831
+Let's look at the signals behind both.
+
+4
+00:00:11.281 --> 00:00:12.961
+Metrics are numbers over time.
+
+5
+00:00:12.961 --> 00:00:15.761
+They tell you if something is wrong, and how much.
+
+6
+00:00:16.111 --> 00:00:17.735
+Logs are timestamped events.
+
+7
+00:00:17.735 --> 00:00:19.823
+They tell you what exactly happened.
+
+8
+00:00:20.173 --> 00:00:23.091
+Traces follow one request through many services.
+
+9
+00:00:23.091 --> 00:00:25.400
+They show where it was slow or failed.
+
+10
+00:00:25.850 --> 00:00:28.011
+Latency, how long requests take.
+
+11
+00:00:28.011 --> 00:00:31.994
+Watch percentiles like p ninety five, not just the average.
+
+12
+00:00:32.344 --> 00:00:34.029
+Traffic, requests per second.
+
+13
+00:00:34.379 --> 00:00:36.427
+Errors, the rate of failed requests.
+
+14
+00:00:36.777 --> 00:00:41.556
+And saturation, how full the system is: CPU, memory, disk and queues.
+
+15
+00:00:42.006 --> 00:00:44.828
+A bad alert is CPU above eighty percent.
+
+16
+00:00:44.828 --> 00:00:48.214
+CPU can be high while users are perfectly happy.
+
+17
+00:00:48.564 --> 00:00:52.639
+A good alert is: two percent of requests failing for five minutes.
+
+18
+00:00:52.639 --> 00:00:53.812
+Users are affected.
+
+19
+00:00:54.162 --> 00:00:58.962
+Every alert should be actionable and link to a runbook, or people learn to ignore it.
+
+20
+00:00:59.412 --> 00:01:03.764
+An S L I is the measurement, like the percentage of successful requests.
+
+21
+00:01:04.114 --> 00:01:08.893
+An S L O is the target, like ninety nine point nine percent over thirty days.
+
+22
+00:01:09.243 --> 00:01:11.941
+The error budget is the failure you can afford.
+
+23
+00:01:11.941 --> 00:01:15.387
+About forty three minutes a month at ninety nine point nine.
+
+24
+00:01:15.837 --> 00:01:21.767
+To recap: collect all three signals, watch the golden four, and alert only on what users feel.
+

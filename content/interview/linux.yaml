@@ -1,0 +1,45 @@
+category: linux
+label: Linux
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What is the difference between a process and a service?
+  answer: |
+    A **process** is any running program with a PID. A **service** (daemon) is a long-running background process managed by an init system such as **systemd**, which can start it at boot, restart it on failure and collect its logs (`systemctl`, `journalctl`).
+  followUps:
+  - How do you see why a service failed to start?
+- level: BEGINNER
+  scenario: false
+  question: Explain Linux file permissions and what `chmod 755` means.
+  answer: |
+    Permissions are read (4), write (2) and execute (1) for **owner**, **group** and **others**. `755` = owner `rwx` (7), group `r-x` (5), others `r-x` (5) — typical for scripts and directories. `644` is typical for files and `600` for private keys.
+  followUps:
+  - Why is `chmod 777` a bad fix?
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you find what is using disk space on a server?
+  answer: |
+    `df -h` shows which filesystem is full. Then `du -sh /var/* | sort -h` (and drill down) finds large directories — often logs, caches or Docker data (`docker system df`). Also check for deleted files still held open: `lsof +L1`. Fix by rotating/compressing logs (`logrotate`), cleaning caches, or growing the disk.
+  followUps:
+  - What is logrotate?
+  - Why might df and du disagree?
+- level: INTERMEDIATE
+  scenario: false
+  question: What is the difference between a hard link and a symbolic link?
+  answer: |
+    A **hard link** is another directory entry pointing to the same inode — it works even if the original name is deleted, but cannot cross filesystems or point to directories. A **symlink** is a small file containing a path; it can cross filesystems but breaks if the target moves.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: A server is slow. How do you investigate?
+  answer: |
+    Work from the top down: `uptime` (load vs CPU count), `top`/`htop` (CPU and memory hogs), `free -h` (swapping?), `df -h` and `iostat` (disk full or saturated I/O), `ss -s` (connection counts), then application logs and recent changes. Mitigate first (restart a runaway process, scale out), then find the root cause.
+  followUps:
+  - What does load average actually measure?
+- level: ADVANCED
+  scenario: false
+  question: What happens when you run `ls` in a shell?
+  answer: |
+    The shell parses the line, expands globs/variables, finds `ls` via `PATH`, then `fork()`s a child process which `exec()`s the binary. The kernel loads it, `ls` makes system calls (`openat`, `getdents64`, `write`) to read the directory and print, then exits; the parent shell `wait()`s and records the exit status in `$?`.
+  followUps:
+  - How would you trace the system calls?

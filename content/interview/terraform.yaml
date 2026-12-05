@@ -1,0 +1,34 @@
+category: terraform
+label: Terraform
+questions:
+- level: BEGINNER
+  scenario: false
+  question: What does `terraform plan` do?
+  answer: |
+    It refreshes state against real infrastructure and shows the actions (create, update, replace, destroy) needed to match the configuration, without changing anything.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: false
+  question: What is Terraform state and how do you manage it in a team?
+  answer: |
+    State maps resources in code to real objects and stores attributes (possibly secrets). Teams use a remote backend such as S3 with encryption, versioning and locking, restrict access, and never commit state to Git.
+  followUps:
+  - What happens if two people apply at once without locking?
+- level: INTERMEDIATE
+  scenario: false
+  question: How do you handle different environments?
+  answer: |
+    Reusable modules plus separate root configurations (or workspaces) per environment, each with its own state and variables. Promote changes by applying the same module versions to dev, then prod.
+  followUps: []
+- level: INTERMEDIATE
+  scenario: true
+  question: Someone changed a resource manually in the console. What happens and what do you do?
+  answer: |
+    Terraform detects drift on the next plan and proposes to revert it. Decide whether the manual change should be codified (update the code) or reverted (apply). Use `plan -refresh-only` to inspect drift and restrict console write access to prevent it.
+  followUps: []
+- level: ADVANCED
+  scenario: false
+  question: How do you refactor resources into a module without destroying them?
+  answer: |
+    Use `moved` blocks (or `terraform state mv`) to map old addresses to new ones, then confirm `terraform plan` shows no destroy/create.
+  followUps: []

@@ -1,0 +1,409 @@
+[
+ {
+  "course": "devops-fundamentals",
+  "courseTitle": "DevOps Fundamentals",
+  "lesson": "why-devops-exists",
+  "title": "Why DevOps exists",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Why DevOps exists",
+    "subtitle": "From throwing code over the wall to shared ownership",
+    "say": "Welcome to DevOps Academy. In this first video, we'll look at why DevOps exists, what problem it solves, and how we measure whether a team is actually good at delivering software."
+   },
+   {
+    "type": "bullets",
+    "title": "The old way: two teams, one wall",
+    "say": "For a long time, most companies split software work between two groups.",
+    "points": [
+     [
+      "Developers are rewarded for change",
+      "Traditionally, developers wrote new features, and they were rewarded for shipping change."
+     ],
+     [
+      "Operations are rewarded for stability",
+      "A separate operations team ran the servers, and they were rewarded for keeping things stable. So the two teams wanted opposite things."
+     ],
+     [
+      "Releases were rare, manual and stressful",
+      "Code was thrown over the wall, installed by hand, often late at night. Releases happened a few times a year, and every one felt risky."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "What DevOps changes",
+    "say": "DevOps is not a job title or a single tool. It combines three things.",
+    "points": [
+     [
+      "Culture: one team owns build and run",
+      "First, culture. The people who build the software share responsibility for running it, and failures are studied without blame."
+     ],
+     [
+      "Practices: small, frequent changes",
+      "Second, practices. Teams ship small changes often, with automated tests and continuous integration."
+     ],
+     [
+      "Tools: automation everywhere",
+      "Third, tools. Pipelines, containers, infrastructure as code, and monitoring make those practices cheap and repeatable."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Why small changes are safer",
+    "say": "It sounds backwards, but deploying more often actually reduces risk.",
+    "points": [
+     [
+      "Fewer changes, easier to find the bug",
+      "If a release contains one change and something breaks, you know exactly what caused it."
+     ],
+     [
+      "Rollback becomes routine",
+      "Rolling back a small change is quick and boring, which is exactly what you want."
+     ],
+     [
+      "Feedback in minutes, not months",
+      "And you learn whether a change worked within minutes, while it is still fresh in your mind."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Measuring it: the DORA metrics",
+    "say": "Research by the DORA team found four measures that separate high-performing teams.",
+    "points": [
+     [
+      "Deployment frequency",
+      "How often you release to production."
+     ],
+     [
+      "Lead time for changes",
+      "How long a commit takes to reach production."
+     ],
+     [
+      "Change failure rate",
+      "What share of deployments cause a problem."
+     ],
+     [
+      "Time to restore service",
+      "And how quickly you recover when something fails. High performers deploy more often and fail less. Speed and stability go together."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: DevOps joins building and running software into one responsibility. Small, frequent, automated changes are safer, and the DORA metrics tell you how well you're doing. Next, we'll walk through the DevOps lifecycle.",
+    "points": [
+     [
+      "DevOps = culture + practices + tools",
+      ""
+     ],
+     [
+      "Small, frequent changes reduce risk",
+      ""
+     ],
+     [
+      "Track the four DORA metrics",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "devops-fundamentals",
+  "courseTitle": "DevOps Fundamentals",
+  "lesson": "devops-lifecycle",
+  "title": "The DevOps lifecycle",
+  "slides": [
+   {
+    "type": "title",
+    "title": "The DevOps lifecycle",
+    "subtitle": "Plan, code, build, test, release, deploy, operate, monitor",
+    "say": "In this video, we'll walk around the DevOps lifecycle, the loop every change goes through, and see where automation fits."
+   },
+   {
+    "type": "bullets",
+    "title": "An infinity loop",
+    "say": "The lifecycle is usually drawn as an infinity symbol.",
+    "points": [
+     [
+      "Plan \u2192 Code \u2192 Build \u2192 Test",
+      "Work is planned in small pieces, written on a branch in Git, built into an artifact, and tested automatically."
+     ],
+     [
+      "Release \u2192 Deploy",
+      "A tested artifact gets a version number and is deployed, first to staging and then to production."
+     ],
+     [
+      "Operate \u2192 Monitor \u2192 back to Plan",
+      "Then we keep it running and watch it. What we learn from monitoring feeds the next plan, so the loop never ends."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "CI, delivery and deployment",
+    "say": "You'll hear three closely related terms.",
+    "points": [
+     [
+      "Continuous integration",
+      "Continuous integration means every push is built and tested automatically, so problems show up in minutes."
+     ],
+     [
+      "Continuous delivery",
+      "Continuous delivery means every passing build is ready to release, usually with one approval click."
+     ],
+     [
+      "Continuous deployment",
+      "Continuous deployment goes one step further: every passing build goes to production automatically."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "A pipeline in one picture",
+    "lang": "text",
+    "code": "git push \u2500\u2500\u25ba CI: build + test + scan \u2500\u2500\u25ba artifact (image:v1.4.2)\n                                              \u2502\n                  CD: deploy to staging \u2500\u2500\u25ba deploy to production",
+    "say": "Here's the shape of a typical pipeline. A push triggers continuous integration, which produces one artifact. That same artifact is deployed to staging and then to production. Building once and deploying many times means what you tested is exactly what you release.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "A worked example",
+    "say": null,
+    "points": [
+     [
+      "Fix a typo on a branch and push",
+      "A developer fixes a typo on the checkout page and pushes a branch."
+     ],
+     [
+      "CI runs 400 tests in six minutes",
+      "Continuous integration builds the app and runs all the tests in about six minutes."
+     ],
+     [
+      "Review, merge, deploy, watch dashboards",
+      "A teammate approves, the pipeline deploys to staging and production, and dashboards confirm error rates stay flat. About thirty minutes from idea to users."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: changes flow through eight stages in a loop, pipelines automate most of it, and the same artifact moves from staging to production. Next, we'll map out the tools.",
+    "points": [
+     [
+      "Eight stages in a never-ending loop",
+      ""
+     ],
+     [
+      "CI \u2192 continuous delivery \u2192 continuous deployment",
+      ""
+     ],
+     [
+      "Build once, deploy many",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "devops-fundamentals",
+  "courseTitle": "DevOps Fundamentals",
+  "lesson": "tools-map",
+  "title": "A map of DevOps tools",
+  "slides": [
+   {
+    "type": "title",
+    "title": "A map of DevOps tools",
+    "subtitle": "Learn the jobs first, then the tools",
+    "say": "There are hundreds of DevOps tools. The trick is to learn the job each category does. Once you know one tool in a category, the next one is easy."
+   },
+   {
+    "type": "bullets",
+    "title": "The core categories",
+    "say": null,
+    "points": [
+     [
+      "Linux, Git, Bash and Python",
+      "Everything runs on Linux. Git tracks every change, and Bash and Python automate small tasks."
+     ],
+     [
+      "GitHub Actions for CI/CD",
+      "Pipelines build, test and deploy. We use GitHub Actions; GitLab CI and Jenkins do the same job."
+     ],
+     [
+      "Docker and Kubernetes",
+      "Docker packages apps into containers, and Kubernetes runs those containers at scale."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Infrastructure and operations",
+    "say": null,
+    "points": [
+     [
+      "Terraform: infrastructure as code",
+      "Terraform creates cloud resources like networks and servers from code."
+     ],
+     [
+      "Ansible: configuration management",
+      "Ansible configures the software on those servers, consistently."
+     ],
+     [
+      "AWS, Prometheus and Grafana",
+      "AWS is where we rent infrastructure, and Prometheus with Grafana show us what our systems are doing."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "How they fit together",
+    "say": null,
+    "points": [
+     [
+      "Commit \u2192 pipeline \u2192 image in a registry",
+      "A commit triggers a pipeline that produces a container image in a registry."
+     ],
+     [
+      "Terraform builds the cloud and cluster",
+      "Terraform has already created the network and the Kubernetes cluster."
+     ],
+     [
+      "Kubernetes runs it, Prometheus watches it",
+      "Kubernetes runs the image, and Prometheus and Grafana watch it in production."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Skills that outlast tools",
+    "say": null,
+    "points": [
+     [
+      "Linux and networking fundamentals",
+      "Tools change every few years, but Linux and networking explain most problems."
+     ],
+     [
+      "Reading errors carefully",
+      "The answer is usually in the log, if you read it slowly."
+     ],
+     [
+      "If you do it twice, script it",
+      "And an automation mindset: if you do something twice, script it, and if you script it, put it in Git."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: learn what each category does, see how they connect from commit to monitoring, and invest in fundamentals. This academy follows exactly that path.",
+    "points": [
+     [
+      "Learn categories, not brand names",
+      ""
+     ],
+     [
+      "Commit \u2192 CI \u2192 image \u2192 cluster \u2192 monitoring",
+      ""
+     ],
+     [
+      "Fundamentals beat tools",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "devops-fundamentals",
+  "courseTitle": "DevOps Fundamentals",
+  "lesson": "setting-up-your-lab",
+  "title": "Setting up your practice environment",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Setting up your practice environment",
+    "subtitle": "A safe Linux terminal on any computer",
+    "say": "Before the hands-on work, let's set up a safe place to practise. You can start in the built-in Playground with nothing installed, but labs and projects need a real terminal."
+   },
+   {
+    "type": "bullets",
+    "title": "Pick your option",
+    "say": null,
+    "points": [
+     [
+      "Windows: WSL, the recommended route",
+      "On Windows, use the Windows Subsystem for Linux. It runs real Ubuntu alongside Windows."
+     ],
+     [
+      "macOS: Terminal plus Homebrew",
+      "On a Mac, the built-in Terminal works for most commands, and Homebrew installs tools."
+     ],
+     [
+      "Linux: you are ready",
+      "On Linux, you already have everything you need."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Installing WSL on Windows",
+    "lang": "powershell",
+    "code": "# PowerShell, run as Administrator\nwsl --install\n\n# after restarting, open \"Ubuntu\" from the Start menu",
+    "say": "Open PowerShell as Administrator and run w s l dash dash install. Restart when asked, then open Ubuntu from the Start menu and create a Linux username and password.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Your first commands",
+    "lang": "bash",
+    "code": "whoami      # which user you are\npwd         # where you are\nls          # what is in this folder\nuname -a    # which kernel is running",
+    "say": "Try these four commands. Who am I shows your user, P W D shows where you are, L S lists files, and you name dash A shows the kernel. If they work, you're ready.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Safety rules for practice",
+    "say": null,
+    "points": [
+     [
+      "Practise in WSL, a VM or a throwaway account",
+      "Never practise on a work server. Use WSL, a virtual machine, or a separate cloud account."
+     ],
+     [
+      "Read commands before running them",
+      "Read every command first, especially anything with {sudo|sue doo} or rm dash r f."
+     ],
+     [
+      "Set a billing alarm and never share keys",
+      "In the cloud, set a billing alarm before creating anything, and never paste passwords or access keys anywhere public."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: get a Linux terminal, check it with four simple commands, and follow the safety rules. In the Linux course, you'll learn what those commands really do.",
+    "points": [
+     [
+      "WSL on Windows, Terminal on macOS",
+      ""
+     ],
+     [
+      "Verify with whoami, pwd, ls, uname -a",
+      ""
+     ],
+     [
+      "Practise safely and clean up",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
+]

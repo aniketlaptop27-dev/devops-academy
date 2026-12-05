@@ -1,0 +1,50 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.739
+Grafana turns metrics into dashboards.
+
+2
+00:00:02.739 --> 00:00:10.469
+In this video, you'll connect it to Prometheus and design a dashboard that answers, is everything OK, in five seconds.
+
+3
+00:00:10.919 --> 00:00:12.945
+Add Prometheus as a data source.
+
+4
+00:00:13.295 --> 00:00:18.821
+Inside Docker, use the service name, prometheus port nine oh nine oh, not localhost.
+
+5
+00:00:19.171 --> 00:00:22.392
+And change the default admin password on first login.
+
+6
+00:00:22.842 --> 00:00:27.045
+Put the golden signals at the top, with green, amber and red thresholds.
+
+7
+00:00:27.395 --> 00:00:31.533
+Show units on every panel: seconds, percent, requests per second.
+
+8
+00:00:31.883 --> 00:00:36.278
+Use variables, like instance or namespace, instead of copying dashboards.
+
+9
+00:00:36.728 --> 00:00:39.757
+Export dashboards as JSON and keep them in Git.
+
+10
+00:00:40.107 --> 00:00:46.017
+Use either Grafana alerting or Alertmanager as your main path, so you never get paged twice.
+
+11
+00:00:46.367 --> 00:00:50.761
+Add Loki for logs, so you can jump from a spike straight to the logs from that minute.
+
+12
+00:00:51.211 --> 00:00:57.249
+To recap: connect Grafana, lead with the golden signals, and keep dashboards and alerts as code.
+

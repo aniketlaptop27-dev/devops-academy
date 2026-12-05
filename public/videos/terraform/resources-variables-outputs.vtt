@@ -1,0 +1,54 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.433
+Real configurations need inputs and outputs.
+
+2
+00:00:03.433 --> 00:00:11.173
+In this video, you'll build a small web server on AWS with variables, outputs, data sources and references.
+
+3
+00:00:11.623 --> 00:00:14.700
+Variables are inputs with types and defaults.
+
+4
+00:00:14.700 --> 00:00:20.514
+You can set them in a T F vars file, with dash var, or through environment variables.
+
+5
+00:00:20.514 --> 00:00:22.908
+Never commit secrets in vars files.
+
+6
+00:00:23.358 --> 00:00:26.421
+A data source looks up the latest Ubuntu image.
+
+7
+00:00:26.421 --> 00:00:34.177
+The instance refers to the security group's I D, and that reference tells Terraform to create the security group first.
+
+8
+00:00:34.177 --> 00:00:36.393
+You never order resources by hand.
+
+9
+00:00:36.843 --> 00:00:43.989
+Outputs print useful values after apply, like the server's public address, and expose them to other configurations.
+
+10
+00:00:44.439 --> 00:00:47.042
+This example creates real cloud resources.
+
+11
+00:00:47.392 --> 00:00:48.949
+Use the free tier sizes.
+
+12
+00:00:49.299 --> 00:00:51.987
+And run terraform destroy as soon as you are done.
+
+13
+00:00:52.437 --> 00:01:00.352
+To recap: parameterise with variables, connect resources with references, expose results with outputs, and always clean up.
+

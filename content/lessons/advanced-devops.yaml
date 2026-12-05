@@ -1,0 +1,199 @@
+course: advanced-devops
+modules:
+  - slug: modern-delivery
+    title: Modern delivery
+    lessons:
+      - slug: gitops
+        title: GitOps with Argo CD
+        minutes: 25
+        summary: Git as the source of truth for what runs in your clusters.
+        terms:
+          - term: GitOps
+            definition: Operating infrastructure and apps by declaring desired state in Git and letting an agent sync it.
+          - term: Pull-based deployment
+            definition: An agent inside the cluster pulls changes from Git, instead of CI pushing into the cluster.
+          - term: Drift detection
+            definition: Noticing when the cluster no longer matches Git, and optionally correcting it.
+        resources:
+          - title: Argo CD documentation
+            url: https://argo-cd.readthedocs.io/
+          - title: OpenGitOps principles
+            url: https://opengitops.dev/
+        content: |
+          ## The idea
+
+          With **GitOps**, a Git repository describes everything that should run (Kubernetes manifests, Helm values). An agent in the cluster — such as **Argo CD** or **Flux** — continuously compares the cluster with Git and syncs any difference.
+
+          ```mermaid
+          flowchart LR
+            Dev -->|PR: bump image tag| Repo[(config repo)]
+            CI[CI: build + push image] -->|update tag| Repo
+            Argo[Argo CD in cluster] -->|watches| Repo
+            Argo -->|applies| K8s[Kubernetes]
+          ```
+
+          ## Why teams like it
+
+          - **Audit trail**: every change is a commit with an author and review.
+          - **Rollback** = `git revert`.
+          - **No cluster credentials in CI** — the agent pulls from inside.
+          - **Drift correction**: manual `kubectl edit` changes are detected and reverted.
+
+          ## An Argo CD Application
+
+          ```yaml
+          apiVersion: argoproj.io/v1alpha1
+          kind: Application
+          metadata:
+            name: shop
+            namespace: argocd
+          spec:
+            project: default
+            source:
+              repoURL: https://github.com/acme/shop-config
+              targetRevision: main
+              path: envs/prod
+            destination:
+              server: https://kubernetes.default.svc
+              namespace: shop
+            syncPolicy:
+              automated:
+                prune: true
+                selfHeal: true
+          ```
+
+          ## Typical repository split
+
+          - **App repo**: source code + Dockerfile; CI builds and pushes `shop:<sha>`.
+          - **Config repo**: manifests per environment; CI (or a bot) opens a PR changing the image tag.
+      - slug: packaging-and-scaling
+        title: Helm, autoscaling and service meshes
+        minutes: 25
+        summary: Package Kubernetes apps, scale them automatically and manage service-to-service traffic.
+        terms:
+          - term: Helm chart
+            definition: A package of templated Kubernetes manifests with configurable values.
+          - term: HorizontalPodAutoscaler (HPA)
+            definition: Adds or removes Pod replicas based on metrics like CPU usage.
+          - term: Service mesh
+            definition: A layer (e.g. Istio, Linkerd) handling mTLS, retries and traffic splitting between services.
+        resources:
+          - title: Helm documentation
+            url: https://helm.sh/docs/
+          - title: Kubernetes — Horizontal Pod Autoscaling
+            url: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+        content: |
+          ## Helm
+
+          Copy-pasting YAML per environment doesn't scale. **Helm** templates manifests and fills in values:
+
+          ```bash
+          helm repo add bitnami https://charts.bitnami.com/bitnami
+          helm install my-redis bitnami/redis --set auth.enabled=true
+          helm upgrade my-redis bitnami/redis -f values-prod.yaml
+          helm rollback my-redis 1
+          helm list
+          ```
+
+          Your own chart:
+
+          ```text
+          charts/shop/
+            Chart.yaml
+            values.yaml          # defaults: image tag, replicas, resources
+            templates/deployment.yaml
+            templates/service.yaml
+          ```
+
+          ```yaml
+          # templates/deployment.yaml (excerpt)
+          spec:
+            replicas: {{ .Values.replicas }}
+            template:
+              spec:
+                containers:
+                  - image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ```
+
+          (Kustomize is the other common approach — patching plain YAML without templates.)
+
+          ## Autoscaling
+
+          ```yaml
+          apiVersion: autoscaling/v2
+          kind: HorizontalPodAutoscaler
+          metadata:
+            name: web
+          spec:
+            scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }
+            minReplicas: 2
+            maxReplicas: 10
+            metrics:
+              - type: Resource
+                resource:
+                  name: cpu
+                  target: { type: Utilization, averageUtilization: 70 }
+          ```
+
+          HPA needs **resource requests** on containers and the metrics-server add-on. Cluster autoscalers (or Karpenter on AWS) then add nodes when Pods can't be scheduled.
+
+          ## Service mesh — when you need it
+
+          A mesh adds a proxy beside each Pod to provide mutual TLS, retries, timeouts, traffic splitting for canaries and detailed telemetry — without changing app code. It also adds complexity; many teams don't need one until they run dozens of services.
+  - slug: reliability
+    title: Reliability engineering
+    lessons:
+      - slug: sre-practices
+        title: SRE practices, incidents and postmortems
+        minutes: 25
+        summary: How mature teams run production — on-call, incident response and learning from failure.
+        terms:
+          - term: SRE
+            definition: Site Reliability Engineering — applying software engineering to operations problems.
+          - term: Incident commander
+            definition: The person coordinating an incident response, so responders can focus on fixing.
+          - term: Blameless postmortem
+            definition: A write-up after an incident focused on systemic causes and improvements, not on blaming people.
+          - term: Toil
+            definition: Manual, repetitive operational work that could be automated.
+        resources:
+          - title: Google SRE books (free online)
+            url: https://sre.google/books/
+          - title: Google SRE — Postmortem culture
+            url: https://sre.google/sre-book/postmortem-culture/
+        content: |
+          ## Incident response
+
+          When an alert fires:
+
+          1. **Acknowledge** — tell the team you're on it.
+          2. **Assess impact** — who is affected, how badly?
+          3. **Mitigate first** — roll back, scale up, fail over. Restore service before finding the root cause.
+          4. **Communicate** — regular status updates to stakeholders.
+          5. **Resolve and follow up** — fix properly and write the postmortem.
+
+          For larger incidents assign roles: an **incident commander**, a **communications lead** and **responders**.
+
+          ## Blameless postmortems
+
+          A good postmortem includes:
+
+          - a timeline (detection, mitigation, resolution),
+          - impact (users, duration, data),
+          - contributing causes — usually several, and usually systemic ("the deploy pipeline allowed an untested config"),
+          - what went well,
+          - action items with owners and dates.
+
+          People make mistakes; systems should make mistakes hard and recovery easy. Blame makes people hide problems.
+
+          ## Reducing toil
+
+          SRE teams aim to keep toil under about half their time. Typical automation targets: certificate renewal, disk clean-up, user onboarding, routine restarts, and runbook steps that are always the same.
+
+          ## Chaos engineering
+
+          Deliberately inject failures (kill Pods, add latency, block a dependency) in a controlled way to confirm systems degrade gracefully — before a real outage tests it for you.
+
+          ## Cost awareness (FinOps)
+
+          Reliability includes not wasting money: right-size instances, use autoscaling, delete idle resources, and tag everything so costs can be attributed to teams.

@@ -1,0 +1,114 @@
+[
+  {
+    "slug": "linux-beginner",
+    "title": "Linux Beginner",
+    "description": "Complete the Linux Fundamentals course.",
+    "category": "linux",
+    "icon": "Terminal",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "linux-fundamentals"
+    }
+  },
+  {
+    "slug": "git-explorer",
+    "title": "Git Explorer",
+    "description": "Complete the Git and GitHub course.",
+    "category": "git",
+    "icon": "GitBranch",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "git-and-github"
+    }
+  },
+  {
+    "slug": "docker-beginner",
+    "title": "Docker Beginner",
+    "description": "Complete the Docker and Containerization course.",
+    "category": "docker",
+    "icon": "Container",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "docker-and-containerization"
+    }
+  },
+  {
+    "slug": "cicd-practitioner",
+    "title": "CI/CD Practitioner",
+    "description": "Complete the CI/CD Pipelines course.",
+    "category": "cicd",
+    "icon": "Workflow",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "ci-cd"
+    }
+  },
+  {
+    "slug": "cloud-explorer",
+    "title": "Cloud Explorer",
+    "description": "Complete the Cloud and AWS course.",
+    "category": "cloud",
+    "icon": "Cloud",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "cloud-and-aws"
+    }
+  },
+  {
+    "slug": "infrastructure-automation",
+    "title": "Infrastructure Automation",
+    "description": "Complete both the Terraform and Ansible courses.",
+    "category": "iac",
+    "icon": "Layers",
+    "criteria": {
+      "type": "coursesCompleted",
+      "courses": [
+        "terraform",
+        "ansible"
+      ]
+    }
+  },
+  {
+    "slug": "kubernetes-beginner",
+    "title": "Kubernetes Beginner",
+    "description": "Complete the Kubernetes course.",
+    "category": "kubernetes",
+    "icon": "Ship",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "kubernetes"
+    }
+  },
+  {
+    "slug": "monitoring-engineer",
+    "title": "Monitoring Engineer",
+    "description": "Complete the Monitoring and Observability course.",
+    "category": "monitoring",
+    "icon": "Activity",
+    "criteria": {
+      "type": "courseCompleted",
+      "course": "monitoring-and-observability"
+    }
+  },
+  {
+    "slug": "project-builder",
+    "title": "DevOps Project Builder",
+    "description": "Complete three guided projects.",
+    "category": "projects",
+    "icon": "Hammer",
+    "criteria": {
+      "type": "projectsCompleted",
+      "count": 3
+    }
+  },
+  {
+    "slug": "challenge-completed",
+    "title": "30-Day Challenge Completed",
+    "description": "Finish all 30 days of 30 Days to DevOps.",
+    "category": "challenge",
+    "icon": "Trophy",
+    "criteria": {
+      "type": "challengeCompleted"
+    }
+  }
+]

@@ -1,0 +1,443 @@
+[
+ {
+  "course": "devops-fundamentals",
+  "lesson": "why-devops-exists",
+  "title": "Video lesson: Why DevOps exists",
+  "url": "/videos/devops-fundamentals/why-devops-exists.mp4",
+  "subtitlesUrl": "/videos/devops-fundamentals/why-devops-exists.vtt",
+  "durationSeconds": 121.7,
+  "transcript": "Welcome to DevOps Academy. In this first video, we'll look at why DevOps exists, what problem it solves, and how we measure whether a team is actually good at delivering software. For a long time, most companies split software work between two groups. Traditionally, developers wrote new features, and they were rewarded for shipping change. A separate operations team ran the servers, and they were rewarded for keeping things stable. So the two teams wanted opposite things. Code was thrown over the wall, installed by hand, often late at night. Releases happened a few times a year, and every one felt risky. DevOps is not a job title or a single tool. It combines three things. First, culture. The people who build the software share responsibility for running it, and failures are studied without blame. Second, practices. Teams ship small changes often, with automated tests and continuous integration. Third, tools. Pipelines, containers, infrastructure as code, and monitoring make those practices cheap and repeatable. It sounds backwards, but deploying more often actually reduces risk. If a release contains one change and something breaks, you know exactly what caused it. Rolling back a small change is quick and boring, which is exactly what you want. And you learn whether a change worked within minutes, while it is still fresh in your mind. Research by the DORA team found four measures that separate high-performing teams. How often you release to production. How long a commit takes to reach production. What share of deployments cause a problem. And how quickly you recover when something fails. High performers deploy more often and fail less. Speed and stability go together. To recap: DevOps joins building and running software into one responsibility. Small, frequent, automated changes are safer, and the DORA metrics tell you how well you're doing. Next, we'll walk through the DevOps lifecycle."
+ },
+ {
+  "course": "devops-fundamentals",
+  "lesson": "devops-lifecycle",
+  "title": "Video lesson: The DevOps lifecycle",
+  "url": "/videos/devops-fundamentals/devops-lifecycle.mp4",
+  "subtitlesUrl": "/videos/devops-fundamentals/devops-lifecycle.vtt",
+  "durationSeconds": 102.2,
+  "transcript": "In this video, we'll walk around the DevOps lifecycle, the loop every change goes through, and see where automation fits. The lifecycle is usually drawn as an infinity symbol. Work is planned in small pieces, written on a branch in Git, built into an artifact, and tested automatically. A tested artifact gets a version number and is deployed, first to staging and then to production. Then we keep it running and watch it. What we learn from monitoring feeds the next plan, so the loop never ends. You'll hear three closely related terms. Continuous integration means every push is built and tested automatically, so problems show up in minutes. Continuous delivery means every passing build is ready to release, usually with one approval click. Continuous deployment goes one step further: every passing build goes to production automatically. Here's the shape of a typical pipeline. A push triggers continuous integration, which produces one artifact. That same artifact is deployed to staging and then to production. Building once and deploying many times means what you tested is exactly what you release. A developer fixes a typo on the checkout page and pushes a branch. Continuous integration builds the app and runs all the tests in about six minutes. A teammate approves, the pipeline deploys to staging and production, and dashboards confirm error rates stay flat. About thirty minutes from idea to users. To recap: changes flow through eight stages in a loop, pipelines automate most of it, and the same artifact moves from staging to production. Next, we'll map out the tools."
+ },
+ {
+  "course": "devops-fundamentals",
+  "lesson": "tools-map",
+  "title": "Video lesson: A map of DevOps tools",
+  "url": "/videos/devops-fundamentals/tools-map.mp4",
+  "subtitlesUrl": "/videos/devops-fundamentals/tools-map.vtt",
+  "durationSeconds": 84.8,
+  "transcript": "There are hundreds of DevOps tools. The trick is to learn the job each category does. Once you know one tool in a category, the next one is easy. Everything runs on Linux. Git tracks every change, and Bash and Python automate small tasks. Pipelines build, test and deploy. We use GitHub Actions; GitLab CI and Jenkins do the same job. Docker packages apps into containers, and Kubernetes runs those containers at scale. Terraform creates cloud resources like networks and servers from code. Ansible configures the software on those servers, consistently. AWS is where we rent infrastructure, and Prometheus with Grafana show us what our systems are doing. A commit triggers a pipeline that produces a container image in a registry. Terraform has already created the network and the Kubernetes cluster. Kubernetes runs the image, and Prometheus and Grafana watch it in production. Tools change every few years, but Linux and networking explain most problems. The answer is usually in the log, if you read it slowly. And an automation mindset: if you do something twice, script it, and if you script it, put it in Git. To recap: learn what each category does, see how they connect from commit to monitoring, and invest in fundamentals. This academy follows exactly that path."
+ },
+ {
+  "course": "devops-fundamentals",
+  "lesson": "setting-up-your-lab",
+  "title": "Video lesson: Setting up your practice environment",
+  "url": "/videos/devops-fundamentals/setting-up-your-lab.mp4",
+  "subtitlesUrl": "/videos/devops-fundamentals/setting-up-your-lab.vtt",
+  "durationSeconds": 78.5,
+  "transcript": "Before the hands-on work, let's set up a safe place to practise. You can start in the built-in Playground with nothing installed, but labs and projects need a real terminal. On Windows, use the Windows Subsystem for Linux. It runs real Ubuntu alongside Windows. On a Mac, the built-in Terminal works for most commands, and Homebrew installs tools. On Linux, you already have everything you need. Open PowerShell as Administrator and run w s l dash dash install. Restart when asked, then open Ubuntu from the Start menu and create a Linux username and password. Try these four commands. Who am I shows your user, P W D shows where you are, L S lists files, and you name dash A shows the kernel. If they work, you're ready. Never practise on a work server. Use WSL, a virtual machine, or a separate cloud account. Read every command first, especially anything with sudo or rm dash r f. In the cloud, set a billing alarm before creating anything, and never paste passwords or access keys anywhere public. To recap: get a Linux terminal, check it with four simple commands, and follow the safety rules. In the Linux course, you'll learn what those commands really do."
+ },
+ {
+  "course": "linux-fundamentals",
+  "lesson": "the-shell",
+  "title": "Video lesson: The shell and your first commands",
+  "url": "/videos/linux-fundamentals/the-shell.mp4",
+  "subtitlesUrl": "/videos/linux-fundamentals/the-shell.vtt",
+  "durationSeconds": 90.0,
+  "transcript": "Almost every server, container and pipeline runner you'll touch runs Linux. In this video, you'll learn to read the shell prompt, understand how commands are built, and find help without leaving the terminal. The prompt tells you who you are, which machine you're on, and where you are. The tilde means your home folder. A dollar sign means a normal user, and a hash sign means root, the all-powerful administrator. Commands follow one shape: the command, then flags that change its behaviour, then arguments it acts on. L S dash L A lists the E T C folder in long format, including hidden files. When you forget a flag, the man page or dash dash help will tell you. P W D prints where you are, L S lists files, and C D changes directory. C D dot dot goes up one level. Make directory with dash P creates nested folders, touch creates an empty file, echo prints text, and cat prints a file. Who am I shows your user, history shows past commands, and clear tidies the screen. Press tab to complete file and command names. Press it twice to see the options. The up arrow repeats earlier commands, and control R searches your history. Control C stops whatever is running, which is the first thing to try when something hangs. To recap: read the prompt, remember the command shape, and use the built-in help. Now try the Navigate the filesystem exercise in the Playground."
+ },
+ {
+  "course": "linux-fundamentals",
+  "lesson": "filesystem",
+  "title": "Video lesson: The Linux filesystem",
+  "url": "/videos/linux-fundamentals/filesystem.mp4",
+  "subtitlesUrl": "/videos/linux-fundamentals/filesystem.vtt",
+  "durationSeconds": 80.4,
+  "transcript": "Windows has drive letters. Linux has a single tree that starts at slash, called root. In this video, you'll learn where things live and how to find, copy and write files. Slash E T C holds configuration, like the web server and S S H settings. Slash var slash log holds log files. It is your first stop when something breaks. Slash home holds personal folders, and slash temp holds temporary files that disappear on reboot. An absolute path starts at slash and works from anywhere, for example slash home slash student slash app. A relative path starts from your current directory, like app slash config. A single dot means this directory, and two dots mean the parent directory. Cat prints a file, tail dash F follows a log as new lines arrive, find searches by name, and grep filters lines. The pipe sends one command's output into the next, so here we count how many lines mention an error. One arrow overwrites a file and two arrows append. Copy, move and remove work as you'd expect, but remember: Linux has no recycle bin, so double check every path before you delete. To recap: everything hangs off slash, configuration and logs have predictable homes, and pipes let small tools work together."
+ },
+ {
+  "course": "linux-fundamentals",
+  "lesson": "permissions-and-users",
+  "title": "Video lesson: Permissions, users and sudo",
+  "url": "/videos/linux-fundamentals/permissions-and-users.mp4",
+  "subtitlesUrl": "/videos/linux-fundamentals/permissions-and-users.vtt",
+  "durationSeconds": 83.1,
+  "transcript": "Many problems that work locally but fail on a server come down to permissions. In this video, you'll learn to read them, change them, and use administrator rights safely. Each file has three sets of permissions: for the owner, the group, and everyone else. R means read, W means write, and X means execute. Here the owner can do everything, the group can read and run, and others can only read. Each permission has a number. Read is four, write is two, and execute is one. You add them up for each set. Seven five five means the owner has everything, and others can read and execute. It suits scripts and folders. Six four four suits normal files, and six zero zero keeps private keys readable by you alone. The classic error: you try to run a script and get permission denied. Add the execute bit with chmod plus X, and it runs. Use chown, with sudo, to change who owns a file. Log in as a normal user for everyday work. Use sudo only for the single command that needs administrator rights. And never fix a problem with seven seven seven. It lets anyone change the file. Find out which user needs access, and grant exactly that. To recap: read permissions in three sets, use the common numbers, and grant only the access that's needed."
+ },
+ {
+  "course": "linux-fundamentals",
+  "lesson": "processes-and-services",
+  "title": "Video lesson: Processes, services and packages",
+  "url": "/videos/linux-fundamentals/processes-and-services.mp4",
+  "subtitlesUrl": "/videos/linux-fundamentals/processes-and-services.vtt",
+  "durationSeconds": 78.5,
+  "transcript": "When a website goes down, your first questions are: is the service running, what do the logs say, and is the machine out of resources? This video gives you the commands to answer all three. P S A U X lists every process, and top shows them live. Each process has an I D. Kill asks a process to stop politely, and kill dash nine forces it. Use the forced version only as a last resort. Long-running programs are managed as services. System control status tells you whether it is active and shows recent log lines. Restart applies new configuration, enable starts it on boot, and journal control shows its logs. On Ubuntu, apt installs software. Then check resources: D F dash H for disk space, free dash H for memory, and uptime for load. Full disks are one of the most common causes of outages. First, is the service running? Second, what do its logs say? Third, is the machine out of disk or memory? Finally, is anything listening on the port, and does it answer locally? That order solves most problems. To recap: find processes, manage services with system control, install with apt, and follow the same troubleshooting order every time."
+ },
+ {
+  "course": "linux-fundamentals",
+  "lesson": "ssh",
+  "title": "Video lesson: SSH and remote servers",
+  "url": "/videos/linux-fundamentals/ssh.mp4",
+  "subtitlesUrl": "/videos/linux-fundamentals/ssh.vtt",
+  "durationSeconds": 86.0,
+  "transcript": "S S H, the secure shell, is how you log in to almost every server. In this video, you'll connect with keys instead of passwords, copy files, and avoid the most common errors. Generate a key pair once. You get a private key, which you never share, and a public key, which goes on servers. S S H copy I D installs the public key, and from then on you log in without a password. Your private key never leaves your machine and never goes into Git. Its permissions must be six zero zero, or S S H refuses to use it. The public key is safe to share. You can also add it to GitHub to push code over S S H. S C P copies files, and R sync efficiently syncs whole folders. Add a host entry to your S S H config file, and you can simply type S S H lab. Permission denied, public key, usually means the wrong user, the wrong key, or the key is missing on the server. A timeout usually means a firewall or cloud security group is blocking port twenty two. And a changed host key means the server was rebuilt, or something is wrong. Verify before you trust it. To recap: use key pairs, protect the private key, and use S C P, R sync and the config file to work quickly. Before disabling password logins on a server, always test key login in a second terminal."
+ },
+ {
+  "course": "computer-networking",
+  "lesson": "ip-addresses-and-ports",
+  "title": "Video lesson: IP addresses, subnets and ports",
+  "url": "/videos/computer-networking/ip-addresses-and-ports.mp4",
+  "subtitlesUrl": "/videos/computer-networking/ip-addresses-and-ports.vtt",
+  "durationSeconds": 107.8,
+  "transcript": "Most can't-connect problems are networking problems. In this video, you'll learn how machines are addressed, how address ranges are written, and how one machine runs many services. Every device on a network has an I P address, like ten dot zero dot one dot twenty five. Private ranges, starting with ten, one seven two sixteen, or one nine two one six eight, are used inside networks and are not reachable from the internet. And one two seven dot zero dot zero dot one always means this machine, also called localhost. The number after the slash says how many bits are fixed. A slash sixteen gives about sixty five thousand addresses, a typical cloud network. A slash twenty four gives two hundred and fifty six addresses, a typical subnet. And a slash thirty two means exactly one address, which is common in firewall rules. An I P address gets you to a machine, and a port gets you to a program on it. Twenty two is S S H, eighty is H T T P, and four four three is H T T P S. Databases have their own ports, like five four three two for Postgres. T C P is reliable and ordered, which suits web traffic. U D P is fast but makes no promises, which suits D N S lookups and video. I P A shows your addresses, I P route shows your gateway, and S S dash T U L N shows which ports are listening. Zero zero zero zero means every interface, while one two seven means only this machine. That difference explains many connection problems. To recap: addresses find machines, ports find programs, and CIDR notation describes ranges, which you'll use constantly in the cloud."
+ },
+ {
+  "course": "computer-networking",
+  "lesson": "dns-and-http",
+  "title": "Video lesson: DNS, HTTP and HTTPS",
+  "url": "/videos/computer-networking/dns-and-http.mp4",
+  "subtitlesUrl": "/videos/computer-networking/dns-and-http.vtt",
+  "durationSeconds": 86.1,
+  "transcript": "What actually happens when you type a website address and press enter? In this video, we'll follow the request from the name to the response. First, D N S turns the name into an I P address. Next, the browser opens a T C P connection on port four four three, and a T L S handshake checks the certificate and sets up encryption. Finally, the browser sends an H T T P request, and the server returns a response with a status code. An A record maps a name to an I P address. A C name points one name at another name. Every record has a T T L, how long it's cached. After a change, old answers can linger until it expires. That's why people joke: it's always D N S. Two hundreds mean success, and three hundreds mean redirect. Four hundreds are client errors: four oh four not found, four oh one unauthorized, four two nine too many requests. Five hundreds are server errors. A five oh two from a load balancer usually means the app behind it is down. Curl dash capital I shows just the headers, and curl dash V shows the whole conversation, including the certificate. Dig shows the D N S answer. Together they let you check every step by hand. To recap: a request moves through D N S, T C P, T L S and H T T P, and status codes tell you where things went wrong."
+ },
+ {
+  "course": "computer-networking",
+  "lesson": "firewalls-and-debugging",
+  "title": "Video lesson: Firewalls, load balancers and debugging",
+  "url": "/videos/computer-networking/firewalls-and-debugging.mp4",
+  "subtitlesUrl": "/videos/computer-networking/firewalls-and-debugging.vtt",
+  "durationSeconds": 85.5,
+  "transcript": "When something can't connect, guessing wastes hours. In this video, you'll learn a layer by layer method, and how firewalls and load balancers fit in. One: does the name resolve? Use dig. Two: can you reach the port from where you are? Use curl dash V or netcat. Three: on the server, is anything listening? Use S S. Four: does it answer locally, and what do the logs say? If it works locally but not from outside, suspect a firewall. Connection refused means you reached the machine, but nothing is listening on that port. Connection timed out means packets were silently dropped, usually by a firewall or security group. And a five oh two or five oh four means the proxy is fine, but the app behind it is down or slow. On Ubuntu, the simple firewall allows ports by rule. Always allow S S H before enabling it on a remote server, or you'll lock yourself out. In the cloud, security groups do the same job. A load balancer spreads requests across servers. It only sends traffic to targets that pass their health checks. A common bug is an app listening only on one two seven, so the proxy cannot reach it. Listen on all interfaces and restrict access with the firewall instead. To recap: debug layer by layer, read the error type carefully, and remember that firewalls and health checks are the usual suspects."
+ },
+ {
+  "course": "git-and-github",
+  "lesson": "why-version-control",
+  "title": "Video lesson: Repositories, commits and the staging area",
+  "url": "/videos/git-and-github/why-version-control.mp4",
+  "subtitlesUrl": "/videos/git-and-github/why-version-control.vtt",
+  "durationSeconds": 83.0,
+  "transcript": "In DevOps, everything goes into Git: application code, pipelines, Dockerfiles, Terraform and documentation. In this video, you'll learn how Git records history and the everyday add and commit cycle. First, the working tree: your files as they are on disk right now. Second, the staging area: the changes you have chosen, with git add, to go into the next commit. Third, the repository: every commit you have saved, with its author, time and message. Initialise a repository, create a file, and check git status. Then stage it with git add, save it with git commit, and view history with git log. Git status is the command you'll run most. Read it every time. Keep each commit to one logical change, so it is easy to review and to undo. Write messages like add health check endpoint, not fixed stuff. And use a git ignore file so secrets, logs and generated files are never committed. Git restore throws away unstaged edits, and with dash dash staged it unstages a file. To undo something that's already pushed, use git revert, which adds a new commit that reverses the old one without rewriting shared history. To recap: changes move from the working tree, through staging, into history. Keep commits small, and use revert to undo shared work."
+ },
+ {
+  "course": "git-and-github",
+  "lesson": "branches-and-merging",
+  "title": "Video lesson: Branches, merging and conflicts",
+  "url": "/videos/git-and-github/branches-and-merging.mp4",
+  "subtitlesUrl": "/videos/git-and-github/branches-and-merging.vtt",
+  "durationSeconds": 73.9,
+  "transcript": "Branches let you work on a feature without disturbing the main code. In this video, you'll create branches, merge them, and calmly resolve a conflict. A branch is just a label pointing at a commit, so creating one is instant. Switch dash C creates a branch and moves to it. When the work is done, switch back to main, merge, and delete the branch. If main hasn't changed since you branched, Git simply moves main forward. That's a fast forward. If both branches have new commits, Git creates a merge commit with two parents. Merging small changes often keeps conflicts rare and easy. When both branches change the same line, Git stops and marks the conflict. Edit the file to the correct final content, delete the markers, then git add and git commit to finish. Conflicts are normal, not a disaster. Trunk based development uses short lived branches that merge into main within a day or two. GitHub flow is branch, pull request, review, merge and deploy. Whatever you choose, protect main: require pull requests and passing checks before merging. To recap: branch freely, merge often, and resolve conflicts by editing, staging and committing."
+ },
+ {
+  "course": "git-and-github",
+  "lesson": "remotes-and-pull-requests",
+  "title": "Video lesson: Remotes, pull requests and code review",
+  "url": "/videos/git-and-github/remotes-and-pull-requests.mp4",
+  "subtitlesUrl": "/videos/git-and-github/remotes-and-pull-requests.vtt",
+  "durationSeconds": 79.8,
+  "transcript": "GitHub is where teams share repositories, review each other's work and run automation. In this video, you'll connect to GitHub, push, and use pull requests. Add a remote called origin, then push. Dash U remembers the branch for next time. Pull downloads and merges other people's work, while fetch only downloads. If a push is rejected, pull first, resolve any conflicts, and push again. Push your branch and open a pull request into main, describing what changed and why. Continuous integration runs on the pull request and reports a pass or fail. A teammate reviews and approves, you merge, and you delete the branch. Small pull requests get real reviews. Huge ones get rubber stamped. Comment on behaviour and risk, not on style a linter could catch. Ask questions like, what happens if this list is empty? Authenticate with S S H keys or a token. GitHub does not accept account passwords for Git. If you push a secret, assume it is compromised. Revoke and rotate it immediately. Deleting it later does not remove it from history. And protect main, so only reviewed, tested changes land. To recap: share work through remotes, merge through reviewed pull requests, and treat any leaked secret as compromised."
+ },
+ {
+  "course": "git-and-github",
+  "lesson": "github-features",
+  "title": "Video lesson: Issues, README and your portfolio",
+  "url": "/videos/git-and-github/github-features.mp4",
+  "subtitlesUrl": "/videos/git-and-github/github-features.vtt",
+  "durationSeconds": 65.1,
+  "transcript": "Hiring managers often look at your GitHub before an interview. In this video, you'll learn how to use issues and how to make projects easy to understand. Track bugs and tasks as issues. Write fixes hash twelve in a pull request description, and the issue closes automatically when it merges. GitHub Projects adds a to do, in progress and done board on top. Start with what the project is, in one or two sentences. Add an architecture diagram and the tech stack. Mermaid diagrams render directly on GitHub. Then exact steps to run it, how the pipeline works, and what you learned. That last part is where you stand out. Pin your best four to six repositories. Create a profile README, a repository named exactly like your username. A few finished projects with good READMEs beat many half finished ones. To recap: track work in issues, write READMEs for busy readers, and curate your profile. In the CI CD course, you'll add GitHub Actions workflows that make these projects look truly professional."
+ },
+ {
+  "course": "python-and-bash-automation",
+  "lesson": "first-scripts",
+  "title": "Video lesson: Your first Bash scripts",
+  "url": "/videos/python-and-bash-automation/first-scripts.mp4",
+  "subtitlesUrl": "/videos/python-and-bash-automation/first-scripts.vtt",
+  "durationSeconds": 64.5,
+  "transcript": "A script is just a file of commands. In this video, you'll write your first Bash scripts and learn the habits that make them safe. The first line, the shebang, picks the interpreter. Set dash E U O pipe fail stops the script on errors, undefined variables and failed pipelines. Dollar one is the first argument, and here it defaults to staging. Always put variables in double quotes. Unquoted variables break on spaces and wildcards. And an empty, unquoted variable can turn a delete command into something dangerous. Use double square brackets for tests. Dash F checks for a file, and dash D for a directory. For loops repeat commands over a list of items. Every command returns an exit code. Zero means success. Anything else means failure. Dollar question mark shows the last one. Make your scripts exit with one on failure, so pipelines and cron can react. To recap: start safely, quote everything, and return meaningful exit codes. Next, we'll build something practical."
+ },
+ {
+  "course": "python-and-bash-automation",
+  "lesson": "practical-bash",
+  "title": "Video lesson: Practical automation with Bash",
+  "url": "/videos/python-and-bash-automation/practical-bash.mp4",
+  "subtitlesUrl": "/videos/python-and-bash-automation/practical-bash.vtt",
+  "durationSeconds": 75.1,
+  "transcript": "Let's build a real tool: a disk usage check that logs results and fails loudly, then schedule it with cron. D F prints the used percentage, tail drops the header, and T R keeps only the digits. Double parentheses compare numbers. Warnings go to standard error, and the script exits with one, so anything calling it knows something is wrong. Functions give names to reusable blocks of commands. Use the local keyword so variables stay inside the function. A function's success or failure is the exit code of its last command, so you can use it directly in an if statement. Cron runs commands on a schedule. Five stars stand for minute, hour, day, month and weekday. Star slash five means every five minutes. Always use full paths, and send errors to the same log with two greater than ampersand one. Run ShellCheck. It catches quoting bugs and much more. Make scripts safe to run twice, for example with make directory dash P. When a script grows past about a hundred lines, or needs JSON and APIs, switch to Python. To recap: small scripts with clear exit codes, scheduled by cron, are the start of real automation."
+ },
+ {
+  "course": "python-and-bash-automation",
+  "lesson": "python-basics-for-devops",
+  "title": "Video lesson: Python essentials for DevOps",
+  "url": "/videos/python-and-bash-automation/python-basics-for-devops.mp4",
+  "subtitlesUrl": "/videos/python-and-bash-automation/python-basics-for-devops.vtt",
+  "durationSeconds": 68.1,
+  "transcript": "Bash is great for gluing commands together. Python is better when you need data structures, JSON, APIs, proper error handling or tests. Let's cover the essentials. Create a virtual environment for each project, so its packages stay separate. Activate it, install packages, and save them to requirements dot T X T. Add the dot venv folder to git ignore. Lists hold ordered items, and dictionaries hold key value pairs, the same shape as JSON and YAML. F strings make it easy to build messages from variables. Python reads JSON and YAML in one line each. Always use safe load for YAML, never plain load, because untrusted files could run code. To run commands, use subprocess run with a list of arguments. Never build a shell string from user input. That is a command injection bug. Check equals true raises an error if the command fails, so problems are not silently ignored. To recap: isolate dependencies, use lists and dictionaries, load data safely, and run commands without a shell."
+ },
+ {
+  "course": "python-and-bash-automation",
+  "lesson": "apis-and-tools",
+  "title": "Video lesson: Calling APIs and building small tools",
+  "url": "/videos/python-and-bash-automation/apis-and-tools.mp4",
+  "subtitlesUrl": "/videos/python-and-bash-automation/apis-and-tools.vtt",
+  "durationSeconds": 70.8,
+  "transcript": "In this video, you'll build a small, professional command line tool in Python that checks URLs, uses secrets safely, and returns proper exit codes. The check function requests a URL with a timeout, returns true only for status two hundred, and prints errors to standard error. Always set a timeout. Without one, a hung server hangs your script forever. Use arg parse for arguments. It generates help text automatically. Print results to standard output and errors to standard error. Return exit code one if any check failed, so cron or CI can react. Read tokens from environment variables, never from the source code. In CI, they come from encrypted secrets. Locally, use an environment variable or a dot E N V file that is in git ignore. Add a few tests with pytest and run them in CI. Document how to use it. And package it in a container if it needs to run in a pipeline or on Kubernetes. To recap: timeouts, a proper command line interface, clear exit codes, and secrets from the environment turn a script into a tool your team can trust."
+ },
+ {
+  "course": "docker-and-containerization",
+  "lesson": "why-containers",
+  "title": "Video lesson: Containers, images and Docker architecture",
+  "url": "/videos/docker-and-containerization/why-containers.mp4",
+  "subtitlesUrl": "/videos/docker-and-containerization/why-containers.vtt",
+  "durationSeconds": 82.0,
+  "transcript": "Apps need a specific runtime, libraries and settings, and machines differ. Containers package all of that, so an app runs the same everywhere. Let's see how. A virtual machine includes a whole guest operating system. It is measured in gigabytes and boots in minutes. A container shares the host Linux kernel and isolates just the process. It starts in about a second. Linux namespaces provide the isolation, and control groups limit CPU and memory. An image is a read only template, built in layers. A container is a running instance of an image. One image can run as many containers. A registry, like Docker Hub or GitHub Container Registry, stores and shares images. Docker run dash D starts nginx in the background. Dash P eight zero eight zero colon eighty maps a port on your machine to the container. Then list it, test it with curl, read its logs, stop it and remove it. Port mapping is host first, then container. Forgetting it is the classic, the container is running but I cannot reach it. And avoid the latest tag in production. Pin a version, so deployments are repeatable. To recap: containers are light and consistent, images are templates, and docker run with a name and a port is your daily starting point."
+ },
+ {
+  "course": "docker-and-containerization",
+  "lesson": "docker-commands",
+  "title": "Video lesson: Working with containers day to day",
+  "url": "/videos/docker-and-containerization/docker-commands.mp4",
+  "subtitlesUrl": "/videos/docker-and-containerization/docker-commands.vtt",
+  "durationSeconds": 58.6,
+  "transcript": "Once containers are running, you need to configure, inspect and debug them. This video covers the commands you'll use every day. Dash E sets environment variables, dash V mounts a folder, restart unless stopped brings it back after crashes and reboots, and dash dash memory caps its RAM. Follow logs with dash F, open a shell inside a running container with exec dash I T, inspect its full configuration, and watch resource use with stats. A container stops as soon as its main process ends. Docker P S dash A shows stopped containers too. And docker logs usually tells you why it stopped. Docker can quietly fill a disk. Prune removes stopped containers and unused images, and system D F shows what's using space. Cleaning up is routine maintenance on servers and CI runners. To recap: configure with flags, debug with logs and exec, and prune regularly."
+ },
+ {
+  "course": "docker-and-containerization",
+  "lesson": "dockerfiles",
+  "title": "Video lesson: Writing good Dockerfiles",
+  "url": "/videos/docker-and-containerization/dockerfiles.mp4",
+  "subtitlesUrl": "/videos/docker-and-containerization/dockerfiles.vtt",
+  "durationSeconds": 72.2,
+  "transcript": "A Dockerfile is the recipe for an image. In this video, you'll write one the way experienced teams do: fast to rebuild, small, and secure. Start from a small official base, set the working directory, install dependencies, copy the code, switch to a non root user, and set the start command. Run happens at build time, and C M D happens when the container starts. Every instruction creates a layer, and unchanged layers are reused. Copy the requirements file and install before copying the rest of the code. Then editing your code does not reinstall every package. Compile or bundle the app in a build stage, with all the tools it needs. Copy only the finished output into a slim runtime stage. The result is smaller, faster to pull, and has far fewer vulnerabilities. Run as a non root user. Never copy a dot E N V file or keys into an image. Anyone who pulls it can read them. Use a docker ignore file, and scan images for known vulnerabilities in CI. To recap: order your Dockerfile for caching, use multi stage builds, and keep images small, non root and secret free."
+ },
+ {
+  "course": "docker-and-containerization",
+  "lesson": "volumes-networks-compose",
+  "title": "Video lesson: Volumes, networks and Docker Compose",
+  "url": "/videos/docker-and-containerization/volumes-networks-compose.mp4",
+  "subtitlesUrl": "/videos/docker-and-containerization/volumes-networks-compose.vtt",
+  "durationSeconds": 72.6,
+  "transcript": "Real apps have more than one container and data that must survive restarts. In this video, you'll use volumes, networks and Docker Compose. Anything written inside a container disappears when the container is removed. Use named volumes for databases and app data. Use bind mounts to share a folder from your machine while developing. On a user defined network, containers reach each other by name, through Docker\u2019s built in D N S. So the app simply connects to D B colon five four three two. Publish only the app's port. The database stays private. Compose describes the whole app in one YAML file: a web service built from your Dockerfile, and a database with a named volume. Compose also creates the network, so web reaches D B by name. Up dash D dash dash build starts everything, P S lists it, and logs follows a service. Down stops it but keeps your data, while down dash V also deletes volumes, so be careful. To recap: keep data in volumes, connect services by name, and describe the whole app with Compose. At larger scale, Kubernetes takes over."
+ },
+ {
+  "course": "ci-cd",
+  "lesson": "what-is-ci-cd",
+  "title": "Video lesson: Continuous integration and delivery",
+  "url": "/videos/ci-cd/what-is-ci-cd.mp4",
+  "subtitlesUrl": "/videos/ci-cd/what-is-ci-cd.vtt",
+  "durationSeconds": 79.0,
+  "transcript": "Without automation, teams combine weeks of work at once and spend days fixing what broke. Continuous integration and delivery solve that. Here's how. Every push starts with cheap, fast checks: linting and unit tests. Next, build a container image and scan it for known vulnerabilities. On main, deploy to staging, run smoke tests, then promote to production with an approval. Fail fast: put quick checks first, so broken changes are rejected within minutes. Build once, deploy many: the image tested in staging is the exact one released. And no special manual deployments. Everything goes through the same pipeline. Rolling updates replace instances a few at a time. Blue green runs the new version beside the old one, then switches traffic. Rolling back means switching back. Canary releases send a small share of traffic to the new version first. Feature flags ship code switched off, and turn it on later. It runs in ten to fifteen minutes. A broken main branch is the team\u2019s top priority. And secrets come from the CI platform\u2019s secret store, never from the repository. To recap: automate the path from commit to production, fail fast, build once, and choose a deployment strategy that fits your risk."
+ },
+ {
+  "course": "ci-cd",
+  "lesson": "workflows-jobs-steps",
+  "title": "Video lesson: Workflows, jobs and steps",
+  "url": "/videos/ci-cd/workflows-jobs-steps.mp4",
+  "subtitlesUrl": "/videos/ci-cd/workflows-jobs-steps.vtt",
+  "durationSeconds": 71.5,
+  "transcript": "GitHub Actions runs automation straight from your repository. In this video, you'll read and write a real workflow. Workflows live in dot github slash workflows. On says when it runs: pushes to main, and pull requests. Permissions keeps the automatic token minimal. Each job runs on a fresh runner, and steps either use a reusable action or run shell commands. Jobs run in parallel unless you say otherwise. Needs makes one job wait for another, so build only runs if test passes. A matrix runs the same job across several versions or operating systems. YAML uses spaces only, and indentation must be consistent. Quote values like three point ten, or YAML turns them into the number three point one. When a workflow is invalid, GitHub tells you the line. Start there. The Actions tab shows every run, job and step, with full logs. Failed steps are expanded automatically. And required status checks stop broken code from being merged. To recap: events trigger workflows, jobs run on runners, steps run in order, and required checks keep main healthy."
+ },
+ {
+  "course": "ci-cd",
+  "lesson": "secrets-and-delivery",
+  "title": "Video lesson: Secrets, artifacts and delivering images",
+  "url": "/videos/ci-cd/secrets-and-delivery.mp4",
+  "subtitlesUrl": "/videos/ci-cd/secrets-and-delivery.vtt",
+  "durationSeconds": 69.1,
+  "transcript": "Testing is only half the story. In this video, you'll publish versioned images from CI, handle secrets safely, and gate production behind an approval. Grant packages write, log in to GitHub Container Registry with the built in token, then build and push. Tagging with the commit S H A means every image traces back to the exact code that built it. Store secrets in repository or environment settings, and read them through the secrets context. Never print them. Pull requests from forks never receive them, which protects you from malicious contributions. For cloud deployments, prefer O I D C: the workflow gets short lived credentials, so there is no long lived key to leak. Point a deploy job at an environment called production. Configure required reviewers, and the job waits until someone approves. That's continuous delivery: always ready, released on approval. To recap: publish traceable images, keep secrets out of code and logs, and gate production with environments. The same ideas apply to GitLab CI and Jenkins."
+ },
+ {
+  "course": "cloud-and-aws",
+  "lesson": "what-is-cloud",
+  "title": "Video lesson: What cloud computing is",
+  "url": "/videos/cloud-and-aws/what-is-cloud.mp4",
+  "subtitlesUrl": "/videos/cloud-and-aws/what-is-cloud.vtt",
+  "durationSeconds": 87.2,
+  "transcript": "Cloud computing means renting servers, storage and networks on demand, paying for what you use, and creating them in minutes with an API call. Let's cover the fundamentals. Infrastructure as a service, like E C 2 virtual machines: you manage the operating system and everything above it. Platform as a service: you bring the app, and the provider runs everything below it. Software as a service is a finished product, like GitHub. Serverless lets you run just functions. A region is a geographic area with its own data centres. Each region has several availability zones, isolated sites with separate power and networking. Production systems run in at least two zones, so one site failing does not take them down. The provider secures the cloud itself: buildings, hardware and the virtualisation layer. You secure what you put in it: who can log in, which ports are open, and whether data is encrypted. Most cloud breaches are customer mistakes: public storage buckets, leaked keys and open databases. Before creating anything, set a budget alert. Use the free tier and the smallest sizes for practice. Tag everything, and delete resources when a lab is done. Some, like NAT gateways, cost money even when idle. To recap: understand the service models, spread across zones, own your side of security, and watch your costs from day one."
+ },
+ {
+  "course": "cloud-and-aws",
+  "lesson": "core-aws-services",
+  "title": "Video lesson: Core AWS services: IAM, EC2, S3 and VPC",
+  "url": "/videos/cloud-and-aws/core-aws-services.mp4",
+  "subtitlesUrl": "/videos/cloud-and-aws/core-aws-services.vtt",
+  "durationSeconds": 98.4,
+  "transcript": "Almost every AWS architecture uses four services: I A M, E C 2, S 3 and V P C. In this video, you'll learn what each one does and how to use it safely. The root user owns the account. Turn on multi factor authentication, then stop using it. Services use roles to get temporary credentials, and policies grant specific actions on specific resources. Follow least privilege, and prefer roles over long lived access keys. E C 2 gives you virtual machines: pick an image, a size, a subnet, a security group and a key pair. User data runs a script at first boot, for example to install a web server. S 3 stores files in buckets, for backups, websites, logs and Terraform state. Keep public access blocked unless you really mean it. A V P C is your private network. Public subnets have a route to an internet gateway. Private subnets reach out through a NAT gateway, but cannot be reached from the internet. Security groups are firewalls on instances. Open four four three to the world, and S S H only to your own address. When you see access denied, the first command to run is A W S S T S get caller identity. It shows exactly which identity the command line is using. Then S 3 copy works like copy, and describe instances lists your machines. To recap: control access with I A M, compute with E C 2, store with S 3, and isolate with a V P C. Always clean up after practising."
+ },
+ {
+  "course": "terraform",
+  "lesson": "why-iac",
+  "title": "Video lesson: Why Infrastructure as Code",
+  "url": "/videos/terraform/why-iac.mp4",
+  "subtitlesUrl": "/videos/terraform/why-iac.vtt",
+  "durationSeconds": 73.0,
+  "transcript": "Clicking around a cloud console is slow, error prone and impossible to review. Infrastructure as code fixes that. In this video, you'll meet Terraform and its core workflow. Infrastructure lives in text files, versioned in Git. Changes are reviewed in pull requests, like any other code. And the same code builds identical development, staging and production environments. This example uses the local provider, so it creates a file on your machine. No cloud account and no cost. A resource block has a type, a name, and arguments. Init downloads providers. Plan previews exactly what will change, and apply makes it happen. Destroy removes everything the configuration manages. The plan is the superpower: you see the impact before anything changes. You describe the end state, not the steps. Run apply twice, and the second run reports no changes. In a plan, a minus slash plus means destroy and recreate. On a database, that is a red flag. To recap: infrastructure as code makes infrastructure reviewable and repeatable, and Terraform's plan shows you every change before it happens."
+ },
+ {
+  "course": "terraform",
+  "lesson": "resources-variables-outputs",
+  "title": "Video lesson: Resources, variables and outputs",
+  "url": "/videos/terraform/resources-variables-outputs.mp4",
+  "subtitlesUrl": "/videos/terraform/resources-variables-outputs.vtt",
+  "durationSeconds": 61.6,
+  "transcript": "Real configurations need inputs and outputs. In this video, you'll build a small web server on AWS with variables, outputs, data sources and references. Variables are inputs with types and defaults. You can set them in a T F vars file, with dash var, or through environment variables. Never commit secrets in vars files. A data source looks up the latest Ubuntu image. The instance refers to the security group's I D, and that reference tells Terraform to create the security group first. You never order resources by hand. Outputs print useful values after apply, like the server's public address, and expose them to other configurations. This example creates real cloud resources. Use the free tier sizes. And run terraform destroy as soon as you are done. To recap: parameterise with variables, connect resources with references, expose results with outputs, and always clean up."
+ },
+ {
+  "course": "terraform",
+  "lesson": "state-and-modules",
+  "title": "Video lesson: State, remote backends and modules",
+  "url": "/videos/terraform/state-and-modules.mp4",
+  "subtitlesUrl": "/videos/terraform/state-and-modules.vtt",
+  "durationSeconds": 69.2,
+  "transcript": "Terraform remembers what it manages in a state file. In this video, you'll learn why state matters, how teams share it safely, and how modules keep code reusable. State maps each resource in your code to a real resource I D in the cloud. Every plan compares your code, the state, and reality. State can contain secrets in plain text, so never commit it to Git. Teams store state remotely, here in an S 3 bucket with encryption. Locking stops two people, or two pipelines, from applying at the same time and corrupting it. A module is a folder of Terraform code with its own variables and outputs. Staging and production call the same module with different inputs. The Terraform Registry also has community modules, like a complete V P C. On every pull request, format check, validate and plan. A reviewer reads the plan. On merge, the pipeline applies it. Nobody applies to production from a laptop. To recap: protect state, share it with a locked remote backend, reuse code with modules, and let CI apply reviewed plans."
+ },
+ {
+  "course": "ansible",
+  "lesson": "inventory-and-adhoc",
+  "title": "Video lesson: Configuration management and inventories",
+  "url": "/videos/ansible/inventory-and-adhoc.mp4",
+  "subtitlesUrl": "/videos/ansible/inventory-and-adhoc.vtt",
+  "durationSeconds": 60.0,
+  "transcript": "Terraform creates servers. Ansible configures what runs on them: packages, files, users and services. In this video, you'll describe your servers and run your first commands. Ansible is agentless. It connects over S S H and needs nothing installed on the servers except Python. Modules describe the state you want, like nginx is installed. So running the same thing twice changes something the first time, and nothing the second time. An inventory lists your hosts in groups. Here, a web group with two servers, and a variable that applies to every host. Dash M picks a module and dash A passes arguments. The ping module checks that Ansible can log in. Dash dash become uses sudo, for tasks like installing packages. To recap: Ansible configures servers over S S H, inventories organise them, and modules make repeated runs safe. Next, we'll write playbooks."
+ },
+ {
+  "course": "ansible",
+  "lesson": "playbooks",
+  "title": "Video lesson: Playbooks, handlers, variables and roles",
+  "url": "/videos/ansible/playbooks.mp4",
+  "subtitlesUrl": "/videos/ansible/playbooks.vtt",
+  "durationSeconds": 62.4,
+  "transcript": "Ad-hoc commands are fine for quick checks. For real work, you write playbooks. In this video, you'll write one, add a handler, and organise it into a role. A play targets a group of hosts and lists tasks. This one installs nginx and deploys a templated home page. The template task notifies a handler, which reloads nginx only if the page actually changed. Run with dash dash check and dash dash diff first, to preview changes. Read the play recap. Unreachable means S S H failed, and failed means a task errored. A second run should show changed equals zero. Put variables in group vars and host vars folders. Roles bundle tasks, handlers, templates and defaults, so you can reuse them across projects. And Ansible Vault encrypts files with passwords, so they can live safely in Git. To recap: playbooks make configuration repeatable, handlers avoid needless restarts, and roles and Vault keep things organised and safe."
+ },
+ {
+  "course": "kubernetes",
+  "lesson": "why-kubernetes",
+  "title": "Video lesson: Why Kubernetes, and how a cluster works",
+  "url": "/videos/kubernetes/why-kubernetes.mp4",
+  "subtitlesUrl": "/videos/kubernetes/why-kubernetes.vtt",
+  "durationSeconds": 76.9,
+  "transcript": "Docker runs containers on one machine. Real services need many copies across many machines, automatic restarts and zero downtime updates. That's what Kubernetes does. You declare what you want: for example, three copies of this image, reachable on port eighty. Controllers constantly compare what you asked for with what is actually running. If a node dies, its Pods are recreated somewhere else, automatically. The A P I server is the front door. Every command goes through it. etcd is the database that stores the cluster state. The scheduler picks a node for each Pod, and the controller manager runs the control loops. On every node, the kubelet starts and watches containers. Kube proxy handles Service networking. For learning, use minikube or kind. In production, managed services like E K S run the control plane for you. Start a local cluster with minikube. kubectl get nodes and get pods show what's running. kubectl explain documents every field of every resource, so use it whenever you forget the YAML structure. To recap: Kubernetes keeps reality matching your declared state, using a control plane and worker nodes, and you talk to it with kubectl."
+ },
+ {
+  "course": "kubernetes",
+  "lesson": "pods-deployments",
+  "title": "Video lesson: Pods, ReplicaSets and Deployments",
+  "url": "/videos/kubernetes/pods-deployments.mp4",
+  "subtitlesUrl": "/videos/kubernetes/pods-deployments.vtt",
+  "durationSeconds": 54.9,
+  "transcript": "In this video, you'll deploy an application with a Deployment, scale it, update it with zero downtime, and roll it back. A Deployment asks for three replicas of a Pod template. The selector must match the template's labels. That mismatch is one of the most common Kubernetes errors. Apply creates or updates it. Scale changes the replica count. Set image starts a rolling update, which replaces Pods gradually, and rollout undo takes you back in one command. Pending means no node has room for it. Image pull back off means a wrong image name, or missing registry credentials. Crash loop back off means it keeps exiting. Read the logs with dash dash previous. To recap: Deployments keep the right number of Pods running, update them gradually, and roll back in one command. Describe and logs explain almost every failure."
+ },
+ {
+  "course": "kubernetes",
+  "lesson": "services-namespaces",
+  "title": "Video lesson: Services, Ingress and namespaces",
+  "url": "/videos/kubernetes/services-namespaces.mp4",
+  "subtitlesUrl": "/videos/kubernetes/services-namespaces.vtt",
+  "durationSeconds": 68.0,
+  "transcript": "Pods come and go, and their addresses change every time. In this video, you'll give them stable names with Services, route web traffic with Ingress, and organise them with namespaces. A Service selects Pods by label and gives them one stable name and address. Other Pods simply call http colon slash slash web. Cluster I P, the default, is reachable only inside the cluster. Node port exposes it on every node, which is handy with minikube. Load balancer asks the cloud for a real load balancer. Ingress routes web traffic by host name and path, through an ingress controller. If kubectl get endpoints is empty, the selector matches no ready Pods. Port forward lets you reach a Service from your own machine for quick tests. Namespaces separate teams and environments inside one cluster. Add dash N to target a namespace. They also scope quotas and access control. To recap: Services and Ingress make Pods reachable, namespaces keep things organised, and empty endpoints are the first thing to check."
+ },
+ {
+  "course": "kubernetes",
+  "lesson": "configmaps-secrets",
+  "title": "Video lesson: ConfigMaps, Secrets and storage",
+  "url": "/videos/kubernetes/configmaps-secrets.mp4",
+  "subtitlesUrl": "/videos/kubernetes/configmaps-secrets.vtt",
+  "durationSeconds": 72.9,
+  "transcript": "The same image should run in staging and production, with only configuration changing. In this video, you'll inject configuration and secrets, and give Pods storage that survives restarts. ConfigMaps hold normal settings, like log level. Secrets hold sensitive values. Env from loads them all into the container as environment variables. By default, Secrets are only base sixty four encoded, which anyone can decode. Restrict who can read them with role based access control, and enable encryption at rest. Never commit real values. Use tools like External Secrets or Sealed Secrets. A persistent volume claim gives a Pod storage that outlives it. StatefulSets give each replica a stable name and its own volume. In practice, a managed database service is often the better choice. A readiness probe decides whether a Pod receives traffic. A liveness probe restarts a stuck container. Start with readiness. Aggressive liveness probes cause restart loops. To recap: keep configuration outside the image, protect Secrets properly, persist data with volumes, and use probes carefully."
+ },
+ {
+  "course": "monitoring-and-observability",
+  "lesson": "metrics-logs-traces",
+  "title": "Video lesson: Metrics, logs and traces",
+  "url": "/videos/monitoring-and-observability/metrics-logs-traces.mp4",
+  "subtitlesUrl": "/videos/monitoring-and-observability/metrics-logs-traces.vtt",
+  "durationSeconds": 83.0,
+  "transcript": "Monitoring answers known questions, like is the CPU high. Observability lets you answer questions you didn't know you'd need to ask. Let's look at the signals behind both. Metrics are numbers over time. They tell you if something is wrong, and how much. Logs are timestamped events. They tell you what exactly happened. Traces follow one request through many services. They show where it was slow or failed. Latency, how long requests take. Watch percentiles like p ninety five, not just the average. Traffic, requests per second. Errors, the rate of failed requests. And saturation, how full the system is: CPU, memory, disk and queues. A bad alert is CPU above eighty percent. CPU can be high while users are perfectly happy. A good alert is: two percent of requests failing for five minutes. Users are affected. Every alert should be actionable and link to a runbook, or people learn to ignore it. An S L I is the measurement, like the percentage of successful requests. An S L O is the target, like ninety nine point nine percent over thirty days. The error budget is the failure you can afford. About forty three minutes a month at ninety nine point nine. To recap: collect all three signals, watch the golden four, and alert only on what users feel."
+ },
+ {
+  "course": "monitoring-and-observability",
+  "lesson": "prometheus",
+  "title": "Video lesson: Prometheus and PromQL",
+  "url": "/videos/monitoring-and-observability/prometheus.mp4",
+  "subtitlesUrl": "/videos/monitoring-and-observability/prometheus.vtt",
+  "durationSeconds": 58.7,
+  "transcript": "Prometheus is the most widely used open source metrics system. In this video, you'll see how it collects metrics, how to query them, and how to write an alert. Prometheus pulls metrics by scraping a slash metrics endpoint on each target, every fifteen seconds. Exporters, like node exporter, expose metrics for systems that do not have their own. Alerts go to Alertmanager, which groups them and sends notifications. Up is one for each reachable target. Counters only ever grow, so wrap them in rate to get per second values. Dividing five hundreds by all requests gives your error ratio. An alert rule has an expression, a for duration, labels and a summary. For five minutes means a brief spike won't wake anyone up. To recap: Prometheus scrapes targets, PromQL turns raw counters into rates and ratios, and alert rules with a for duration catch real problems."
+ },
+ {
+  "course": "monitoring-and-observability",
+  "lesson": "grafana",
+  "title": "Video lesson: Grafana dashboards and alerts",
+  "url": "/videos/monitoring-and-observability/grafana.mp4",
+  "subtitlesUrl": "/videos/monitoring-and-observability/grafana.vtt",
+  "durationSeconds": 58.4,
+  "transcript": "Grafana turns metrics into dashboards. In this video, you'll connect it to Prometheus and design a dashboard that answers, is everything OK, in five seconds. Add Prometheus as a data source. Inside Docker, use the service name, prometheus port nine oh nine oh, not localhost. And change the default admin password on first login. Put the golden signals at the top, with green, amber and red thresholds. Show units on every panel: seconds, percent, requests per second. Use variables, like instance or namespace, instead of copying dashboards. Export dashboards as JSON and keep them in Git. Use either Grafana alerting or Alertmanager as your main path, so you never get paged twice. Add Loki for logs, so you can jump from a spike straight to the logs from that minute. To recap: connect Grafana, lead with the golden signals, and keep dashboards and alerts as code."
+ },
+ {
+  "course": "devsecops",
+  "lesson": "shift-left-security",
+  "title": "Video lesson: Shifting security left",
+  "url": "/videos/devsecops/shift-left-security.mp4",
+  "subtitlesUrl": "/videos/devsecops/shift-left-security.vtt",
+  "durationSeconds": 65.9,
+  "transcript": "If security is a review at the end, it either blocks releases or gets skipped. DevSecOps builds security checks into everyday work. Let's see how. Secrets get committed, and dependencies carry known vulnerabilities. Code has injection bugs, and base images contain outdated libraries. Infrastructure gets misconfigured, and third party packages or actions can be compromised. Secret scanning catches keys before they leak. Static analysis finds insecure code, and dependency scanning finds known vulnerabilities. Image and infrastructure scanning catch vulnerable packages and risky settings like open databases. Trivy scans the image and fails the build on critical or high vulnerabilities that have a fix available. Don't fail builds on every low severity finding, or people will bypass the tool. Start with critical and high issues that can be fixed. Track the rest, and tighten over time. To recap: automate security checks in the pipeline, and roll them out in a way developers will keep using."
+ },
+ {
+  "course": "devsecops",
+  "lesson": "secrets-and-hardening",
+  "title": "Video lesson: Secrets management and hardening",
+  "url": "/videos/devsecops/secrets-and-hardening.mp4",
+  "subtitlesUrl": "/videos/devsecops/secrets-and-hardening.vtt",
+  "durationSeconds": 66.5,
+  "transcript": "Most incidents start with a leaked credential or too much permission. In this video, you'll learn where secrets belong and how to harden containers and servers. Never put secrets in source code, Docker images, or Git. Inject them at runtime, from environment variables or a secrets manager. And in CI, prefer short lived credentials through O I D C. Revoke and rotate it immediately. Assume it has already been used. Check the logs for unauthorised use. Then add a guard, like push protection, so it cannot happen again. In Kubernetes, this security context runs the container as non root, blocks privilege escalation, makes the filesystem read only, and drops every extra Linux capability. Keep I A M policies and CI tokens narrow. Use role based access control in Kubernetes. On servers: S S H keys only, no root login, and only the ports you need. To recap: keep secrets out of artifacts, rotate fast when they leak, and give every person and service only the access it needs."
+ },
+ {
+  "course": "advanced-devops",
+  "lesson": "gitops",
+  "title": "Video lesson: GitOps with Argo CD",
+  "url": "/videos/advanced-devops/gitops.mp4",
+  "subtitlesUrl": "/videos/advanced-devops/gitops.vtt",
+  "durationSeconds": 57.6,
+  "transcript": "With GitOps, a Git repository describes everything that should run, and an agent in the cluster keeps reality in sync. Let's see why teams love it. A configuration repository holds the Kubernetes manifests for each environment. When CI builds a new image, it opens a pull request that bumps the tag. Argo CD, running inside the cluster, notices the change and applies it. Every change is a commit, with an author and a review. Rolling back is just a git revert. CI never needs cluster credentials, and manual changes in the cluster are detected and reverted. An Application points Argo CD at a repository path and a destination namespace. Automated sync with self heal keeps the cluster exactly matching Git. To recap: GitOps makes deployments auditable, reversible and safer, with Argo CD keeping clusters in sync with Git."
+ },
+ {
+  "course": "advanced-devops",
+  "lesson": "packaging-and-scaling",
+  "title": "Video lesson: Helm, autoscaling and service meshes",
+  "url": "/videos/advanced-devops/packaging-and-scaling.mp4",
+  "subtitlesUrl": "/videos/advanced-devops/packaging-and-scaling.vtt",
+  "durationSeconds": 60.6,
+  "transcript": "As you run more services, copy pasting YAML stops scaling. In this video, you'll package apps with Helm, scale them automatically, and see when a service mesh helps. Helm charts are templated manifests with configurable values. Install, upgrade with a values file per environment, and roll back to any previous revision. A horizontal Pod autoscaler adds or removes replicas based on metrics like CPU. It needs resource requests on your containers and the metrics server add on. Cluster autoscalers then add nodes when Pods have nowhere to run. A service mesh adds encrypted service to service traffic, retries, timeouts and traffic splitting. It works through proxies, without changing your code. But it adds real complexity. Many teams don't need one until they run dozens of services. To recap: package with Helm, scale with autoscalers, and adopt a service mesh only when the benefits outweigh the complexity."
+ },
+ {
+  "course": "advanced-devops",
+  "lesson": "sre-practices",
+  "title": "Video lesson: SRE practices, incidents and postmortems",
+  "url": "/videos/advanced-devops/sre-practices.mp4",
+  "subtitlesUrl": "/videos/advanced-devops/sre-practices.vtt",
+  "durationSeconds": 61.4,
+  "transcript": "Site reliability engineering applies software engineering to operations. In this video, you'll learn how good teams respond to incidents and learn from them. When an alert fires, acknowledge it and assess the impact: who is affected, and how badly. Mitigate first. Roll back, scale up or fail over to restore service, before hunting for the root cause. Keep stakeholders updated, then fix properly and write a postmortem. Write a timeline and describe the impact. Look for systemic causes. People make mistakes; systems should make mistakes hard and recovery easy. Finish with action items, each with an owner and a date. Reduce toil, the manual, repetitive work, by automating it. Chaos engineering deliberately injects failures, to prove systems degrade gracefully. And watch costs: right size, autoscale, and tag everything. To recap: restore service first, learn without blame, and keep automating the boring work away."
+ },
+ {
+  "course": "career-and-interview-preparation",
+  "lesson": "portfolio",
+  "title": "Video lesson: Building a portfolio that gets interviews",
+  "url": "/videos/career-and-interview-preparation/portfolio.mp4",
+  "subtitlesUrl": "/videos/career-and-interview-preparation/portfolio.vtt",
+  "durationSeconds": 66.0,
+  "transcript": "A resume line listing Docker, Kubernetes and Terraform is weak. A GitHub project where those tools build, test and deploy a real app is strong. Let's build that portfolio. First, a containerised app with a pipeline that tests, builds and publishes images. Second, Terraform that creates cloud infrastructure, with remote state and plans on pull requests. Third, the app on Kubernetes with Prometheus and Grafana, ideally deployed with GitOps. A one sentence summary, an architecture diagram, and the tech stack. Run instructions that work on a fresh machine. And the challenges you hit and how you solved them. That is what interviewers ask about. Lead with impact: built a pipeline that cut deploy time from thirty minutes to six. Put your GitHub link at the top. Certifications help pass filters, but projects prove you can do the work. To recap: build a few complete projects, document them well, and describe your work by its impact. The Projects section of this academy is designed for exactly this."
+ },
+ {
+  "course": "career-and-interview-preparation",
+  "lesson": "interviews",
+  "title": "Video lesson: Acing DevOps interviews",
+  "url": "/videos/career-and-interview-preparation/interviews.mp4",
+  "subtitlesUrl": "/videos/career-and-interview-preparation/interviews.vtt",
+  "durationSeconds": 69.7,
+  "transcript": "DevOps interviews test fundamentals, hands-on skills and how you think under pressure. In this video, you'll learn what to expect and how to answer well. A recruiter screen, then a technical screen on Linux, networking, Git, Docker and CI CD. A hands on task, like fixing a Dockerfile or writing a pipeline. Then system design, troubleshooting scenarios, and behavioural questions. For the website is down, first check the scope: everyone, or some users? Then work through the layers: D N S, load balancer, service status, logs, and recent changes. Mitigate first, for example by rolling back, then find the root cause. Think out loud. Describe the situation and your task. Explain the action you took. And the result, ideally with a number. Your academy projects make great stories. Say you haven't used it. Then reason from similar tools you do know. Honesty plus reasoning is a good answer. Bluffing is not. To recap: prepare fundamentals, show a clear method, tell structured stories, and be honest. Practise in Interview Prep and with the AI mentor."
+ },
+ {
+  "course": "career-and-interview-preparation",
+  "lesson": "career-paths",
+  "title": "Video lesson: Career paths and your first 90 days",
+  "url": "/videos/career-and-interview-preparation/career-paths.mp4",
+  "subtitlesUrl": "/videos/career-and-interview-preparation/career-paths.vtt",
+  "durationSeconds": 79.8,
+  "transcript": "DevOps skills open several related roles. In this final video, we'll look at those paths and how to make a strong start in a new job. DevOps engineers focus on pipelines, automation and infrastructure. Site reliability engineers focus on reliability and incidents, and platform engineers build internal tools that help developers ship safely. Cloud engineers specialise in a provider, and DevSecOps engineers bring security into delivery. Read the responsibilities, not just the title. In the first month, learn the architecture, read runbooks and postmortems, and ship something small. In the second month, automate a piece of toil and improve documentation you struggled with. In the third month, own a small project end to end, and shadow the on call rotation. Read other companies\u2019 postmortems, and contribute to open source. Documentation fixes count. Teach what you learn, for example in blog posts about your projects. And keep revisiting fundamentals. Senior engineers are often just very good at Linux and networking. To recap: DevOps skills lead to several great careers. Start a new job by learning, then automating, then owning. Congratulations on finishing the course videos, and good luck."
+ }
+]

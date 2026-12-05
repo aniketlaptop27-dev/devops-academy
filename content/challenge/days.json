@@ -1,0 +1,424 @@
+[
+  {
+    "dayNumber": 1,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Welcome to DevOps",
+    "summary": "Day 1 covers Introduction to DevOps, DevOps lifecycle, SDLC and CI/CD fundamentals.",
+    "topics": [
+      "Introduction to DevOps",
+      "DevOps lifecycle",
+      "SDLC",
+      "CI/CD fundamentals"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 2,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Your first Linux terminal",
+    "summary": "Day 2 covers Linux introduction, Ubuntu, Terminal and Basic commands.",
+    "topics": [
+      "Linux introduction",
+      "Ubuntu",
+      "Terminal",
+      "Basic commands"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 3,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Files, permissions and users",
+    "summary": "Day 3 covers Linux filesystem, File management, Permissions and Users.",
+    "topics": [
+      "Linux filesystem",
+      "File management",
+      "Permissions",
+      "Users"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 4,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Processes, services and SSH",
+    "summary": "Day 4 covers Linux processes, Services, Package management and SSH.",
+    "topics": [
+      "Linux processes",
+      "Services",
+      "Package management",
+      "SSH"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 5,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Networking essentials",
+    "summary": "Day 5 covers Networking fundamentals, IP addresses, DNS, HTTP and HTTPS and Ports.",
+    "topics": [
+      "Networking fundamentals",
+      "IP addresses",
+      "DNS",
+      "HTTP and HTTPS",
+      "Ports"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 6,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Git and GitHub basics",
+    "summary": "Day 6 covers Git fundamentals, Repository creation, Commits, Branches and GitHub.",
+    "topics": [
+      "Git fundamentals",
+      "Repository creation",
+      "Commits",
+      "Branches",
+      "GitHub"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 7,
+    "week": 1,
+    "weekTitle": "Foundations",
+    "title": "Bash automation and Week 1 review",
+    "summary": "Day 7 covers Bash scripting, Linux automation and Weekly assessment.",
+    "topics": [
+      "Bash scripting",
+      "Linux automation",
+      "Weekly assessment"
+    ],
+    "isAssessment": true,
+    "projectMilestone": "Mini-project: Linux System Monitoring Script"
+  },
+  {
+    "dayNumber": 8,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "Meet Docker",
+    "summary": "Day 8 covers Docker introduction, Container architecture and Images and containers.",
+    "topics": [
+      "Docker introduction",
+      "Container architecture",
+      "Images and containers"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 9,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "Dockerfiles and building images",
+    "summary": "Day 9 covers Docker commands, Dockerfiles and Build images.",
+    "topics": [
+      "Docker commands",
+      "Dockerfiles",
+      "Build images"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 10,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "Volumes, networks and Compose",
+    "summary": "Day 10 covers Docker volumes, Networking and Docker Compose.",
+    "topics": [
+      "Docker volumes",
+      "Networking",
+      "Docker Compose"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 11,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "GitHub Actions and YAML",
+    "summary": "Day 11 covers GitHub Actions introduction, YAML and Workflows.",
+    "topics": [
+      "GitHub Actions introduction",
+      "YAML",
+      "Workflows"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 12,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "Continuous Integration",
+    "summary": "Day 12 covers Automated testing and CI pipeline.",
+    "topics": [
+      "Automated testing",
+      "CI pipeline"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 13,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "Continuous Delivery",
+    "summary": "Day 13 covers CD pipelines and Docker image publishing.",
+    "topics": [
+      "CD pipelines",
+      "Docker image publishing"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 14,
+    "week": 2,
+    "weekTitle": "Docker and CI/CD",
+    "title": "Week 2 assessment and project",
+    "summary": "Day 14 covers Weekly assessment.",
+    "topics": [
+      "Weekly assessment"
+    ],
+    "isAssessment": true,
+    "projectMilestone": "Project: Containerized Web Application with GitHub Actions"
+  },
+  {
+    "dayNumber": 15,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Into the cloud",
+    "summary": "Day 15 covers Cloud computing and AWS fundamentals.",
+    "topics": [
+      "Cloud computing",
+      "AWS fundamentals"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 16,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Core AWS services",
+    "summary": "Day 16 covers IAM, EC2, S3 and VPC.",
+    "topics": [
+      "IAM",
+      "EC2",
+      "S3",
+      "VPC"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 17,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Infrastructure as Code",
+    "summary": "Day 17 covers Terraform introduction and Infrastructure as Code.",
+    "topics": [
+      "Terraform introduction",
+      "Infrastructure as Code"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 18,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Terraform in depth",
+    "summary": "Day 18 covers Terraform providers, Resources, Variables and State.",
+    "topics": [
+      "Terraform providers",
+      "Resources",
+      "Variables",
+      "State"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 19,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Configuration management with Ansible",
+    "summary": "Day 19 covers Ansible introduction, Inventory and Configuration management.",
+    "topics": [
+      "Ansible introduction",
+      "Inventory",
+      "Configuration management"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 20,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Ansible playbooks",
+    "summary": "Day 20 covers Ansible playbooks, Tasks and Handlers.",
+    "topics": [
+      "Ansible playbooks",
+      "Tasks",
+      "Handlers"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 21,
+    "week": 3,
+    "weekTitle": "Cloud and Infrastructure",
+    "title": "Week 3 assessment and project",
+    "summary": "Day 21 covers Weekly assessment.",
+    "topics": [
+      "Weekly assessment"
+    ],
+    "isAssessment": true,
+    "projectMilestone": "Project: Terraform and Ansible Automation"
+  },
+  {
+    "dayNumber": 22,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Kubernetes fundamentals",
+    "summary": "Day 22 covers Kubernetes fundamentals, Architecture and Control plane.",
+    "topics": [
+      "Kubernetes fundamentals",
+      "Architecture",
+      "Control plane"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 23,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Pods, ReplicaSets and Deployments",
+    "summary": "Day 23 covers Pods, Deployments and ReplicaSets.",
+    "topics": [
+      "Pods",
+      "Deployments",
+      "ReplicaSets"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 24,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Services, namespaces and configuration",
+    "summary": "Day 24 covers Services, Namespaces, ConfigMaps and Secrets.",
+    "topics": [
+      "Services",
+      "Namespaces",
+      "ConfigMaps",
+      "Secrets"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 25,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Hands-on with Minikube",
+    "summary": "Day 25 covers Minikube, kubectl and Practical deployment.",
+    "topics": [
+      "Minikube",
+      "kubectl",
+      "Practical deployment"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 26,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Monitoring with Prometheus",
+    "summary": "Day 26 covers Prometheus and Monitoring fundamentals.",
+    "topics": [
+      "Prometheus",
+      "Monitoring fundamentals"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 27,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Dashboards and alerts with Grafana",
+    "summary": "Day 27 covers Grafana, Dashboards and Alerts.",
+    "topics": [
+      "Grafana",
+      "Dashboards",
+      "Alerts"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 28,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "End-to-end DevOps pipeline",
+    "summary": "Day 28 covers End-to-end DevOps pipeline project.",
+    "topics": [
+      "End-to-end DevOps pipeline project"
+    ],
+    "isAssessment": false,
+    "projectMilestone": "Project: End-to-end DevOps pipeline"
+  },
+  {
+    "dayNumber": 29,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Portfolio, documentation and resume",
+    "summary": "Day 29 covers GitHub portfolio, Documentation, Resume and Project explanations.",
+    "topics": [
+      "GitHub portfolio",
+      "Documentation",
+      "Resume",
+      "Project explanations"
+    ],
+    "isAssessment": false,
+    "projectMilestone": null
+  },
+  {
+    "dayNumber": 30,
+    "week": 4,
+    "weekTitle": "Kubernetes and Monitoring",
+    "title": "Final assessment and graduation",
+    "summary": "Day 30 covers Final assessment, Mock interview, Complete revision and Certificate of completion.",
+    "topics": [
+      "Final assessment",
+      "Mock interview",
+      "Complete revision",
+      "Certificate of completion"
+    ],
+    "isAssessment": true,
+    "projectMilestone": null
+  }
+]

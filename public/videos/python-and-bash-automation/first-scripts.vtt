@@ -1,0 +1,74 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.227
+A script is just a file of commands.
+
+2
+00:00:02.227 --> 00:00:07.333
+In this video, you'll write your first Bash scripts and learn the habits that make them safe.
+
+3
+00:00:07.783 --> 00:00:11.109
+The first line, the shebang, picks the interpreter.
+
+4
+00:00:11.109 --> 00:00:17.239
+Set dash E U O pipe fail stops the script on errors, undefined variables and failed pipelines.
+
+5
+00:00:17.239 --> 00:00:21.543
+Dollar one is the first argument, and here it defaults to staging.
+
+6
+00:00:21.993 --> 00:00:24.126
+Always put variables in double quotes.
+
+7
+00:00:24.476 --> 00:00:27.676
+Unquoted variables break on spaces and wildcards.
+
+8
+00:00:28.026 --> 00:00:32.975
+And an empty, unquoted variable can turn a delete command into something dangerous.
+
+9
+00:00:33.425 --> 00:00:35.862
+Use double square brackets for tests.
+
+10
+00:00:35.862 --> 00:00:39.354
+Dash F checks for a file, and dash D for a directory.
+
+11
+00:00:39.354 --> 00:00:42.449
+For loops repeat commands over a list of items.
+
+12
+00:00:42.899 --> 00:00:45.278
+Every command returns an exit code.
+
+13
+00:00:45.278 --> 00:00:46.569
+Zero means success.
+
+14
+00:00:46.919 --> 00:00:48.517
+Anything else means failure.
+
+15
+00:00:48.517 --> 00:00:50.801
+Dollar question mark shows the last one.
+
+16
+00:00:51.151 --> 00:00:55.567
+Make your scripts exit with one on failure, so pipelines and cron can react.
+
+17
+00:00:56.017 --> 00:01:00.846
+To recap: start safely, quote everything, and return meaningful exit codes.
+
+18
+00:01:00.846 --> 00:01:03.292
+Next, we'll build something practical.
+

@@ -1,0 +1,58 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.803
+Ad-hoc commands are fine for quick checks.
+
+2
+00:00:02.803 --> 00:00:04.931
+For real work, you write playbooks.
+
+3
+00:00:04.931 --> 00:00:09.551
+In this video, you'll write one, add a handler, and organise it into a role.
+
+4
+00:00:10.001 --> 00:00:13.347
+A play targets a group of hosts and lists tasks.
+
+5
+00:00:13.347 --> 00:00:17.391
+This one installs nginx and deploys a templated home page.
+
+6
+00:00:17.391 --> 00:00:23.804
+The template task notifies a handler, which reloads nginx only if the page actually changed.
+
+7
+00:00:24.254 --> 00:00:28.606
+Run with dash dash check and dash dash diff first, to preview changes.
+
+8
+00:00:28.956 --> 00:00:30.282
+Read the play recap.
+
+9
+00:00:30.282 --> 00:00:34.524
+Unreachable means S S H failed, and failed means a task errored.
+
+10
+00:00:34.874 --> 00:00:37.391
+A second run should show changed equals zero.
+
+11
+00:00:37.841 --> 00:00:41.020
+Put variables in group vars and host vars folders.
+
+12
+00:00:41.370 --> 00:00:47.087
+Roles bundle tasks, handlers, templates and defaults, so you can reuse them across projects.
+
+13
+00:00:47.437 --> 00:00:52.003
+And Ansible Vault encrypts files with passwords, so they can live safely in Git.
+
+14
+00:00:52.453 --> 00:01:01.157
+To recap: playbooks make configuration repeatable, handlers avoid needless restarts, and roles and Vault keep things organised and safe.
+

@@ -1,0 +1,165 @@
+course: career-and-interview-preparation
+questions:
+- type: MCQ
+  topic: Portfolio
+  difficulty: BEGINNER
+  prompt: What impresses hiring managers more?
+  options:
+  - A long list of tools on a resume
+  - A few complete GitHub projects with clear READMEs and working pipelines
+  - Certificates only
+  - Many unfinished repositories
+  correct: 1
+  explanation: Show working examples.
+- type: MULTI_SELECT
+  topic: Portfolio
+  difficulty: BEGINNER
+  prompt: What should a strong project README include? (choose all that apply)
+  options:
+  - How to run it
+  - Architecture diagram
+  - Challenges and what you learned
+  - Your passwords
+  correct:
+  - 0
+  - 1
+  - 2
+  explanation: Never include secrets.
+- type: MCQ
+  topic: Interviews
+  difficulty: BEGINNER
+  prompt: What do scenario questions like "the site is slow" mainly test?
+  options:
+  - Memorised trivia
+  - A structured troubleshooting approach
+  - Typing speed
+  - Knowledge of one vendor
+  correct: 1
+  explanation: Explain your method out loud.
+- type: MCQ
+  topic: Interviews
+  difficulty: BEGINNER
+  prompt: What does STAR stand for?
+  options:
+  - Start, Test, Apply, Review
+  - Situation, Task, Action, Result
+  - Skills, Tools, Achievements, Roles
+  - Setup, Train, Assess, Repeat
+  correct: 1
+  explanation: A structure for behavioural answers.
+- type: SCENARIO
+  topic: Interviews
+  difficulty: INTERMEDIATE
+  prompt: You are asked about a tool you have never used. Best response?
+  options:
+  - Pretend you know it
+  - Say you have not used it, then reason from similar tools you know
+  - Change the subject
+  - Refuse to answer
+  correct: 1
+  explanation: Honesty plus reasoning is valued.
+- type: MCQ
+  topic: Resume
+  difficulty: BEGINNER
+  prompt: Which resume bullet is strongest?
+  options:
+  - Responsible for CI/CD
+  - Built a GitHub Actions pipeline that cut deploy time from 30 to 6 minutes
+  - Knows Docker
+  - Worked on stuff
+  correct: 1
+  explanation: Lead with measurable impact.
+- type: SCENARIO
+  topic: Troubleshooting
+  difficulty: INTERMEDIATE
+  prompt: 'In an interview: "Users report the website is down." What is a good first step?'
+  options:
+  - Reboot every server
+  - Check scope and work through layers — DNS, load balancer, service status, logs, recent changes
+  - Rewrite the app
+  - Wait for it to fix itself
+  correct: 1
+  explanation: A layered method beats guessing.
+- type: MCQ
+  topic: Roles
+  difficulty: BEGINNER
+  prompt: Which role focuses most on SLOs, reliability and incident response?
+  options:
+  - Front-end developer
+  - Site reliability engineer
+  - Product manager
+  - Data analyst
+  correct: 1
+  explanation: SREs own reliability targets.
+- type: MCQ
+  topic: Roles
+  difficulty: BEGINNER
+  prompt: What does a platform engineer typically build?
+  options:
+  - Marketing sites
+  - Internal tools and paved paths that help developers ship safely
+  - Mobile games
+  - Accounting systems
+  correct: 1
+  explanation: Internal developer platforms.
+- type: TRUE_FALSE
+  topic: Certifications
+  difficulty: BEGINNER
+  prompt: Certifications can help pass resume filters, but projects demonstrate you can do the work.
+  correct: 0
+  explanation: Aim for both, projects first.
+- type: MCQ
+  topic: First job
+  difficulty: BEGINNER
+  prompt: A good goal for your first weeks in a new DevOps job is to…
+  options:
+  - Rewrite all infrastructure
+  - Learn the architecture, ship something small and improve documentation
+  - Avoid asking questions
+  - Disable alerts
+  correct: 1
+  explanation: Build context before big changes.
+- type: MCQ
+  topic: Communication
+  difficulty: BEGINNER
+  prompt: Why do clear READMEs and PR descriptions matter in DevOps?
+  options:
+  - They do not
+  - Others must understand, review and operate what you build
+  - GitHub requires them
+  - They make code faster
+  correct: 1
+  explanation: Communication is a core DevOps skill.
+- type: MCQ
+  topic: Learning
+  difficulty: BEGINNER
+  prompt: Which habit best supports long-term growth?
+  options:
+  - Learning only the newest tool
+  - Revisiting fundamentals like Linux and networking and reading postmortems
+  - Never reading docs
+  - Avoiding open source
+  correct: 1
+  explanation: Fundamentals outlast tools.
+- type: MCQ
+  topic: Interviews
+  difficulty: BEGINNER
+  prompt: In a hands-on interview task, what should you do when you get stuck?
+  options:
+  - Stay silent
+  - Explain what you are trying, read the error messages, and ask clarifying questions
+  - Give up
+  - Copy random code
+  correct: 1
+  explanation: Interviewers assess your process.
+- type: MCQ
+  topic: Portfolio
+  difficulty: BEGINNER
+  prompt: Which set of three projects best shows end-to-end DevOps skills?
+  options:
+  - Three to-do apps
+  - A containerised app with CI/CD, IaC for cloud infrastructure, and Kubernetes with monitoring
+  - Three static HTML pages
+  - Three forks of popular repos
+  correct: 1
+  explanation: Together they cover build, deploy, operate and observe.

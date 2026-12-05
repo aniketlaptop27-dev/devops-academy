@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.544
+Terraform remembers what it manages in a state file.
+
+2
+00:00:03.544 --> 00:00:10.447
+In this video, you'll learn why state matters, how teams share it safely, and how modules keep code reusable.
+
+3
+00:00:10.897 --> 00:00:15.420
+State maps each resource in your code to a real resource I D in the cloud.
+
+4
+00:00:15.770 --> 00:00:18.885
+Every plan compares your code, the state, and reality.
+
+5
+00:00:19.235 --> 00:00:23.181
+State can contain secrets in plain text, so never commit it to Git.
+
+6
+00:00:23.631 --> 00:00:27.855
+Teams store state remotely, here in an S 3 bucket with encryption.
+
+7
+00:00:27.855 --> 00:00:33.807
+Locking stops two people, or two pipelines, from applying at the same time and corrupting it.
+
+8
+00:00:34.257 --> 00:00:38.972
+A module is a folder of Terraform code with its own variables and outputs.
+
+9
+00:00:39.322 --> 00:00:43.098
+Staging and production call the same module with different inputs.
+
+10
+00:00:43.448 --> 00:00:48.568
+The Terraform Registry also has community modules, like a complete V P C.
+
+11
+00:00:49.018 --> 00:00:52.474
+On every pull request, format check, validate and plan.
+
+12
+00:00:52.824 --> 00:00:54.339
+A reviewer reads the plan.
+
+13
+00:00:54.689 --> 00:00:56.836
+On merge, the pipeline applies it.
+
+14
+00:00:56.836 --> 00:00:59.553
+Nobody applies to production from a laptop.
+
+15
+00:01:00.003 --> 00:01:08.045
+To recap: protect state, share it with a locked remote backend, reuse code with modules, and let CI apply reviewed plans.
+

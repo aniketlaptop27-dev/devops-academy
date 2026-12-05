@@ -1,0 +1,410 @@
+[
+ {
+  "course": "terraform",
+  "courseTitle": "Terraform",
+  "lesson": "why-iac",
+  "title": "Why Infrastructure as Code",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Why Infrastructure as Code",
+    "subtitle": "Declarative infrastructure and the Terraform workflow",
+    "say": "Clicking around a cloud console is slow, error prone and impossible to review. Infrastructure as code fixes that. In this video, you'll meet Terraform and its core workflow."
+   },
+   {
+    "type": "bullets",
+    "title": "What IaC gives you",
+    "say": null,
+    "points": [
+     [
+      "Infrastructure in versioned files",
+      "Infrastructure lives in text files, versioned in Git."
+     ],
+     [
+      "Reviewed in pull requests",
+      "Changes are reviewed in pull requests, like any other code."
+     ],
+     [
+      "Identical environments, every time",
+      "And the same code builds identical development, staging and production environments."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Your first configuration",
+    "lang": "hcl",
+    "code": "resource \"local_file\" \"hello\" {\n  filename = \"${path.module}/hello.txt\"\n  content  = \"Hello from Terraform\\n\"\n}",
+    "say": "This example uses the local provider, so it creates a file on your machine. No cloud account and no cost. A resource block has a type, a name, and arguments.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "The workflow",
+    "lang": "bash",
+    "code": "terraform init      # download providers\nterraform fmt       # format\nterraform validate  # check syntax\nterraform plan      # preview changes\nterraform apply     # make it so\nterraform destroy   # remove everything",
+    "say": "Init downloads providers. Plan previews exactly what will change, and apply makes it happen. Destroy removes everything the configuration manages. The plan is the superpower: you see the impact before anything changes.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Declarative and idempotent",
+    "say": null,
+    "points": [
+     [
+      "Describe the end state",
+      "You describe the end state, not the steps."
+     ],
+     [
+      "A second apply says \"No changes\"",
+      "Run apply twice, and the second run reports no changes."
+     ],
+     [
+      "Read every plan, especially replacements",
+      "In a plan, a minus slash plus means destroy and recreate. On a database, that is a red flag."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: infrastructure as code makes infrastructure reviewable and repeatable, and Terraform's plan shows you every change before it happens.",
+    "points": [
+     [
+      "Infrastructure in Git, reviewed like code",
+      ""
+     ],
+     [
+      "init \u2192 plan \u2192 apply \u2192 destroy",
+      ""
+     ],
+     [
+      "Declarative and idempotent",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "terraform",
+  "courseTitle": "Terraform",
+  "lesson": "resources-variables-outputs",
+  "title": "Resources, variables and outputs",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Resources, variables and outputs",
+    "subtitle": "Building a parameterised AWS setup",
+    "say": "Real configurations need inputs and outputs. In this video, you'll build a small web server on AWS with variables, outputs, data sources and references."
+   },
+   {
+    "type": "code",
+    "title": "Variables",
+    "lang": "hcl",
+    "code": "variable \"region\" {\n  type    = string\n  default = \"eu-west-1\"\n}\nvariable \"instance_type\" {\n  type    = string\n  default = \"t3.micro\"\n}",
+    "say": "Variables are inputs with types and defaults. You can set them in a T F vars file, with dash var, or through environment variables. Never commit secrets in vars files.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Resources and references",
+    "lang": "hcl",
+    "code": "resource \"aws_security_group\" \"web\" {\n  name = \"web-sg\"\n}\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.ubuntu.id\n  instance_type          = var.instance_type\n  vpc_security_group_ids = [aws_security_group.web.id]\n}",
+    "say": "A data source looks up the latest Ubuntu image. The instance refers to the security group's I D, and that reference tells Terraform to create the security group first. You never order resources by hand.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Outputs",
+    "lang": "hcl",
+    "code": "output \"public_ip\" {\n  value = aws_instance.web.public_ip\n}",
+    "say": "Outputs print useful values after apply, like the server's public address, and expose them to other configurations.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Before you apply",
+    "say": null,
+    "points": [
+     [
+      "This creates real, billable resources",
+      "This example creates real cloud resources."
+     ],
+     [
+      "Use the free tier",
+      "Use the free tier sizes."
+     ],
+     [
+      "terraform destroy when you finish",
+      "And run terraform destroy as soon as you are done."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: parameterise with variables, connect resources with references, expose results with outputs, and always clean up.",
+    "points": [
+     [
+      "Variables in, outputs out",
+      ""
+     ],
+     [
+      "References build the dependency graph",
+      ""
+     ],
+     [
+      "Destroy after practising",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "terraform",
+  "courseTitle": "Terraform",
+  "lesson": "state-and-modules",
+  "title": "State, remote backends and modules",
+  "slides": [
+   {
+    "type": "title",
+    "title": "State, remote backends and modules",
+    "subtitle": "How teams use Terraform safely",
+    "say": "Terraform remembers what it manages in a state file. In this video, you'll learn why state matters, how teams share it safely, and how modules keep code reusable."
+   },
+   {
+    "type": "bullets",
+    "title": "What state is",
+    "say": null,
+    "points": [
+     [
+      "Maps your code to real resource IDs",
+      "State maps each resource in your code to a real resource I D in the cloud."
+     ],
+     [
+      "Plans compare code, state and reality",
+      "Every plan compares your code, the state, and reality."
+     ],
+     [
+      "It can contain secrets: never commit it",
+      "State can contain secrets in plain text, so never commit it to Git."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Remote state with locking",
+    "lang": "hcl",
+    "code": "terraform {\n  backend \"s3\" {\n    bucket       = \"acme-terraform-state\"\n    key          = \"prod/network.tfstate\"\n    region       = \"eu-west-1\"\n    encrypt      = true\n    use_lockfile = true\n  }\n}",
+    "say": "Teams store state remotely, here in an S 3 bucket with encryption. Locking stops two people, or two pipelines, from applying at the same time and corrupting it.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Modules",
+    "say": null,
+    "points": [
+     [
+      "A reusable folder of Terraform",
+      "A module is a folder of Terraform code with its own variables and outputs."
+     ],
+     [
+      "Same module, different inputs per environment",
+      "Staging and production call the same module with different inputs."
+     ],
+     [
+      "The Registry has community modules",
+      "The Terraform Registry also has community modules, like a complete V P C."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Terraform in CI",
+    "say": null,
+    "points": [
+     [
+      "Plan on pull requests",
+      "On every pull request, format check, validate and plan."
+     ],
+     [
+      "A human reviews the plan",
+      "A reviewer reads the plan."
+     ],
+     [
+      "Apply on merge, never from laptops",
+      "On merge, the pipeline applies it. Nobody applies to production from a laptop."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: protect state, share it with a locked remote backend, reuse code with modules, and let CI apply reviewed plans.",
+    "points": [
+     [
+      "Never commit state",
+      ""
+     ],
+     [
+      "Remote, encrypted, locked backends",
+      ""
+     ],
+     [
+      "Modules + plan-on-PR",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "ansible",
+  "courseTitle": "Ansible",
+  "lesson": "inventory-and-adhoc",
+  "title": "Configuration management and inventories",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Ansible: inventories and ad-hoc commands",
+    "subtitle": "Agentless configuration over SSH",
+    "say": "Terraform creates servers. Ansible configures what runs on them: packages, files, users and services. In this video, you'll describe your servers and run your first commands."
+   },
+   {
+    "type": "bullets",
+    "title": "Why Ansible",
+    "say": null,
+    "points": [
+     [
+      "Agentless: just SSH and Python",
+      "Ansible is agentless. It connects over S S H and needs nothing installed on the servers except Python."
+     ],
+     [
+      "Modules describe desired state",
+      "Modules describe the state you want, like nginx is installed."
+     ],
+     [
+      "Idempotent: changed, then ok",
+      "So running the same thing twice changes something the first time, and nothing the second time."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "An inventory",
+    "lang": "ini",
+    "code": "[web]\nweb1 ansible_host=203.0.113.11\nweb2 ansible_host=203.0.113.12\n\n[all:vars]\nansible_user=ubuntu",
+    "say": "An inventory lists your hosts in groups. Here, a web group with two servers, and a variable that applies to every host.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Ad-hoc commands",
+    "lang": "bash",
+    "code": "ansible all -i inventory.ini -m ping\nansible web -i inventory.ini -a \"uptime\"\nansible web -i inventory.ini -m apt \\\n  -a \"name=nginx state=present\" --become",
+    "say": "Dash M picks a module and dash A passes arguments. The ping module checks that Ansible can log in. Dash dash become uses {sudo|sue doo}, for tasks like installing packages.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: Ansible configures servers over S S H, inventories organise them, and modules make repeated runs safe. Next, we'll write playbooks.",
+    "points": [
+     [
+      "Terraform creates, Ansible configures",
+      ""
+     ],
+     [
+      "Inventories group hosts",
+      ""
+     ],
+     [
+      "Modules are idempotent",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "ansible",
+  "courseTitle": "Ansible",
+  "lesson": "playbooks",
+  "title": "Playbooks, handlers, variables and roles",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Playbooks, handlers and roles",
+    "subtitle": "Repeatable server configuration",
+    "say": "Ad-hoc commands are fine for quick checks. For real work, you write playbooks. In this video, you'll write one, add a handler, and organise it into a role."
+   },
+   {
+    "type": "code",
+    "title": "A playbook",
+    "lang": "yaml",
+    "code": "- name: Configure web servers\n  hosts: web\n  become: true\n  tasks:\n    - name: Install nginx\n      ansible.builtin.apt: { name: nginx, state: present }\n    - name: Deploy home page\n      ansible.builtin.template:\n        src: index.html.j2\n        dest: /var/www/html/index.html\n      notify: Reload nginx\n  handlers:\n    - name: Reload nginx\n      ansible.builtin.service: { name: nginx, state: reloaded }",
+    "say": "A play targets a group of hosts and lists tasks. This one installs {nginx|engine X} and deploys a templated home page. The template task notifies a handler, which reloads {nginx|engine X} only if the page actually changed.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Running it safely",
+    "say": null,
+    "points": [
+     [
+      "--check --diff first",
+      "Run with dash dash check and dash dash diff first, to preview changes."
+     ],
+     [
+      "Read the PLAY RECAP",
+      "Read the play recap. Unreachable means S S H failed, and failed means a task errored."
+     ],
+     [
+      "Second run: changed=0",
+      "A second run should show changed equals zero."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Variables, roles and secrets",
+    "say": null,
+    "points": [
+     [
+      "group_vars and host_vars",
+      "Put variables in group vars and host vars folders."
+     ],
+     [
+      "Roles bundle tasks, handlers and templates",
+      "Roles bundle tasks, handlers, templates and defaults, so you can reuse them across projects."
+     ],
+     [
+      "Ansible Vault encrypts secrets",
+      "And Ansible Vault encrypts files with passwords, so they can live safely in Git."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: playbooks make configuration repeatable, handlers avoid needless restarts, and roles and Vault keep things organised and safe.",
+    "points": [
+     [
+      "Plays map hosts to tasks",
+      ""
+     ],
+     [
+      "Handlers run only on change",
+      ""
+     ],
+     [
+      "Roles for reuse, Vault for secrets",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
+]

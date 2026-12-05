@@ -1,0 +1,117 @@
+category: TERRAFORM
+exercises:
+- slug: tf-local-file
+  title: Your first resource
+  kind: editor
+  difficulty: BEGINNER
+  objective: Declare a resource with the local provider.
+  description: Add a `local_file` resource named `hello` that writes `hello.txt` with the content `Hello from Terraform`.
+  hint: resource "TYPE" "NAME" { filename = "...", content = "..." }
+  expectedCommand: |
+    terraform {
+      required_providers {
+        local = {
+          source = "hashicorp/local"
+        }
+      }
+    }
+
+    resource "local_file" "hello" {
+      filename = "hello.txt"
+      content  = "Hello from Terraform"
+    }
+  starterCode: |
+    terraform {
+      required_providers {
+        local = {
+          source = "hashicorp/local"
+        }
+      }
+    }
+
+    # add your resource here
+  validation:
+  - type: textMatches
+    pattern: resource\s+"local_file"\s+"hello"\s*\{
+    label: Declares resource "local_file" "hello"
+  - type: textMatches
+    pattern: filename\s*=\s*"[^"]*hello\.txt"
+    label: filename is hello.txt
+  - type: textMatches
+    pattern: content\s*=\s*"Hello from Terraform
+    label: content is set
+  explanation: A resource block has a type, a local name and arguments. `terraform plan` would now show "1 to add".
+- slug: tf-variables-outputs
+  title: Variables and outputs
+  kind: editor
+  difficulty: INTERMEDIATE
+  objective: Parameterise a configuration.
+  description: Add a variable `environment` (type string, default `"staging"`), use it in the bucket name as `"myapp-${var.environment}-logs"`, and add an output `bucket_name` that returns `aws_s3_bucket.logs.bucket`.
+  hint: variable "environment" { ... }, string interpolation with ${var.environment}, output "bucket_name" { value = ... }
+  expectedCommand: |
+    variable "environment" {
+      type    = string
+      default = "staging"
+    }
+
+    resource "aws_s3_bucket" "logs" {
+      bucket = "myapp-${var.environment}-logs"
+    }
+
+    output "bucket_name" {
+      value = aws_s3_bucket.logs.bucket
+    }
+  starterCode: |
+    resource "aws_s3_bucket" "logs" {
+      bucket = "myapp-staging-logs"
+    }
+  validation:
+  - type: textMatches
+    pattern: variable\s+"environment"\s*\{[^}]*default\s*=\s*"staging"
+    label: variable "environment" defaults to "staging"
+  - type: textMatches
+    pattern: bucket\s*=\s*"myapp-\$\{var\.environment\}-logs"
+    label: bucket name uses var.environment
+  - type: textMatches
+    pattern: output\s+"bucket_name"\s*\{[^}]*value\s*=\s*aws_s3_bucket\.logs\.bucket
+    label: output "bucket_name" returns the bucket
+  explanation: Variables make one configuration serve many environments; outputs expose results to people and other configurations.
+- slug: tf-remote-backend
+  title: Configure remote state
+  kind: editor
+  difficulty: ADVANCED
+  objective: Store state in S3 with locking and encryption.
+  description: Add a `backend "s3"` block inside the `terraform` block with bucket `acme-terraform-state`, key `prod/app.tfstate`, region `eu-west-1`, `encrypt = true` and `use_lockfile = true`.
+  hint: backend "s3" { ... } goes inside terraform { }.
+  expectedCommand: |
+    terraform {
+      required_version = ">= 1.10"
+      backend "s3" {
+        bucket       = "acme-terraform-state"
+        key          = "prod/app.tfstate"
+        region       = "eu-west-1"
+        encrypt      = true
+        use_lockfile = true
+      }
+    }
+  starterCode: |
+    terraform {
+      required_version = ">= 1.10"
+    }
+  validation:
+  - type: textMatches
+    pattern: terraform\s*\{[\s\S]*backend\s+"s3"\s*\{
+    label: backend "s3" inside the terraform block
+  - type: textMatches
+    pattern: bucket\s*=\s*"acme-terraform-state"
+    label: bucket set
+  - type: textMatches
+    pattern: key\s*=\s*"prod/app\.tfstate"
+    label: key set
+  - type: textMatches
+    pattern: encrypt\s*=\s*true
+    label: encryption on
+  - type: textMatches
+    pattern: use_lockfile\s*=\s*true
+    label: locking on
+  explanation: Remote, encrypted, locked state lets a team (and CI) share one source of truth without corrupting it.

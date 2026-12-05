@@ -1,0 +1,312 @@
+course: devops-fundamentals
+modules:
+  - slug: what-is-devops
+    title: What DevOps is
+    summary: The problem DevOps solves and the culture behind it.
+    lessons:
+      - slug: why-devops-exists
+        title: Why DevOps exists
+        minutes: 15
+        summary: From "throw it over the wall" to shared ownership of software in production.
+        terms:
+          - term: Silo
+            definition: A team that works in isolation with its own goals, tools and hand-offs.
+          - term: Deployment
+            definition: Putting a new version of software into an environment where it runs, such as production.
+          - term: Production
+            definition: The live environment real users depend on.
+        resources:
+          - title: AWS — What is DevOps?
+            url: https://aws.amazon.com/devops/what-is-devops/
+          - title: DORA research program
+            url: https://dora.dev/
+        content: |
+          ## The old way: two teams, one wall
+
+          For a long time most companies split software work between two groups:
+
+          - **Developers** wrote new features. They were rewarded for *change*.
+          - **Operations** ran the servers. They were rewarded for *stability*.
+
+          Developers finished a release, packaged it and "threw it over the wall". Operations then had to install it on servers they had configured by hand, often late at night. When something broke, each side blamed the other: *"it works on my machine"* versus *"your code broke production"*.
+
+          The result was slow, risky releases. Many teams shipped only a few times a year, and every release was a stressful event.
+
+          ## The DevOps idea
+
+          **DevOps** is a way of working where the people who build software and the people who run it share responsibility for the whole journey — from a developer's laptop to a happy user. It combines:
+
+          1. **Culture** — shared goals, blameless learning from failures, and teams that own what they build.
+          2. **Practices** — small, frequent changes; automated testing; continuous integration and delivery; monitoring.
+          3. **Tools** — version control, CI/CD pipelines, containers, infrastructure as code and observability platforms that make the practices cheap and repeatable.
+
+          > DevOps is not a job title or a single tool. It is a set of habits that make changing software safe and boring.
+
+          ## Why small, frequent changes are safer
+
+          It sounds backwards, but deploying *more often* reduces risk:
+
+          | Large, rare releases | Small, frequent releases |
+          | --- | --- |
+          | Hundreds of changes at once | One or a few changes |
+          | Hard to find which change broke things | The broken change is obvious |
+          | Rollback is scary | Rollback is routine |
+          | Feedback arrives months later | Feedback arrives in minutes |
+
+          Automation is what makes frequent changes affordable. If every deployment needs a person to follow a 40-step document, nobody wants to do it daily. If a pipeline does it in ten minutes, daily is easy.
+
+          ## Measuring success: the DORA metrics
+
+          Research by the DORA team (DevOps Research and Assessment) found four measures that separate high-performing teams:
+
+          - **Deployment frequency** — how often you release to production.
+          - **Lead time for changes** — how long a commit takes to reach production.
+          - **Change failure rate** — what share of deployments cause a problem.
+          - **Time to restore service** — how quickly you recover from a failure.
+
+          High performers deploy more often *and* fail less. Speed and stability are not opposites.
+
+          ## What a DevOps engineer actually does
+
+          Day to day, a DevOps or platform engineer might:
+
+          - build and maintain CI/CD pipelines,
+          - write infrastructure as code (Terraform, Ansible),
+          - package applications in containers and run them on Kubernetes or a cloud service,
+          - set up monitoring, dashboards and alerts,
+          - automate repetitive work with scripts,
+          - help developers ship safely on their own.
+
+          This academy follows that list. You will start with Linux and networking, then Git, scripting, containers, pipelines, cloud, infrastructure as code, Kubernetes and monitoring.
+
+          ## Check your understanding
+
+          - Why did the "wall" between development and operations slow companies down?
+          - Name the four DORA metrics.
+          - Why is a small change easier to roll back than a large one?
+      - slug: devops-lifecycle
+        title: The DevOps lifecycle
+        minutes: 15
+        summary: Plan, code, build, test, release, deploy, operate, monitor — and back again.
+        terms:
+          - term: Pipeline
+            definition: An automated sequence of steps that takes code from a commit to a running deployment.
+          - term: Artifact
+            definition: The built output of your code — a binary, a package or a container image — that gets deployed.
+          - term: Feedback loop
+            definition: Information from later stages (tests, monitoring, users) flowing back to the people writing code.
+        resources:
+          - title: Atlassian — DevOps lifecycle
+            url: https://www.atlassian.com/devops
+        content: |
+          ## The infinity loop
+
+          The DevOps lifecycle is usually drawn as an infinity symbol because it never ends — every release teaches you something that shapes the next one.
+
+          ```mermaid
+          flowchart LR
+            Plan --> Code --> Build --> Test --> Release
+            Release --> Deploy --> Operate --> Monitor --> Plan
+          ```
+
+          ## Each stage in plain words
+
+          **Plan** — decide what to build next. Teams use issue trackers (GitHub Issues, Jira) and break work into small items.
+
+          **Code** — write the change on a branch in **Git**. Every change is tracked, reviewed in a pull request and can be undone.
+
+          **Build** — turn source code into an **artifact**: compile it, install dependencies, and often package it as a **container image**.
+
+          **Test** — run automated tests: unit tests for small pieces, integration tests for parts working together, and security scans.
+
+          **Release** — mark a tested artifact as ready, usually with a version number such as `v1.4.2`.
+
+          **Deploy** — put the release onto servers or a cluster. Good teams deploy the *same* artifact to staging and then production.
+
+          **Operate** — keep it running: scale it, patch it, back it up, and respond to incidents.
+
+          **Monitor** — collect metrics, logs and traces. Alerts tell you when users are affected, and dashboards show trends.
+
+          ## Where automation fits
+
+          Most of the loop can be automated with a **pipeline**:
+
+          ```text
+          git push ──► CI: build + test + scan ──► artifact (image:v1.4.2)
+                                                       │
+                                     CD: deploy to staging ──► deploy to production
+          ```
+
+          - **Continuous Integration (CI)** runs on every push: build and test automatically so problems surface within minutes.
+          - **Continuous Delivery (CD)** keeps every passing build ready to deploy, often with one approval click.
+          - **Continuous Deployment** goes one step further: every passing build is deployed automatically.
+
+          ## The SDLC connection
+
+          You may hear about the **Software Development Life Cycle (SDLC)** — requirements, design, implementation, testing, deployment and maintenance. DevOps does not replace the SDLC; it makes each turn of it *smaller and faster*, and it adds the "operate and monitor" feedback that classic models often treated as someone else's job.
+
+          ## A worked example
+
+          A developer fixes a typo on a checkout page:
+
+          1. She creates a branch `fix/checkout-typo`, edits one file and pushes.
+          2. CI builds the app and runs 400 tests in six minutes. All pass.
+          3. A teammate reviews and approves the pull request; it is merged.
+          4. CD builds image `shop-web:2026.05.14-3`, deploys it to staging, runs smoke tests, then deploys to production.
+          5. Dashboards show error rates stay flat. Done — about 30 minutes from idea to users.
+
+          Compare that with waiting for a quarterly release window.
+
+          ## Check your understanding
+
+          - What is the difference between continuous delivery and continuous deployment?
+          - Why should the same artifact go to staging and production?
+          - Which stage of the loop gives you feedback from real users?
+  - slug: devops-toolchain
+    title: The DevOps toolchain
+    summary: The categories of tools you will learn, and how they connect.
+    lessons:
+      - slug: tools-map
+        title: A map of DevOps tools
+        minutes: 15
+        summary: Version control, CI/CD, containers, orchestration, IaC, configuration and observability.
+        terms:
+          - term: Infrastructure as Code (IaC)
+            definition: Describing servers, networks and cloud resources in text files that can be versioned and applied automatically.
+          - term: Container
+            definition: A lightweight, isolated package containing an application and everything it needs to run.
+          - term: Orchestration
+            definition: Automatically scheduling, scaling and healing many containers across many machines.
+        resources:
+          - title: roadmap.sh — DevOps roadmap
+            url: https://roadmap.sh/devops
+          - title: CNCF Cloud Native Landscape
+            url: https://landscape.cncf.io/
+        content: |
+          ## Don't learn tools first — learn the jobs they do
+
+          There are hundreds of DevOps tools. The trick is to understand the **job** each category does. Once you know one tool in a category, learning a second is quick.
+
+          | Job | What it means | Tools you'll use here | Common alternatives |
+          | --- | --- | --- | --- |
+          | Operating system | Where everything runs | Linux (Ubuntu) | RHEL, Debian, Alpine |
+          | Version control | Track every change | Git, GitHub | GitLab, Bitbucket |
+          | Scripting | Automate small tasks | Bash, Python | PowerShell, Go |
+          | CI/CD | Build, test, deploy automatically | GitHub Actions | GitLab CI, Jenkins, CircleCI |
+          | Containers | Package apps consistently | Docker | Podman, containerd |
+          | Orchestration | Run containers at scale | Kubernetes | ECS, Nomad |
+          | Infrastructure as Code | Create cloud resources from code | Terraform | Pulumi, CloudFormation |
+          | Configuration management | Configure servers consistently | Ansible | Chef, Puppet, Salt |
+          | Cloud | Rent infrastructure on demand | AWS | Azure, Google Cloud |
+          | Observability | See what systems are doing | Prometheus, Grafana | Datadog, ELK, OpenTelemetry |
+          | Security | Find and fix risks early | Trivy, GitHub security features | Snyk, SonarQube |
+
+          ## How they fit together
+
+          ```mermaid
+          flowchart LR
+            Dev[Developer] -->|git push| GH[GitHub]
+            GH --> CI[GitHub Actions: build, test, scan]
+            CI -->|docker push| Reg[(Image registry)]
+            TF[Terraform] -->|creates| Cloud[AWS: network, cluster]
+            Reg --> K8s[Kubernetes cluster]
+            Cloud --> K8s
+            K8s --> Prom[Prometheus]
+            Prom --> Graf[Grafana dashboards + alerts]
+          ```
+
+          Read it left to right: a commit triggers a pipeline, which produces an image; Terraform has already created the cloud network and cluster; Kubernetes runs the image; Prometheus and Grafana watch it.
+
+          ## The skills under the tools
+
+          Tools change every few years. These skills do not:
+
+          - **Linux and the command line** — almost every server and container runs Linux.
+          - **Networking** — IP addresses, DNS, ports and HTTP explain most "it can't connect" problems.
+          - **Reading errors carefully** — the answer is usually in the log.
+          - **Automation mindset** — if you do it twice, script it; if you script it, version it.
+          - **Communication** — writing clear READMEs, pull requests and incident notes.
+
+          ## How to use this academy
+
+          1. Follow the courses in order, or join the **30-Day Challenge** for a guided daily path.
+          2. Try every command in the **Playground** first — it is safe and checks your work.
+          3. Do the **Labs** on a real machine (a virtual machine or WSL is perfect).
+          4. Build the **Projects** and push them to GitHub — that is your portfolio.
+          5. Use the **AI Mentor** when you are stuck, and **Interview Prep** when you are job hunting.
+      - slug: setting-up-your-lab
+        title: Setting up your practice environment
+        minutes: 20
+        summary: Get a Linux terminal on Windows, macOS or Linux without breaking your computer.
+        terms:
+          - term: WSL
+            definition: Windows Subsystem for Linux — runs a real Linux distribution inside Windows.
+          - term: Virtual machine (VM)
+            definition: A software computer running inside your real computer, with its own operating system.
+          - term: Package manager
+            definition: A tool that installs and updates software, such as apt on Ubuntu or Homebrew on macOS.
+        resources:
+          - title: Microsoft — Install WSL
+            url: https://learn.microsoft.com/en-us/windows/wsl/install
+          - title: Ubuntu — Command line for beginners
+            url: https://ubuntu.com/tutorials/command-line-for-beginners
+          - title: Git — Downloads
+            url: https://git-scm.com/downloads
+        content: |
+          ## You have three good options
+
+          You can start most of this academy in the **Playground** with nothing installed. For the labs and projects you will want a real Linux terminal.
+
+          ### Windows: WSL (recommended)
+
+          WSL runs Ubuntu alongside Windows. Open **PowerShell as Administrator** and run:
+
+          ```powershell
+          wsl --install
+          ```
+
+          Restart when asked, then open **Ubuntu** from the Start menu and create a Linux username and password. You now have a real Linux shell. Your Windows drive is available under `/mnt/c`.
+
+          ### macOS
+
+          macOS already has a Unix terminal (Terminal.app). Most commands in the Linux course work the same. Install **Homebrew** from its official site to get tools like `git`, `terraform` and `kubectl`. For Linux-specific labs, use a VM tool such as UTM or Multipass.
+
+          ### Linux
+
+          You are ready. Use your distribution's package manager:
+
+          ```bash
+          sudo apt update && sudo apt install -y git curl
+          ```
+
+          ## Tools you will install over time
+
+          You do **not** need everything on day one. Each lab tells you what to install:
+
+          | When | Tool |
+          | --- | --- |
+          | Linux + Git courses | `git`, a code editor (VS Code is popular) |
+          | Docker course | Docker Desktop (Windows/macOS) or Docker Engine (Linux) |
+          | Cloud course | AWS CLI and a free-tier AWS account |
+          | Terraform / Ansible | `terraform`, `ansible` |
+          | Kubernetes | `kubectl` and `minikube` |
+
+          ## Safety rules for practice
+
+          - Practise in WSL, a VM or a throwaway cloud account — not on a work server.
+          - Read a command before running it, especially anything with `sudo`, `rm -rf`, or `curl ... | bash`.
+          - In the cloud, set a **billing alarm** before creating anything, and delete resources when you finish a lab.
+          - Never paste passwords or access keys into chats, issues or Git repositories.
+
+          ## Your first commands
+
+          Open your terminal and try:
+
+          ```bash
+          whoami      # which user you are
+          pwd         # where you are in the filesystem
+          ls          # what is in this folder
+          uname -a    # what kernel you are running
+          ```
+
+          If these work, your environment is ready. In the next course you will learn what they really do.

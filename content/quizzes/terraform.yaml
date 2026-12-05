@@ -1,0 +1,165 @@
+course: terraform
+questions:
+- type: MCQ
+  topic: IaC
+  difficulty: BEGINNER
+  prompt: What does "declarative" mean for Terraform?
+  options:
+  - You write step-by-step instructions
+  - You describe the desired end state and Terraform works out the steps
+  - It only works on AWS
+  - It runs scripts on servers
+  correct: 1
+  explanation: Terraform compares desired state with reality.
+- type: MCQ
+  topic: Workflow
+  difficulty: BEGINNER
+  prompt: Which command downloads providers and prepares a working directory?
+  options:
+  - terraform plan
+  - terraform init
+  - terraform apply
+  - terraform fmt
+  correct: 1
+  explanation: init must run first and after adding providers or modules.
+- type: COMMAND
+  topic: Workflow
+  difficulty: BEGINNER
+  prompt: Which command previews changes without applying them?
+  accepted:
+  - terraform plan
+  explanation: Always read the plan before applying.
+- type: MCQ
+  topic: Plans
+  difficulty: INTERMEDIATE
+  prompt: In a plan, what does `-/+` mean?
+  options:
+  - Update in place
+  - Destroy and then create a replacement
+  - No change
+  - Import
+  correct: 1
+  explanation: Replacement can mean downtime or data loss — read carefully.
+- type: TRUE_FALSE
+  topic: Idempotency
+  difficulty: BEGINNER
+  prompt: Running `terraform apply` twice with no code changes should create duplicate resources.
+  correct: 1
+  explanation: The second run reports no changes.
+- type: MCQ
+  topic: Providers
+  difficulty: BEGINNER
+  prompt: What is a Terraform provider?
+  options:
+  - A cloud account
+  - A plugin that talks to an API such as AWS or GitHub
+  - A state file
+  - A module
+  correct: 1
+  explanation: Providers translate resources into API calls.
+- type: CONFIG
+  topic: References
+  difficulty: INTERMEDIATE
+  prompt: Why does Terraform create the security group before the instance?
+  code: |-
+    resource "aws_instance" "web" {
+      vpc_security_group_ids = [aws_security_group.web.id]
+    }
+  language: hcl
+  options:
+  - Alphabetical order
+  - The reference creates an implicit dependency
+  - Security groups are always first
+  - It does not
+  correct: 1
+  explanation: References build Terraform's dependency graph.
+- type: MCQ
+  topic: Variables
+  difficulty: BEGINNER
+  prompt: Which of these is NOT a way to set a Terraform variable?
+  options:
+  - terraform.tfvars
+  - -var on the command line
+  - TF_VAR_name environment variable
+  - A comment in main.tf
+  correct: 3
+  explanation: Comments are ignored.
+- type: MCQ
+  topic: Outputs
+  difficulty: BEGINNER
+  prompt: What are outputs used for?
+  options:
+  - Logging errors
+  - Printing values after apply and exposing them to other configurations
+  - Deleting resources
+  - Formatting code
+  correct: 1
+  explanation: e.g. a server's public IP.
+- type: MCQ
+  topic: State
+  difficulty: BEGINNER
+  prompt: What does the state file contain?
+  options:
+  - Only comments
+  - The mapping between your configuration and real resource IDs (and their attributes)
+  - Provider binaries
+  - Your AWS password
+  correct: 1
+  explanation: Terraform uses state to plan changes.
+- type: TRUE_FALSE
+  topic: State
+  difficulty: BEGINNER
+  prompt: It is safe to commit terraform.tfstate to a public Git repository.
+  correct: 1
+  explanation: State can contain secrets in plain text; use an encrypted remote backend.
+- type: MCQ
+  topic: State
+  difficulty: INTERMEDIATE
+  prompt: Why use a remote backend with locking?
+  options:
+  - It is faster
+  - So a team shares one state and two applies cannot run at the same time
+  - It removes the need for plan
+  - It encrypts your code
+  correct: 1
+  explanation: Locking prevents state corruption.
+- type: MCQ
+  topic: Modules
+  difficulty: BEGINNER
+  prompt: What is a module?
+  options:
+  - A provider plugin
+  - A reusable folder of Terraform code with inputs and outputs
+  - A type of state
+  - A CI tool
+  correct: 1
+  explanation: Modules keep environments consistent.
+- type: SCENARIO
+  topic: Drift
+  difficulty: INTERMEDIATE
+  prompt: Someone changed a security group manually in the console. How can you detect it?
+  options:
+  - terraform fmt
+  - terraform plan (or plan -refresh-only) shows the drift
+  - terraform init
+  - You cannot
+  correct: 1
+  explanation: Plan refreshes state against reality and shows differences.
+- type: COMMAND
+  topic: Import
+  difficulty: ADVANCED
+  prompt: Which command brings an existing S3 bucket `my-logs` under Terraform management as `aws_s3_bucket.logs`?
+  accepted:
+  - terraform import aws_s3_bucket.logs my-logs
+  explanation: import adopts existing resources into state (import blocks are the newer config-driven way).
+- type: MCQ
+  topic: CI
+  difficulty: INTERMEDIATE
+  prompt: What is a good Terraform workflow for a team?
+  options:
+  - Everyone runs apply from laptops
+  - plan on pull requests, review the plan, apply on merge from CI
+  - Never use plan
+  - Edit state by hand
+  correct: 1
+  explanation: Reviewed plans and a single applying pipeline.

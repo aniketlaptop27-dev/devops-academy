@@ -1,0 +1,430 @@
+[
+ {
+  "course": "linux-fundamentals",
+  "courseTitle": "Linux Fundamentals",
+  "lesson": "the-shell",
+  "title": "The shell and your first commands",
+  "slides": [
+   {
+    "type": "title",
+    "title": "The shell and your first commands",
+    "subtitle": "Reading the prompt, command structure and getting help",
+    "say": "Almost every server, container and pipeline runner you'll touch runs Linux. In this video, you'll learn to read the shell prompt, understand how commands are built, and find help without leaving the terminal."
+   },
+   {
+    "type": "code",
+    "title": "Reading the prompt",
+    "lang": "text",
+    "code": "student@devops-lab:~$\n   \u2502        \u2502      \u2502 \u2514\u2500 $ normal user   (# means root)\n   \u2502        \u2502      \u2514\u2500\u2500\u2500 current directory (~ = home)\n   \u2502        \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 hostname\n   \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 user",
+    "say": "The prompt tells you who you are, which machine you're on, and where you are. The tilde means your home folder. A dollar sign means a normal user, and a hash sign means root, the all-powerful administrator.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "The shape of a command",
+    "lang": "bash",
+    "code": "ls -la /etc        # command, flags, argument\nls --all           # long flag\nman ls             # the manual (q to quit)\nls --help          # quick summary",
+    "say": "Commands follow one shape: the command, then flags that change its behaviour, then arguments it acts on. L S dash L A lists the E T C folder in long format, including hidden files. When you forget a flag, the man page or dash dash help will tell you.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Ten commands to start with",
+    "say": null,
+    "points": [
+     [
+      "pwd, ls, cd",
+      "P W D prints where you are, L S lists files, and C D changes directory. C D dot dot goes up one level."
+     ],
+     [
+      "mkdir -p, touch, echo, cat",
+      "Make directory with dash P creates nested folders, touch creates an empty file, echo prints text, and cat prints a file."
+     ],
+     [
+      "whoami, history, clear",
+      "Who am I shows your user, history shows past commands, and clear tidies the screen."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Shortcuts that save hours",
+    "say": null,
+    "points": [
+     [
+      "Tab completes names",
+      "Press tab to complete file and command names. Press it twice to see the options."
+     ],
+     [
+      "Up arrow and Ctrl+R",
+      "The up arrow repeats earlier commands, and control R searches your history."
+     ],
+     [
+      "Ctrl+C stops a command",
+      "Control C stops whatever is running, which is the first thing to try when something hangs."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: read the prompt, remember the command shape, and use the built-in help. Now try the Navigate the filesystem exercise in the Playground.",
+    "points": [
+     [
+      "user@host:directory$ tells you where you are",
+      ""
+     ],
+     [
+      "command -flags arguments",
+      ""
+     ],
+     [
+      "Use man, --help and Tab",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "linux-fundamentals",
+  "courseTitle": "Linux Fundamentals",
+  "lesson": "filesystem",
+  "title": "The Linux filesystem",
+  "slides": [
+   {
+    "type": "title",
+    "title": "The Linux filesystem",
+    "subtitle": "One tree, starting at slash",
+    "say": "Windows has drive letters. Linux has a single tree that starts at slash, called root. In this video, you'll learn where things live and how to find, copy and write files."
+   },
+   {
+    "type": "bullets",
+    "title": "Where things live",
+    "say": null,
+    "points": [
+     [
+      "/etc holds configuration",
+      "Slash E T C holds configuration, like the web server and S S H settings."
+     ],
+     [
+      "/var/log holds logs",
+      "Slash var slash log holds log files. It is your first stop when something breaks."
+     ],
+     [
+      "/home and /tmp",
+      "Slash home holds personal folders, and slash temp holds temporary files that disappear on reboot."
+     ]
+    ]
+   },
+   {
+    "type": "bullets",
+    "title": "Absolute and relative paths",
+    "say": null,
+    "points": [
+     [
+      "Absolute: starts at /",
+      "An absolute path starts at slash and works from anywhere, for example slash home slash student slash app."
+     ],
+     [
+      "Relative: starts where you are",
+      "A relative path starts from your current directory, like app slash config."
+     ],
+     [
+      ". is here, .. is the parent",
+      "A single dot means this directory, and two dots mean the parent directory."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Looking and finding",
+    "lang": "bash",
+    "code": "cat /etc/os-release         # which Linux is this?\ntail -f /var/log/syslog     # follow a log live\nfind /etc -name \"*.conf\"    # find files by name\ngrep -i error app.log | wc -l   # count error lines",
+    "say": "Cat prints a file, tail dash F follows a log as new lines arrive, find searches by name, and grep filters lines. The pipe sends one command's output into the next, so here we count how many lines mention an error.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Writing, copying and deleting",
+    "lang": "bash",
+    "code": "echo \"hello\" > file.txt     # create or overwrite\necho \"world\" >> file.txt    # append\ncp config.yml config.yml.bak\nmv old.txt new.txt\nrm -r old-folder            # no recycle bin!",
+    "say": "One arrow overwrites a file and two arrows append. Copy, move and remove work as you'd expect, but remember: Linux has no recycle bin, so double check every path before you delete.",
+    "note": null
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: everything hangs off slash, configuration and logs have predictable homes, and pipes let small tools work together.",
+    "points": [
+     [
+      "One tree from /",
+      ""
+     ],
+     [
+      "Config in /etc, logs in /var/log",
+      ""
+     ],
+     [
+      "Pipes combine small tools",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "linux-fundamentals",
+  "courseTitle": "Linux Fundamentals",
+  "lesson": "permissions-and-users",
+  "title": "Permissions, users and sudo",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Permissions, users and sudo",
+    "subtitle": "Read rwx and fix \"Permission denied\" the right way",
+    "say": "Many problems that work locally but fail on a server come down to permissions. In this video, you'll learn to read them, change them, and use administrator rights safely."
+   },
+   {
+    "type": "code",
+    "title": "Reading ls -l",
+    "lang": "text",
+    "code": "-rwxr-xr--  1 deploy devs  2048  deploy.sh\n \u2514\u252c\u2518\u2514\u252c\u2518\u2514\u252c\u2518     owner  group\n owner group others",
+    "say": "Each file has three sets of permissions: for the owner, the group, and everyone else. R means read, W means write, and X means execute. Here the owner can do everything, the group can read and run, and others can only read.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Permissions as numbers",
+    "say": null,
+    "points": [
+     [
+      "r = 4, w = 2, x = 1",
+      "Each permission has a number. Read is four, write is two, and execute is one. You add them up for each set."
+     ],
+     [
+      "755 for scripts and folders",
+      "Seven five five means the owner has everything, and others can read and execute. It suits scripts and folders."
+     ],
+     [
+      "644 for files, 600 for private keys",
+      "Six four four suits normal files, and six zero zero keeps private keys readable by you alone."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Fixing Permission denied",
+    "lang": "bash",
+    "code": "./deploy.sh          # Permission denied\nchmod +x deploy.sh   # add execute permission\n./deploy.sh          # works\nsudo chown www-data /var/www/site",
+    "say": "The classic error: you try to run a script and get permission denied. Add the execute bit with {chmod|change mode} plus X, and it runs. Use {chown|change own}, with {sudo|sue doo}, to change who owns a file.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Users, root and sudo",
+    "say": null,
+    "points": [
+     [
+      "Work as a normal user",
+      "Log in as a normal user for everyday work."
+     ],
+     [
+      "sudo for the one command that needs it",
+      "Use {sudo|sue doo} only for the single command that needs administrator rights."
+     ],
+     [
+      "Never \"fix\" things with chmod 777",
+      "And never fix a problem with seven seven seven. It lets anyone change the file. Find out which user needs access, and grant exactly that."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: read permissions in three sets, use the common numbers, and grant only the access that's needed.",
+    "points": [
+     [
+      "Owner, group, others \u00d7 read, write, execute",
+      ""
+     ],
+     [
+      "755, 644 and 600",
+      ""
+     ],
+     [
+      "Least privilege, always",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "linux-fundamentals",
+  "courseTitle": "Linux Fundamentals",
+  "lesson": "processes-and-services",
+  "title": "Processes, services and packages",
+  "slides": [
+   {
+    "type": "title",
+    "title": "Processes, services and packages",
+    "subtitle": "What is running, how to control it, and how to install software",
+    "say": "When a website goes down, your first questions are: is the service running, what do the logs say, and is the machine out of resources? This video gives you the commands to answer all three."
+   },
+   {
+    "type": "code",
+    "title": "Processes",
+    "lang": "bash",
+    "code": "ps aux | grep nginx    # find a process\ntop                    # live view (q to quit)\nkill 1234              # ask it to stop\nkill -9 1234           # force it, last resort",
+    "say": "P S A U X lists every process, and top shows them live. Each process has an I D. Kill asks a process to stop politely, and kill dash nine forces it. Use the forced version only as a last resort.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Services with systemd",
+    "lang": "bash",
+    "code": "systemctl status nginx\nsudo systemctl restart nginx\nsudo systemctl enable nginx      # start on boot\njournalctl -u nginx -n 50        # recent logs",
+    "say": "Long-running programs are managed as services. System control status tells you whether it is active and shows recent log lines. Restart applies new configuration, enable starts it on boot, and journal control shows its logs.",
+    "note": null
+   },
+   {
+    "type": "code",
+    "title": "Packages and resources",
+    "lang": "bash",
+    "code": "sudo apt update && sudo apt install -y nginx\ndf -h     # disk space\nfree -h   # memory\nuptime    # load average",
+    "say": "On Ubuntu, apt installs software. Then check resources: D F dash H for disk space, free dash H for memory, and uptime for load. Full disks are one of the most common causes of outages.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "A troubleshooting routine",
+    "say": null,
+    "points": [
+     [
+      "Service status",
+      "First, is the service running?"
+     ],
+     [
+      "Logs",
+      "Second, what do its logs say?"
+     ],
+     [
+      "Disk and memory",
+      "Third, is the machine out of disk or memory?"
+     ],
+     [
+      "Ports and a local curl",
+      "Finally, is anything listening on the port, and does it answer locally? That order solves most problems."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: find processes, manage services with system control, install with apt, and follow the same troubleshooting order every time.",
+    "points": [
+     [
+      "ps, top, kill",
+      ""
+     ],
+     [
+      "systemctl and journalctl",
+      ""
+     ],
+     [
+      "status \u2192 logs \u2192 resources \u2192 network",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "course": "linux-fundamentals",
+  "courseTitle": "Linux Fundamentals",
+  "lesson": "ssh",
+  "title": "SSH and remote servers",
+  "slides": [
+   {
+    "type": "title",
+    "title": "SSH and remote servers",
+    "subtitle": "Log in securely with keys and copy files",
+    "say": "S S H, the secure shell, is how you log in to almost every server. In this video, you'll connect with keys instead of passwords, copy files, and avoid the most common errors."
+   },
+   {
+    "type": "code",
+    "title": "Keys instead of passwords",
+    "lang": "bash",
+    "code": "ssh-keygen -t ed25519 -C \"you@example.com\"\nssh-copy-id student@203.0.113.10\nssh student@203.0.113.10",
+    "say": "Generate a key pair once. You get a private key, which you never share, and a public key, which goes on servers. S S H copy I D installs the public key, and from then on you log in without a password.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Protect your keys",
+    "say": null,
+    "points": [
+     [
+      "Private key stays private",
+      "Your private key never leaves your machine and never goes into Git."
+     ],
+     [
+      "chmod 600 on the private key",
+      "Its permissions must be six zero zero, or S S H refuses to use it."
+     ],
+     [
+      "The public key is safe to share",
+      "The public key is safe to share. You can also add it to GitHub to push code over S S H."
+     ]
+    ]
+   },
+   {
+    "type": "code",
+    "title": "Copying files and a config shortcut",
+    "lang": "text",
+    "code": "scp app.tar.gz lab:/tmp/\nrsync -avz ./site/ lab:/var/www/site/\n\n# ~/.ssh/config\nHost lab\n  HostName 203.0.113.10\n  User ubuntu",
+    "say": "S C P copies files, and R sync efficiently syncs whole folders. Add a host entry to your S S H config file, and you can simply type S S H lab.",
+    "note": null
+   },
+   {
+    "type": "bullets",
+    "title": "Common errors",
+    "say": null,
+    "points": [
+     [
+      "Permission denied (publickey)",
+      "Permission denied, public key, usually means the wrong user, the wrong key, or the key is missing on the server."
+     ],
+     [
+      "Connection timed out",
+      "A timeout usually means a firewall or cloud security group is blocking port twenty two."
+     ],
+     [
+      "Host identification has changed",
+      "And a changed host key means the server was rebuilt, or something is wrong. Verify before you trust it."
+     ]
+    ]
+   },
+   {
+    "type": "recap",
+    "title": "Recap",
+    "say": "To recap: use key pairs, protect the private key, and use S C P, R sync and the config file to work quickly. Before disabling password logins on a server, always test key login in a second terminal.",
+    "points": [
+     [
+      "Keys, not passwords",
+      ""
+     ],
+     [
+      "chmod 600 private keys",
+      ""
+     ],
+     [
+      "scp, rsync and ~/.ssh/config",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
+]
